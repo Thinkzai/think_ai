@@ -17,13 +17,6 @@ const {
 } = require("../controllers/enrollmentController");
 const { createSession, getSessionById, updateSession, deleteSession } = require("../controllers/sessionController");
 
-const {
-    createSession,
-    getSessionById,
-    updateSession,
-    deleteSession
-} = require("../controllers/sessionController");
-
 /**
  * @swagger
  * tags:
@@ -253,5 +246,10 @@ router.delete(
     deleteEnrollment
 );
 
+// Legacy session aliases: Admin only (PR #95; guarded by lms/tests/legacy-admin-security.test.js).
+router.post("/sessions", authenticateToken, authorizeRoles("Admin"), createSession);
+router.get("/sessions/:id", authenticateToken, authorizeRoles("Admin"), getSessionById);
+router.put("/sessions/:id", authenticateToken, authorizeRoles("Admin"), updateSession);
+router.delete("/sessions/:id", authenticateToken, authorizeRoles("Admin"), deleteSession);
 
 module.exports = router;

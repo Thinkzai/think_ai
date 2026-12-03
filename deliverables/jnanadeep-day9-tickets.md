@@ -1,10 +1,10 @@
-# Day 9 copilot sprint: Jnanadeep (J-01 to J-09)
+# Copilot Final Day: Jnanadeep (J-01 to J-09)
 
-Branch `feat/copilot-backend` · Verified 2 Dec 2026 · Run everything from `backend/`: `npm run test:copilot` (88 tests and per-file coverage gate) and `npm run verify:startup`.
+Branch `feat/copilot-backend` (PR #98) · Re-verified against the Final Day ticket sheet on 3 Dec 2026 · Run everything from `backend/`: `npm run test:ci` (startup, preload and the copilot gate with 88 tests), `npm run verify:startup`.
 
 | ID | Ticket | Status | Evidence |
 |---|---|---|---|
-| J-01 | Backend startup: isolate service init from listen | Done | Health JSON in 0.90 s on port 5000; "Backend running on port 5000" printed before the socket and worker init; 7/7 startup checks pass. Root cause: [backend-startup-fix.md](backend-startup-fix.md) |
+| J-01 | Backend startup: isolate service init from listen | Done | PC: health JSON in 0.33 s. Android over Wi-Fi (`192.168.1.6:5000`): 1.16 to 1.44 s over three restarts, and confirmed from the Android phone's browser (`"status":"healthy"`, all services ready, 3 Dec 2026 07:16 UTC). "Thinkz LMS Backend running on port 5000" printed before any service init, with step logs around `src/live/liveSocket`. 7/7 startup checks pass. New preload worker keeps health responsive on a cold OneDrive disk. Root cause: [backend-startup-fix.md](backend-startup-fix.md) |
 | J-02 | Streaming chat with RBAC, rate limits and mock LLM | Done | `POST /api/copilot/chat` streams SSE; 403 without `copilot:access`; 429 after 20/min (free) or 100/min (premium); `X-Token-Count` and `X-Latency-Ms`; `COPILOT_PROVIDER=mock` gives a key-free mock generator |
 | J-03 | WebSocket `copilot:stream` | Done | `{sessionId, token, isComplete, latencyMs}` plus `seq`; 401 and 403 on connect; reconnect replays the last 50 buffered tokens; 20-client test passes. Schema: [copilot-websocket-events.md](copilot-websocket-events.md) |
 | J-04 | `copilot:access` in RBAC | Done | `GET /api/admin/rbac/matrix`, `PATCH /api/admin/rbac/permissions`; inherited Learner → TA → Instructor → Admin; child overrides; every change audit-logged |
@@ -22,7 +22,10 @@ Branch `feat/copilot-backend` · Verified 2 Dec 2026 · Run everything from `bac
 | `copilotSocket.test.js` | 21 | Pass |
 | `permissions.test.js` (RBAC and admin API) | 13 | Pass |
 | `openapi.test.js` (spec vs code) | 5 | Pass |
-| **Total** | **88** | **Pass** |
+| **Total copilot** | **88** | **Pass** |
+| `bootPreload.test.js` (J-01 preload worker) | 3 | Pass |
+| Full backend CI (`npm run test:ci`) | 63 + copilot gate | Pass |
+| LMS regression (`npm run test:lms`) | 187 | Pass |
 
 Every copilot source file is at 97% line coverage or higher (99.5% average).
 

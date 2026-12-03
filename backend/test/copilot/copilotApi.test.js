@@ -622,3 +622,29 @@ test("secrets: Secrets Manager failure -> 502, missing SDK -> 503", async () => 
         console.error = original;
     }
 });
+
+test("staging mock key: a Secrets Manager key starting with \"mock-\" streams canned tokens and honours aborts", async () => {
+    const { streamChat } = require("../../services/copilot/llmClient");
+    const saved = { key: process.env.OPENAI_API_KEY, provider: process.env.COPILOT_PROVIDER };
+    process.env.OPENAI_API_KEY = "mock-staging-placeholder";
+    delete process.env.COPILOT_PROVIDER;
+    try {
+        const messages = [{ role: "system", content: "rules" }, { role: "user", content: "What is recursion?" }];
+        const events = [];
+        for await (const event of streamChat({ messages })) events.push(event);
+        const tokens = events.filter((e) => e.type === "token");
+        assert.equal(tokens.length, 6);
+        assert.match(tokens.map((t) => t.text).join(""), /What is recursion\?/);
+        assert.deepEqual(events.at(-1), { type: "usage", promptTokens: 42, completionTokens: 36 });
+
+        const controller = new AbortController();
+        controller.abort();
+        await assert.rejects(async () => {
+            for await (const _ of streamChat({ messages, signal: controller.signal })) { /* drain */ }
+        }, (err) => err.status === 499 && err.code === "CLIENT_CLOSED");
+    } finally {
+        process.env.OPENAI_API_KEY = saved.key;
+        if (saved.provider === undefined) delete process.env.COPILOT_PROVIDER;
+        else process.env.COPILOT_PROVIDER = saved.provider;
+    }
+});

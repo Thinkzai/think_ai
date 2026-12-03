@@ -190,10 +190,9 @@ function generateReceipt(req, res) {
     });
 }
 
-module.exports = { validateDiscount, generateReceipt };
 const crypto = require('crypto');
 
-exports.createIntent = async (req, res, next) => {
+const createIntent = async (req, res, next) => {
   try {
     const { amount, currency } = req.body;
     
@@ -215,7 +214,7 @@ exports.createIntent = async (req, res, next) => {
   }
 };
 
-exports.handleWebhook = async (req, res, next) => {
+const handleWebhook = async (req, res, next) => {
   try {
     const event = req.body;
 
@@ -230,7 +229,11 @@ exports.handleWebhook = async (req, res, next) => {
     next(error);
   }
 };
+// One export object: an earlier `module.exports = {...}` plus `exports.x = ...`
+// left createIntent undefined, and router.post("/intents") crashed app startup.
 module.exports = {
+    createIntent,
+    handleWebhook,
     validateDiscount,
     generateReceipt,
     getPaymentStatus,
