@@ -281,6 +281,30 @@ function verifySignature(rawBody, signatureHeader, secret = getWebhookSecret()) 
         crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(provided));
 }
 
+/** Razorpay's webhook secret: RAZORPAY_WEBHOOK_SECRET, else the shared one. */
+function getRazorpayWebhookSecret() {
+    return process.env.RAZORPAY_WEBHOOK_SECRET || getWebhookSecret();
+}
+
+/**
+ * Verifies Razorpay's `X-Razorpay-Signature` header: a plain hex
+ * HMAC-SHA256 of the raw request body keyed with the webhook secret
+ * (no `t=`/`v1=` parts, unlike Stripe).
+ */
+function verifyRazorpaySignature(rawBody, signatureHeader, secret = getRazorpayWebhookSecret()) {
+    if (!signatureHeader || !secret) return false;
+    const expected = crypto.createHmac("sha256", secret).update(rawBody || "").digest("hex");
+    const provided = String(signatureHeader).trim().toLowerCase();
+    return expected.length === provided.length &&
+        crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(provided));
+}
+
+/** Signs a body the way Razorpay does (tests and local webhook checks). */
+function signRazorpayPayload(rawBody, secret = getRazorpayWebhookSecret()) {
+    if (!secret) throw new Error("RAZORPAY_WEBHOOK_SECRET / PAYMENT_WEBHOOK_SECRET is not configured");
+    return crypto.createHmac("sha256", secret).update(rawBody || "").digest("hex");
+}
+
 function signPayload(rawBody, secret = getWebhookSecret()) {
     if (!secret) throw new Error("PAYMENT_WEBHOOK_SECRET is not configured");
     return `t=${Math.floor(Date.now() / 1000)},v1=${crypto.createHmac("sha256", secret).update(rawBody || "").digest("hex")}`;
@@ -306,4 +330,7 @@ module.exports = {
     getWebhookSecret,
     verifySignature,
     signPayload,
+    getRazorpayWebhookSecret,
+    verifyRazorpaySignature,
+    signRazorpayPayload,
 };

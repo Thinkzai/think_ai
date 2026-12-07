@@ -112,6 +112,9 @@ async function handleAsk(nsp, socket, payload, ack) {
     socket.join(room(sessionId));
     if (typeof ack === "function") ack({ ok: true, sessionId });
 
+    // Every latency on this stream (tokens, first token, final total) is measured
+    // from `started` on one clock, so latencyMs never goes backwards (J-03).
+    let firstTokenLatencyMs = null;
     try {
         const result = await copilot.streamAnswer({
             user,
@@ -120,14 +123,15 @@ async function handleAsk(nsp, socket, payload, ack) {
                 // The session can be evicted mid-stream (expiry / size cap);
                 // keep streaming live, replay is just no longer possible.
                 const latencyMs = Date.now() - started;
+                if (firstTokenLatencyMs === null) firstTokenLatencyMs = latencyMs;
                 const chunk = sessionStore.append(sessionId, token, latencyMs);
                 nsp.to(room(sessionId)).emit("copilot:stream", { sessionId, token, isComplete: false, latencyMs, seq: chunk ? chunk.seq : null });
             },
         });
         const summary = {
             tokenCount: result.tokenCount,
-            latencyMs: result.latencyMs,
-            firstTokenLatencyMs: result.firstTokenLatencyMs,
+            latencyMs: Date.now() - started,
+            firstTokenLatencyMs,
         };
         const final = sessionStore.finish(sessionId, summary);
         nsp.to(room(sessionId)).emit("copilot:stream", { sessionId, token: "", isComplete: true, seq: final ? final.seq : null, ...summary });
