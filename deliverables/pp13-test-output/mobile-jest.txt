@@ -1,0 +1,3064 @@
+﻿node.exe : FAIL src/tests/dashboard/LearnerDashboardScreen.test.tsx
+At C:\Program Files\nodejs\npx.ps1:29 char:3
++   & $NODE_EXE $NPX_CLI_JS $args
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (FAIL src/tests/...Screen.test.tsx:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  ● LearnerDashboardScreen › places the compact theme selector in the branded Home header
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:37:40)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › shows a loading skeleton before enrollments arrive
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:53:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › renders one card per enrollment once loaded
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:63:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › shows the enrolled count and completed summary
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:74:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › re-fetches when pull-to-refresh is triggered
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:84:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › renders the empty state when there are zero enrollments
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:96:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › navigates to the course catalog from the empty state
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:110:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › renders an error state with a retry affordance when the request fails
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:126:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › retries the request when the error-state retry button is pressed
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:135:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › opens the matching course detail when a card is pressed
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:148:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › renders progress values supplied by the enrollment factory
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:172:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › renders the discovery sections with category shortcuts
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:182:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › opens My Courses pre-filtered by the chosen category
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:198:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › opens course detail from a featured rail card
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:215:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › opens My Learning from the continue-learning action
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:237:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › opens global search when the dashboard search is submitted
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:252:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › keeps discovery visible for a learner with no enrollments
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:266:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › labels each continue-learning card with its resume action
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:279:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL src/tests/navigation/deepLinks.test.ts (6.546 s)
+  ● resolveDeepLink › extracts path params
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 8
+    + Received  + 2
+
+      Object {
+    -   "route": Object {
+    -     "params": Object {
+    -       "courseId": "course-9",
+    -       "moduleId": "mod-2",
+    -     },
+    -     "screen": "CourseDetail",
+    -   },
+    -   "status": "navigate",
+    +   "status": "not-found",
+    +   "url": "thinkzai://learner/courses/course-9?moduleId=mod-2",
+      }
+
+      62 |     );
+      63 |
+    > 64 |     expect(result).toEqual({
+         |                    ^
+      65 |       status: 'navigate',
+      66 |       route: {
+      67 |         screen: 'CourseDetail',
+
+      at Object.toEqual (src/tests/navigation/deepLinks.test.ts:64:20)
+
+  ● subscribeToDeepLinks › resolves OS URL events and cleans up on unsubscribe
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    - Expected
+    + Received
+
+      Object {
+    -   "redirectTo": "Login",
+    -   "route": Object {
+    -     "params": Object {},
+    -     "screen": "GlobalSearch",
+    -   },
+    -   "status": "auth-required",
+    +   "status": "not-found",
+    +   "url": "thinkzai://search",
+      },
+      "thinkzai://search",
+
+    Number of calls: 1
+
+      220 |
+      221 |     listener?.({ url: 'thinkzai://search' });
+    > 222 |     expect(handler).toHaveBeenCalledWith(
+          |                     ^
+      223 |       {
+      224 |         status: 'auth-required',
+      225 |         route: { screen: 'GlobalSearch', params: {} },
+
+      at Object.toHaveBeenCalledWith (src/tests/navigation/deepLinks.test.ts:222:21)
+
+FAIL src/tests/lms/sync-lifecycle.test.tsx
+  ● NetInfo reconnect retains unsynced progress when an older server refuses merging
+
+    Unable to find an element with text: Progress saved on device; some updates are pending. Tap Sync progress to 
+retry.
+
+    [
+      [36m<Text>[39m
+        [0mSome progress could not be confirmed; sync will retry.[0m
+      [36m</Text>[39m,
+      [36m<Text>[39m
+        [0m20[0m
+      [36m</Text>[39m,
+    ]
+
+      36 |   expect(lmsApi.sync).not.toHaveBeenCalled();
+      37 |   await act(async () => { mockNetwork({ isConnected: true }); });
+    > 38 |   await waitFor(() => expect(view.getByText("Progress saved on device; some updates are pending. Tap Sync 
+progress to retry.")).toBeTruthy());
+         |                ^
+      39 |   expect(lmsApi.sync).toHaveBeenCalledWith([update], "token");
+      40 |   expect(view.getByText("20")).toBeTruthy();
+      41 |   expect((await loadQueue("1"))[0]?.watchedSeconds).toBe(90);
+
+      at Object.<anonymous> (src/tests/lms/sync-lifecycle.test.tsx:38:16)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● server conflicts cannot discard playback queued while a request was in flight
+
+    Unable to find an element with text: Progress saved on device; some updates are pending. Tap Sync progress to 
+retry.
+
+    [
+      [36m<Text>[39m
+        [0mSome progress could not be confirmed; sync will retry.[0m
+      [36m</Text>[39m,
+      [36m<Text>[39m
+        [0m20[0m
+      [36m</Text>[39m,
+    ]
+
+       98 |   await act(async () => { completeFirst([{ enrollmentId: 2, lessonId: 3, conflict: true,
+       99 |     progress: { ...update, watchedSeconds: 20, updatedAt: "2026-10-27T13:00:00Z" } }]); });
+    > 100 |   await waitFor(() => expect(view.getByText("Progress saved on device; some updates are pending. Tap Sync 
+progress to retry.")).toBeTruthy());
+          |                ^
+      101 |   expect(view.getByText("20")).toBeTruthy();
+      102 |   expect((await loadQueue("1"))[0]?.watchedSeconds).toBe(100);
+      103 |   expect(lmsApi.sync).toHaveBeenCalledTimes(2);
+
+      at Object.<anonymous> (src/tests/lms/sync-lifecycle.test.tsx:100:16)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● unchanged sync responses stop and retain pending updates
+
+    Unable to find an element with text: Progress saved on device; some updates are pending. Tap Sync progress to 
+retry.
+
+    [
+      [36m<Text>[39m
+        [0mSome progress could not be confirmed; sync will retry.[0m
+      [36m</Text>[39m,
+      [36m<Text>[39m
+        [0mno canonical progress[0m
+      [36m</Text>[39m,
+    ]
+
+      111 |   await enqueueProgress("1",update);
+      112 |   await act(async()=>{mockNetwork({isConnected:true});});
+    > 113 |   await waitFor(()=>expect(view.getByText("Progress saved on device; some updates are pending. Tap Sync 
+progress to retry.")).toBeTruthy());
+          |                ^
+      114 |   expect(lmsApi.sync).toHaveBeenCalledTimes(1);
+      115 |   expect(await loadQueue("1")).toEqual([update]);
+      116 | });
+
+      at Object.<anonymous> (src/tests/lms/sync-lifecycle.test.tsx:113:16)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one sync drain is capped and the remaining queue is retained
+
+    Unable to find an element with text: Progress saved on device; some updates are pending. Tap Sync progress to 
+retry.
+
+    [
+      [36m<Text>[39m
+        [0mProgress synced; remaining updates will send shortly.[0m
+      [36m</Text>[39m,
+      [36m<Text>[39m
+        [0m90[0m
+      [36m</Text>[39m,
+    ]
+
+      121 |   await AsyncStorage.setItem(storageKey("1","progress"),JSON.stringify(Array.from({length:1500},(_,i)=>({..
+.update,lessonId:i+1}))));
+      122 |   await act(async()=>{mockNetwork({isConnected:true});});
+    > 123 |   await waitFor(()=>expect(view.getByText("Progress saved on device; some updates are pending. Tap Sync 
+progress to retry.")).toBeTruthy());
+          |                ^
+      124 |   expect(lmsApi.sync).toHaveBeenCalledTimes(10);expect((await loadQueue("1")).length).toBe(500);
+      125 | });
+      126 |
+
+      at Object.<anonymous> (src/tests/lms/sync-lifecycle.test.tsx:123:16)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL src/tests/a11y/featuresA11y.test.tsx
+  ● payments accessibility › gives the enroll CTA a meaningful, course-aware label
+
+    Unable to find an element with role: button, name: Open enrolled course, React Basics
+
+    [36m<View[39m
+      [33maccessibilityLabel[39m=[32m"access-enrolled-course"[39m
+      [33maccessibilityRole[39m=[32m"button"[39m
+      [33maccessible[39m=[32m{true}[39m
+    [36m>[39m
+      [36m<View>[39m
+        [36m<Text>[39m
+          [0mOpen Enrolled Course[0m
+        [36m</Text>[39m
+      [36m</View>[39m
+    [36m</View>[39m
+
+      28 |     );
+      29 |     expect(
+    > 30 |       screen.getByRole('button', { name: 'Open enrolled course, React Basics' })
+         |              ^
+      31 |     ).toBeTruthy();
+      32 |   });
+      33 |
+
+      at Object.getByRole (src/tests/a11y/featuresA11y.test.tsx:30:14)
+
+  ● payments accessibility › labels the retry button for screen readers
+
+    Unable to find an element with role: button, name: Retry payment
+
+    [36m<View[39m
+      [33maccessibilityLabel[39m=[32m"retry-payment"[39m
+      [33maccessibilityRole[39m=[32m"button"[39m
+      [33maccessible[39m=[32m{true}[39m
+    [36m>[39m
+      [36m<View>[39m
+        [36m<Text>[39m
+          [0mRetry Payment[0m
+        [36m</Text>[39m
+      [36m</View>[39m
+    [36m</View>[39m
+
+      34 |   it('labels the retry button for screen readers', () => {
+      35 |     render(<RetryButton onPress={noop} />);
+    > 36 |     expect(screen.getByRole('button', { name: 'Retry payment' })).toBeTruthy();
+         |                   ^
+      37 |   });
+      38 |
+      39 |   it('exposes the receipt note as live text rather than a test id', () => {
+
+      at Object.getByRole (src/tests/a11y/featuresA11y.test.tsx:36:19)
+
+  ● payments accessibility › exposes the receipt note as live text rather than a test id
+
+    Unable to find an element with testID: email-confirmation-note
+
+    [36m<View>[39m
+      [36m<Text[39m
+        [33maccessibilityLabel[39m=[32m"email-confirmation-note"[39m
+      [36m>[39m
+        [0mReceipt sent to [0m
+        [0mlearner@example.com[0m
+      [36m</Text>[39m
+    [36m</View>[39m
+
+      39 |   it('exposes the receipt note as live text rather than a test id', () => {
+      40 |     render(<EmailConfirmationNote email="learner@example.com" />);
+    > 41 |     const note = screen.getByTestId('email-confirmation-note');
+         |                         ^
+      42 |     expect(note).toHaveTextContent('Receipt sent to learner@example.com');
+      43 |     expect(note.props.accessibilityLiveRegion).toBe('polite');
+      44 |   });
+
+      at Object.getByTestId (src/tests/a11y/featuresA11y.test.tsx:41:25)
+
+  ● payments accessibility › reads receipt rows instead of a synthetic container label
+
+    Unable to find an element with testID: receipt-summary
+
+    [36m<View[39m
+      [33maccessibilityLabel[39m=[32m"receipt-summary"[39m
+    [36m>[39m
+      [36m<View>[39m
+        [36m<Text>[39m
+          [0mPlan[0m
+        [36m</Text>[39m
+        [36m<Text>[39m
+          [0mPro[0m
+        [36m</Text>[39m
+      [36m</View>[39m
+      [36m<View>[39m
+        [36m<Text>[39m
+          [0mAmount[0m
+        [36m</Text>[39m
+        [36m<Text>[39m
+          [0m₹4,999.00[0m
+        [36m</Text>[39m
+      [36m</View>[39m
+      [36m<View>[39m
+        [36m<Text>[39m
+          [0mTransaction ID[0m
+        [36m</Text>[39m
+        [36m<Text>[39m
+          [0mtxn-1[0m
+        [36m</Text>[39m
+      [36m</View>[39m
+      [36m<View>[39m
+        [36m<Text>[39m
+          [0mDate[0m
+        [36m</Text>[39m
+        [36m<Text>[39m
+          [0m2/1/2026, 8:34:05 am[0m
+        [36m</Text>[39m
+      [36m</View>[39m
+    [36m</View>[39m
+
+      56 |     render(<ReceiptSummary p={payment} />);
+      57 |
+    > 58 |     const card = screen.getByTestId('receipt-summary');
+         |                         ^
+      59 |     expect(card.props.accessibilityLabel).toBeUndefined();
+      60 |     expect(screen.getByText('Transaction ID')).toBeTruthy();
+      61 |   });
+
+      at Object.getByTestId (src/tests/a11y/featuresA11y.test.tsx:58:25)
+
+  ● payments accessibility › hides purely decorative success artwork
+
+    Unable to find an element with testID: success-checkmark
+
+    [
+      [36m<View>[39m
+        [36m<View[39m
+          [33maccessibilityLabel[39m=[32m"success-checkmark"[39m
+          [33mstyle[39m=[32m{
+            {
+              "opacity": 0,
+            }
+          }[39m
+        [36m>[39m
+          [36m<Text>[39m
+            [0m?[0m
+          [36m</Text>[39m
+        [36m</View>[39m
+      [36m</View>[39m,
+      [36m<View[39m
+        [33maccessibilityLabel[39m=[32m"confetti-burst"[39m
+        [33mstyle[39m=[32m{
+          {
+            "opacity": 0,
+          }
+        }[39m
+      [36m>[39m
+        [36m<View />[39m
+        [36m<View />[39m
+        [36m<View />[39m
+        [36m<View />[39m
+      [36m</View>[39m,
+    ]
+
+      70 |
+      71 |     expect(
+    > 72 |       screen.getByTestId('success-checkmark', { includeHiddenElements: true }).props
+         |              ^
+      73 |         .accessibilityElementsHidden
+      74 |     ).toBe(true);
+      75 |     expect(
+
+      at Object.getByTestId (src/tests/a11y/featuresA11y.test.tsx:72:14)
+
+  ● payments accessibility › hides the failure glyph but headers the failure title
+
+    Unable to find an element with testID: error-icon-declined
+
+    [
+      [36m<View>[39m
+        [36m<Text[39m
+          [33maccessibilityLabel[39m=[32m"error-icon-declined"[39m
+        [36m>[39m
+          [0m![0m
+        [36m</Text>[39m
+      [36m</View>[39m,
+      [36m<View>[39m
+        [36m<Text[39m
+          [33mtestID[39m=[32m"failure-title-declined"[39m
+        [36m>[39m
+          [0mPayment Declined[0m
+        [36m</Text>[39m
+        [36m<Text[39m
+          [33mtestID[39m=[32m"failure-body-declined"[39m
+        [36m>[39m
+          [0mYour bank declined this transaction. Please try a different payment method.[0m
+        [36m</Text>[39m
+      [36m</View>[39m,
+    ]
+
+      88 |
+      89 |     expect(
+    > 90 |       screen.getByTestId('error-icon-declined', { includeHiddenElements: true })
+         |              ^
+      91 |         .props.accessibilityElementsHidden
+      92 |     ).toBe(true);
+      93 |     expect(
+
+      at Object.getByTestId (src/tests/a11y/featuresA11y.test.tsx:90:14)
+
+  ● payments accessibility › exposes support contacts as labelled links
+
+    Unable to find an element with role: link, name: Email support at support@example.com
+
+    [36m<View>[39m
+      [36m<Text>[39m
+        [0mNeed help? [0m
+      [36m</Text>[39m
+      [36m<Text>[39m
+        [0msupport@example.com[0m
+      [36m</Text>[39m
+      [36m<Text>[39m
+        [0m or [0m
+      [36m</Text>[39m
+      [36m<Text>[39m
+        [0m+1-800-555-1234[0m
+      [36m</Text>[39m
+    [36m</View>[39m
+
+      100 |
+      101 |     expect(
+    > 102 |       screen.getByRole('link', { name: 'Email support at support@example.com' })
+          |              ^
+      103 |     ).toBeTruthy();
+      104 |     expect(
+      105 |       screen.getByRole('link', { name: 'Call support at plus 1 800 555 1234' })
+
+      at Object.getByRole (src/tests/a11y/featuresA11y.test.tsx:102:14)
+
+  ● notifications accessibility › labels the save action and announces the saving state
+
+    Unable to find an element with role: button, name: Save notification preferences
+
+    [36m<View>[39m
+      [36m<View[39m
+        [33maccessibilityLabel[39m=[32m"save-preferences"[39m
+        [33maccessibilityRole[39m=[32m"button"[39m
+        [33maccessible[39m=[32m{true}[39m
+      [36m>[39m
+        [36m<View>[39m
+          [36m<Text>[39m
+            [0mSave Preferences[0m
+          [36m</Text>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</View>[39m
+
+      114 |     const { rerender } = render(<SaveButton onPress={noop} saving={false} />);
+      115 |     expect(
+    > 116 |       screen.getByRole('button', { name: 'Save notification preferences' })
+          |              ^
+      117 |     ).toBeTruthy();
+      118 |
+      119 |     rerender(<SaveButton onPress={noop} saving />);
+
+      at Object.getByRole (src/tests/a11y/featuresA11y.test.tsx:116:14)
+
+  ● notifications accessibility › names each channel switch with its channel
+
+    Unable to find an element with role: switch, name: Email notifications
+
+      127 |
+      128 |     expect(
+    > 129 |       screen.getByRole('switch', { name: 'Email notifications' })
+          |              ^
+      130 |     ).toBeTruthy();
+      131 |     expect(
+      132 |       screen.getByRole('switch', { name: 'In-App notifications' })
+
+      at Object.getByRole (src/tests/a11y/featuresA11y.test.tsx:129:14)
+
+  ● notifications accessibility › headers each preference group
+
+    Unable to find an element with text: Replies
+
+      139 |       <PreferenceGroup group="replies" onChannelChange={noop} value={prefs} />
+      140 |     );
+    > 141 |     expect(screen.getByText('Replies').props.accessibilityRole).toBe('header');
+          |                   ^
+      142 |   });
+      143 |
+      144 |   it('traps focus in the unsaved-changes dialog', () => {
+
+      at Object.getByText (src/tests/a11y/featuresA11y.test.tsx:141:19)
+
+  ● notifications accessibility › traps focus in the unsaved-changes dialog
+
+    Unable to find an element with testID: unsaved-warning-card
+
+      148 |
+      149 |     expect(
+    > 150 |       screen.getByTestId('unsaved-warning-card').props.accessibilityViewIsModal
+          |              ^
+      151 |     ).toBe(true);
+      152 |     expect(screen.getByText('Unsaved changes').props.accessibilityRole).toBe(
+      153 |       'header'
+
+      at Object.getByTestId (src/tests/a11y/featuresA11y.test.tsx:150:14)
+
+  ● forum feature accessibility › summarises a thread row for screen readers
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "How do I mock timers?. 4 replies by Asha"
+    Received: "thread-t1"
+
+      181 |     expect(
+      182 |       screen.getByTestId('thread-row-t1').props.accessibilityLabel
+    > 183 |     ).toBe('How do I mock timers?. 4 replies by Asha');
+          |       ^
+      184 |   });
+      185 | });
+      186 |
+
+      at Object.toBe (src/tests/a11y/featuresA11y.test.tsx:183:7)
+
+FAIL src/tests/navigation/useDeepLinks.test.tsx
+  ● useDeepLinks › navigates when an incoming URL maps to a route for the signed-in audience
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: "CourseDetail", {"courseId": "course-1", "moduleId": "mod-1"}
+
+    Number of calls: 0
+
+      60 |     });
+      61 |
+    > 62 |     expect(navigate).toHaveBeenCalledWith('CourseDetail', {
+         |                      ^
+      63 |       courseId: 'course-1',
+      64 |       moduleId: 'mod-1',
+      65 |     });
+
+      at Object.toHaveBeenCalledWith (src/tests/navigation/useDeepLinks.test.tsx:62:22)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● useDeepLinks › defers the launch URL until the container is ready
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: "GlobalSearch", {}
+
+    Number of calls: 0
+
+      109 |     });
+      110 |
+    > 111 |     expect(navigate).toHaveBeenCalledWith('GlobalSearch', {});
+          |                      ^
+      112 |   });
+      113 |
+      114 |   it('navigates the launch URL once ready', async () => {
+
+      at Object.toHaveBeenCalledWith (src/tests/navigation/useDeepLinks.test.tsx:111:22)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL src/tests/navigation/mergedRoutes.test.tsx
+  ● the active navigator accepts company aliases and preserves string IDs
+
+    expect(received).toMatchObject(expected)
+
+    Matcher error: received value must be a non-null object
+
+    Received has value: undefined
+
+      31 |
+      32 | test('the active navigator accepts company aliases and preserves string IDs', () => {
+    > 33 |   expect(destination('course/course-7?moduleId=module-2')).toMatchObject({
+         |                                                            ^
+      34 |     name: 'CourseDetail', params: { courseId: 'course-7', moduleId: 'module-2' },
+      35 |   });
+      36 |   expect(destination('forum/thread/thread-7')).toMatchObject({ name: 'ForumThread', params: { threadId: 
+'thread-7' } });
+
+      at Object.toMatchObject (src/tests/navigation/mergedRoutes.test.tsx:33:60)
+
+FAIL src/tests/lms/video-button.test.tsx
+  ● selecting current lesson returns to visible player without pausing it: https://media.example.invalid/video.mp4
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: {"animated": true, "y": 0}
+
+    Number of calls: 0
+
+      37 |     await waitFor(() => expect(screen.getByLabelText('Your notes (save when leaving the 
+field)').props.editable).toBe(true));
+      38 |     fireEvent.press(screen.getByText('▶ Python Introduction Video'));
+    > 39 |     expect(mockScrollTo).toHaveBeenCalledWith({ y: 0, animated: true });
+         |                          ^
+      40 |     expect(mockSelect).toHaveBeenCalledWith(1);
+      41 |     expect(mockPause).not.toHaveBeenCalled();
+      42 |     screen.unmount();
+
+      at toHaveBeenCalledWith (src/tests/lms/video-button.test.tsx:39:26)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● selecting current lesson returns to visible player without pausing it: https://www.youtube.com/watch?v=6i3EGqOBRiU
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: {"animated": true, "y": 0}
+
+    Number of calls: 0
+
+      37 |     await waitFor(() => expect(screen.getByLabelText('Your notes (save when leaving the 
+field)').props.editable).toBe(true));
+      38 |     fireEvent.press(screen.getByText('▶ Python Introduction Video'));
+    > 39 |     expect(mockScrollTo).toHaveBeenCalledWith({ y: 0, animated: true });
+         |                          ^
+      40 |     expect(mockSelect).toHaveBeenCalledWith(1);
+      41 |     expect(mockPause).not.toHaveBeenCalled();
+      42 |     screen.unmount();
+
+      at toHaveBeenCalledWith (src/tests/lms/video-button.test.tsx:39:26)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● selecting another lesson pauses previous playback and returns to player
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 0
+
+      47 |   await waitFor(() => expect(screen.getByLabelText('Your notes (save when leaving the 
+field)').props.editable).toBe(true));
+      48 |   fireEvent.press(screen.getByText('Next lesson'));
+    > 49 |   expect(mockPause).toHaveBeenCalledTimes(1);
+         |                     ^
+      50 |   expect(mockSelect).toHaveBeenCalledWith(2);
+      51 |   expect(mockScrollTo).toHaveBeenCalledWith({ y: 0, animated: true });
+      52 |   screen.unmount();
+
+      at Object.toHaveBeenCalledTimes (src/tests/lms/video-button.test.tsx:49:21)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL src/tests/lms/results-polling.test.tsx
+  ● stops after a final grade or request error
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 3
+
+      35 |   const retry=renderHook(()=>useAssessmentResults(4)); await 
+waitFor(()=>expect(retry.result.current.data).toEqual(response));
+      36 |   await tick(2000); expect(retry.result.current.error).toBe('Unavailable'); await tick(90000);
+    > 37 |   expect(lmsApi.result).toHaveBeenCalledTimes(2);
+         |                         ^
+      38 | });
+      39 |
+
+      at Object.toHaveBeenCalledTimes (src/tests/lms/results-polling.test.tsx:37:25)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL src/tests/hooks/progressSyncGuards.test.tsx
+  ● draining a large queue is capped and reports remaining work
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 10
+    Received number of calls: 5
+
+      74 |   await flushAllPendingWork(10);
+      75 |
+    > 76 |   expect(mockSync).toHaveBeenCalledTimes(10);
+         |                    ^
+      77 |   expect(result.current.syncStatus).toBe('Progress synced; remaining updates will send shortly.');
+      78 | });
+      79 |
+
+      at Object.toHaveBeenCalledTimes (src/tests/hooks/progressSyncGuards.test.tsx:76:20)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL src/tests/lms/auth-storage.test.ts
+  ● native token is stored securely and never written to AsyncStorage
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: "thinkz_auth_http___localhost_5000_api", "private-access-token"
+    Received
+           1: "thinkz_forum_user_id", "7"
+           2: "thinkz_auth_token", "private-access-token"
+
+    Number of calls: 2
+
+       6 | test('native token is stored securely and never written to AsyncStorage', async () => {
+       7 |   await signIn('7', 'private-access-token');
+    >  8 |   expect(SecureStore.setItemAsync).toHaveBeenCalledWith(SESSION_STORAGE_KEY, 'private-access-token');
+         |                                    ^
+       9 |   expect(AsyncStorage.setItem).not.toHaveBeenCalledWith(expect.anything(), 'private-access-token');
+      10 |   __resetSessionForTests();
+      11 |   expect(await restoreSession()).toMatchObject({ token: 'private-access-token', isSignedIn: true });
+
+      at Object.toHaveBeenCalledWith (src/tests/lms/auth-storage.test.ts:8:36)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● legacy plaintext or another API deployment token is never restored
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "token": null,
+    +   "token": "old-plaintext-token",
+      }
+
+      19 |   await AsyncStorage.setItem('thinkz_auth_token', 'old-plaintext-token');
+      20 |   await AsyncStorage.setItem('thinkz_forum_user_id', '7');
+    > 21 |   expect(await restoreSession()).toMatchObject({ token: null });
+         |                                  ^
+      22 | });
+      23 | test('secure storage failure does not publish an authenticated session', async () => {
+      24 |   (SecureStore.setItemAsync as jest.Mock).mockRejectedValueOnce(new Error('Keystore unavailable'));
+
+      at Object.toMatchObject (src/tests/lms/auth-storage.test.ts:21:34)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● secure storage failure does not publish an authenticated session
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Keystore unavailable"
+    Received message:   "Your sign-in could not be saved securely. Check device storage and try again."
+
+          234 |     };
+          235 |     publish(next);
+        > 236 |     throw new CredentialStorageError(
+              |           ^
+          237 |       'Your sign-in could not be saved securely. Check device storage and try again.',
+          238 |       error
+          239 |     );
+
+      at src/api/session.ts:236:11
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at Object.toThrow (node_modules/expect/build/index.js:2155:20)
+      at Object.toThrow (src/tests/lms/auth-storage.test.ts:25:61)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+
+Summary of all failing tests
+FAIL src/tests/dashboard/LearnerDashboardScreen.test.tsx
+  ● LearnerDashboardScreen › places the compact theme selector in the branded Home header
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:37:40)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › shows a loading skeleton before enrollments arrive
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:53:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › renders one card per enrollment once loaded
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:63:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › shows the enrolled count and completed summary
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:74:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › re-fetches when pull-to-refresh is triggered
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:84:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › renders the empty state when there are zero enrollments
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:96:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › navigates to the course catalog from the empty state
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:110:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › renders an error state with a retry affordance when the request fails
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:126:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › retries the request when the error-state retry button is pressed
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:135:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › opens the matching course detail when a card is pressed
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:148:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › renders progress values supplied by the enrollment factory
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:172:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › renders the discovery sections with category shortcuts
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:182:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › opens My Courses pre-filtered by the chosen category
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:198:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › opens course detail from a featured rail card
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:215:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › opens My Learning from the continue-learning action
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:237:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › opens global search when the dashboard search is submitted
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:252:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › keeps discovery visible for a learner with no enrollments
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:266:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● LearnerDashboardScreen › labels each continue-learning card with its resume action
+
+    Element type is invalid: expected a string (for built-in components) or a class/function (for composite 
+components) but got: object.
+
+    Check the render method of `LearnerDashboardScreen`.
+
+      61 |   );
+      62 |
+    > 63 |   return render(ui, { wrapper: Wrapper, ...options });
+         |                ^
+      64 | }
+      65 |
+      66 | /**
+
+      at createFiberFromTypeAndProps (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15779:28)
+      at createFiberFromElement (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15793:14)
+      at createChild (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3708:26)
+      at reconcileChildrenArray (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4038:25)
+      at reconcileChildFibersImpl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4356:20)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4455:33
+      at reconcileChildren (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6964:13)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8928:13)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask 
+(node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at renderWithProviders (src/tests/helpers.tsx:63:16)
+      at renderWithProviders (src/tests/helpers.tsx:82:18)
+      at Object.<anonymous> (src/tests/dashboard/LearnerDashboardScreen.test.tsx:279:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL src/tests/navigation/deepLinks.test.ts (6.546 s)
+  ● resolveDeepLink › extracts path params
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 8
+    + Received  + 2
+
+      Object {
+    -   "route": Object {
+    -     "params": Object {
+    -       "courseId": "course-9",
+    -       "moduleId": "mod-2",
+    -     },
+    -     "screen": "CourseDetail",
+    -   },
+    -   "status": "navigate",
+    +   "status": "not-found",
+    +   "url": "thinkzai://learner/courses/course-9?moduleId=mod-2",
+      }
+
+      62 |     );
+      63 |
+    > 64 |     expect(result).toEqual({
+         |                    ^
+      65 |       status: 'navigate',
+      66 |       route: {
+      67 |         screen: 'CourseDetail',
+
+      at Object.toEqual (src/tests/navigation/deepLinks.test.ts:64:20)
+
+  ● subscribeToDeepLinks › resolves OS URL events and cleans up on unsubscribe
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    - Expected
+    + Received
+
+      Object {
+    -   "redirectTo": "Login",
+    -   "route": Object {
+    -     "params": Object {},
+    -     "screen": "GlobalSearch",
+    -   },
+    -   "status": "auth-required",
+    +   "status": "not-found",
+    +   "url": "thinkzai://search",
+      },
+      "thinkzai://search",
+
+    Number of calls: 1
+
+      220 |
+      221 |     listener?.({ url: 'thinkzai://search' });
+    > 222 |     expect(handler).toHaveBeenCalledWith(
+          |                     ^
+      223 |       {
+      224 |         status: 'auth-required',
+      225 |         route: { screen: 'GlobalSearch', params: {} },
+
+      at Object.toHaveBeenCalledWith (src/tests/navigation/deepLinks.test.ts:222:21)
+
+FAIL src/tests/lms/sync-lifecycle.test.tsx
+  ● NetInfo reconnect retains unsynced progress when an older server refuses merging
+
+    Unable to find an element with text: Progress saved on device; some updates are pending. Tap Sync progress to 
+retry.
+
+    [
+      [36m<Text>[39m
+        [0mSome progress could not be confirmed; sync will retry.[0m
+      [36m</Text>[39m,
+      [36m<Text>[39m
+        [0m20[0m
+      [36m</Text>[39m,
+    ]
+
+      36 |   expect(lmsApi.sync).not.toHaveBeenCalled();
+      37 |   await act(async () => { mockNetwork({ isConnected: true }); });
+    > 38 |   await waitFor(() => expect(view.getByText("Progress saved on device; some updates are pending. Tap Sync 
+progress to retry.")).toBeTruthy());
+         |                ^
+      39 |   expect(lmsApi.sync).toHaveBeenCalledWith([update], "token");
+      40 |   expect(view.getByText("20")).toBeTruthy();
+      41 |   expect((await loadQueue("1"))[0]?.watchedSeconds).toBe(90);
+
+      at Object.<anonymous> (src/tests/lms/sync-lifecycle.test.tsx:38:16)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● server conflicts cannot discard playback queued while a request was in flight
+
+    Unable to find an element with text: Progress saved on device; some updates are pending. Tap Sync progress to 
+retry.
+
+    [
+      [36m<Text>[39m
+        [0mSome progress could not be confirmed; sync will retry.[0m
+      [36m</Text>[39m,
+      [36m<Text>[39m
+        [0m20[0m
+      [36m</Text>[39m,
+    ]
+
+       98 |   await act(async () => { completeFirst([{ enrollmentId: 2, lessonId: 3, conflict: true,
+       99 |     progress: { ...update, watchedSeconds: 20, updatedAt: "2026-10-27T13:00:00Z" } }]); });
+    > 100 |   await waitFor(() => expect(view.getByText("Progress saved on device; some updates are pending. Tap Sync 
+progress to retry.")).toBeTruthy());
+          |                ^
+      101 |   expect(view.getByText("20")).toBeTruthy();
+      102 |   expect((await loadQueue("1"))[0]?.watchedSeconds).toBe(100);
+      103 |   expect(lmsApi.sync).toHaveBeenCalledTimes(2);
+
+      at Object.<anonymous> (src/tests/lms/sync-lifecycle.test.tsx:100:16)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● unchanged sync responses stop and retain pending updates
+
+    Unable to find an element with text: Progress saved on device; some updates are pending. Tap Sync progress to 
+retry.
+
+    [
+      [36m<Text>[39m
+        [0mSome progress could not be confirmed; sync will retry.[0m
+      [36m</Text>[39m,
+      [36m<Text>[39m
+        [0mno canonical progress[0m
+      [36m</Text>[39m,
+    ]
+
+      111 |   await enqueueProgress("1",update);
+      112 |   await act(async()=>{mockNetwork({isConnected:true});});
+    > 113 |   await waitFor(()=>expect(view.getByText("Progress saved on device; some updates are pending. Tap Sync 
+progress to retry.")).toBeTruthy());
+          |                ^
+      114 |   expect(lmsApi.sync).toHaveBeenCalledTimes(1);
+      115 |   expect(await loadQueue("1")).toEqual([update]);
+      116 | });
+
+      at Object.<anonymous> (src/tests/lms/sync-lifecycle.test.tsx:113:16)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one sync drain is capped and the remaining queue is retained
+
+    Unable to find an element with text: Progress saved on device; some updates are pending. Tap Sync progress to 
+retry.
+
+    [
+      [36m<Text>[39m
+        [0mProgress synced; remaining updates will send shortly.[0m
+      [36m</Text>[39m,
+      [36m<Text>[39m
+        [0m90[0m
+      [36m</Text>[39m,
+    ]
+
+      121 |   await AsyncStorage.setItem(storageKey("1","progress"),JSON.stringify(Array.from({length:1500},(_,i)=>({..
+.update,lessonId:i+1}))));
+      122 |   await act(async()=>{mockNetwork({isConnected:true});});
+    > 123 |   await waitFor(()=>expect(view.getByText("Progress saved on device; some updates are pending. Tap Sync 
+progress to retry.")).toBeTruthy());
+          |                ^
+      124 |   expect(lmsApi.sync).toHaveBeenCalledTimes(10);expect((await loadQueue("1")).length).toBe(500);
+      125 | });
+      126 |
+
+      at Object.<anonymous> (src/tests/lms/sync-lifecycle.test.tsx:123:16)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL src/tests/a11y/featuresA11y.test.tsx
+  ● payments accessibility › gives the enroll CTA a meaningful, course-aware label
+
+    Unable to find an element with role: button, name: Open enrolled course, React Basics
+
+    [36m<View[39m
+      [33maccessibilityLabel[39m=[32m"access-enrolled-course"[39m
+      [33maccessibilityRole[39m=[32m"button"[39m
+      [33maccessible[39m=[32m{true}[39m
+    [36m>[39m
+      [36m<View>[39m
+        [36m<Text>[39m
+          [0mOpen Enrolled Course[0m
+        [36m</Text>[39m
+      [36m</View>[39m
+    [36m</View>[39m
+
+      28 |     );
+      29 |     expect(
+    > 30 |       screen.getByRole('button', { name: 'Open enrolled course, React Basics' })
+         |              ^
+      31 |     ).toBeTruthy();
+      32 |   });
+      33 |
+
+      at Object.getByRole (src/tests/a11y/featuresA11y.test.tsx:30:14)
+
+  ● payments accessibility › labels the retry button for screen readers
+
+    Unable to find an element with role: button, name: Retry payment
+
+    [36m<View[39m
+      [33maccessibilityLabel[39m=[32m"retry-payment"[39m
+      [33maccessibilityRole[39m=[32m"button"[39m
+      [33maccessible[39m=[32m{true}[39m
+    [36m>[39m
+      [36m<View>[39m
+        [36m<Text>[39m
+          [0mRetry Payment[0m
+        [36m</Text>[39m
+      [36m</View>[39m
+    [36m</View>[39m
+
+      34 |   it('labels the retry button for screen readers', () => {
+      35 |     render(<RetryButton onPress={noop} />);
+    > 36 |     expect(screen.getByRole('button', { name: 'Retry payment' })).toBeTruthy();
+         |                   ^
+      37 |   });
+      38 |
+      39 |   it('exposes the receipt note as live text rather than a test id', () => {
+
+      at Object.getByRole (src/tests/a11y/featuresA11y.test.tsx:36:19)
+
+  ● payments accessibility › exposes the receipt note as live text rather than a test id
+
+    Unable to find an element with testID: email-confirmation-note
+
+    [36m<View>[39m
+      [36m<Text[39m
+        [33maccessibilityLabel[39m=[32m"email-confirmation-note"[39m
+      [36m>[39m
+        [0mReceipt sent to [0m
+        [0mlearner@example.com[0m
+      [36m</Text>[39m
+    [36m</View>[39m
+
+      39 |   it('exposes the receipt note as live text rather than a test id', () => {
+      40 |     render(<EmailConfirmationNote email="learner@example.com" />);
+    > 41 |     const note = screen.getByTestId('email-confirmation-note');
+         |                         ^
+      42 |     expect(note).toHaveTextContent('Receipt sent to learner@example.com');
+      43 |     expect(note.props.accessibilityLiveRegion).toBe('polite');
+      44 |   });
+
+      at Object.getByTestId (src/tests/a11y/featuresA11y.test.tsx:41:25)
+
+  ● payments accessibility › reads receipt rows instead of a synthetic container label
+
+    Unable to find an element with testID: receipt-summary
+
+    [36m<View[39m
+      [33maccessibilityLabel[39m=[32m"receipt-summary"[39m
+    [36m>[39m
+      [36m<View>[39m
+        [36m<Text>[39m
+          [0mPlan[0m
+        [36m</Text>[39m
+        [36m<Text>[39m
+          [0mPro[0m
+        [36m</Text>[39m
+      [36m</View>[39m
+      [36m<View>[39m
+        [36m<Text>[39m
+          [0mAmount[0m
+        [36m</Text>[39m
+        [36m<Text>[39m
+          [0m₹4,999.00[0m
+        [36m</Text>[39m
+      [36m</View>[39m
+      [36m<View>[39m
+        [36m<Text>[39m
+          [0mTransaction ID[0m
+        [36m</Text>[39m
+        [36m<Text>[39m
+          [0mtxn-1[0m
+        [36m</Text>[39m
+      [36m</View>[39m
+      [36m<View>[39m
+        [36m<Text>[39m
+          [0mDate[0m
+        [36m</Text>[39m
+        [36m<Text>[39m
+          [0m2/1/2026, 8:34:05 am[0m
+        [36m</Text>[39m
+      [36m</View>[39m
+    [36m</View>[39m
+
+      56 |     render(<ReceiptSummary p={payment} />);
+      57 |
+    > 58 |     const card = screen.getByTestId('receipt-summary');
+         |                         ^
+      59 |     expect(card.props.accessibilityLabel).toBeUndefined();
+      60 |     expect(screen.getByText('Transaction ID')).toBeTruthy();
+      61 |   });
+
+      at Object.getByTestId (src/tests/a11y/featuresA11y.test.tsx:58:25)
+
+  ● payments accessibility › hides purely decorative success artwork
+
+    Unable to find an element with testID: success-checkmark
+
+    [
+      [36m<View>[39m
+        [36m<View[39m
+          [33maccessibilityLabel[39m=[32m"success-checkmark"[39m
+          [33mstyle[39m=[32m{
+            {
+              "opacity": 0,
+            }
+          }[39m
+        [36m>[39m
+          [36m<Text>[39m
+            [0m?[0m
+          [36m</Text>[39m
+        [36m</View>[39m
+      [36m</View>[39m,
+      [36m<View[39m
+        [33maccessibilityLabel[39m=[32m"confetti-burst"[39m
+        [33mstyle[39m=[32m{
+          {
+            "opacity": 0,
+          }
+        }[39m
+      [36m>[39m
+        [36m<View />[39m
+        [36m<View />[39m
+        [36m<View />[39m
+        [36m<View />[39m
+      [36m</View>[39m,
+    ]
+
+      70 |
+      71 |     expect(
+    > 72 |       screen.getByTestId('success-checkmark', { includeHiddenElements: true }).props
+         |              ^
+      73 |         .accessibilityElementsHidden
+      74 |     ).toBe(true);
+      75 |     expect(
+
+      at Object.getByTestId (src/tests/a11y/featuresA11y.test.tsx:72:14)
+
+  ● payments accessibility › hides the failure glyph but headers the failure title
+
+    Unable to find an element with testID: error-icon-declined
+
+    [
+      [36m<View>[39m
+        [36m<Text[39m
+          [33maccessibilityLabel[39m=[32m"error-icon-declined"[39m
+        [36m>[39m
+          [0m![0m
+        [36m</Text>[39m
+      [36m</View>[39m,
+      [36m<View>[39m
+        [36m<Text[39m
+          [33mtestID[39m=[32m"failure-title-declined"[39m
+        [36m>[39m
+          [0mPayment Declined[0m
+        [36m</Text>[39m
+        [36m<Text[39m
+          [33mtestID[39m=[32m"failure-body-declined"[39m
+        [36m>[39m
+          [0mYour bank declined this transaction. Please try a different payment method.[0m
+        [36m</Text>[39m
+      [36m</View>[39m,
+    ]
+
+      88 |
+      89 |     expect(
+    > 90 |       screen.getByTestId('error-icon-declined', { includeHiddenElements: true })
+         |              ^
+      91 |         .props.accessibilityElementsHidden
+      92 |     ).toBe(true);
+      93 |     expect(
+
+      at Object.getByTestId (src/tests/a11y/featuresA11y.test.tsx:90:14)
+
+  ● payments accessibility › exposes support contacts as labelled links
+
+    Unable to find an element with role: link, name: Email support at support@example.com
+
+    [36m<View>[39m
+      [36m<Text>[39m
+        [0mNeed help? [0m
+      [36m</Text>[39m
+      [36m<Text>[39m
+        [0msupport@example.com[0m
+      [36m</Text>[39m
+      [36m<Text>[39m
+        [0m or [0m
+      [36m</Text>[39m
+      [36m<Text>[39m
+        [0m+1-800-555-1234[0m
+      [36m</Text>[39m
+    [36m</View>[39m
+
+      100 |
+      101 |     expect(
+    > 102 |       screen.getByRole('link', { name: 'Email support at support@example.com' })
+          |              ^
+      103 |     ).toBeTruthy();
+      104 |     expect(
+      105 |       screen.getByRole('link', { name: 'Call support at plus 1 800 555 1234' })
+
+      at Object.getByRole (src/tests/a11y/featuresA11y.test.tsx:102:14)
+
+  ● notifications accessibility › labels the save action and announces the saving state
+
+    Unable to find an element with role: button, name: Save notification preferences
+
+    [36m<View>[39m
+      [36m<View[39m
+        [33maccessibilityLabel[39m=[32m"save-preferences"[39m
+        [33maccessibilityRole[39m=[32m"button"[39m
+        [33maccessible[39m=[32m{true}[39m
+      [36m>[39m
+        [36m<View>[39m
+          [36m<Text>[39m
+            [0mSave Preferences[0m
+          [36m</Text>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</View>[39m
+
+      114 |     const { rerender } = render(<SaveButton onPress={noop} saving={false} />);
+      115 |     expect(
+    > 116 |       screen.getByRole('button', { name: 'Save notification preferences' })
+          |              ^
+      117 |     ).toBeTruthy();
+      118 |
+      119 |     rerender(<SaveButton onPress={noop} saving />);
+
+      at Object.getByRole (src/tests/a11y/featuresA11y.test.tsx:116:14)
+
+  ● notifications accessibility › names each channel switch with its channel
+
+    Unable to find an element with role: switch, name: Email notifications
+
+      127 |
+      128 |     expect(
+    > 129 |       screen.getByRole('switch', { name: 'Email notifications' })
+          |              ^
+      130 |     ).toBeTruthy();
+      131 |     expect(
+      132 |       screen.getByRole('switch', { name: 'In-App notifications' })
+
+      at Object.getByRole (src/tests/a11y/featuresA11y.test.tsx:129:14)
+
+  ● notifications accessibility › headers each preference group
+
+    Unable to find an element with text: Replies
+
+      139 |       <PreferenceGroup group="replies" onChannelChange={noop} value={prefs} />
+      140 |     );
+    > 141 |     expect(screen.getByText('Replies').props.accessibilityRole).toBe('header');
+          |                   ^
+      142 |   });
+      143 |
+      144 |   it('traps focus in the unsaved-changes dialog', () => {
+
+      at Object.getByText (src/tests/a11y/featuresA11y.test.tsx:141:19)
+
+  ● notifications accessibility › traps focus in the unsaved-changes dialog
+
+    Unable to find an element with testID: unsaved-warning-card
+
+      148 |
+      149 |     expect(
+    > 150 |       screen.getByTestId('unsaved-warning-card').props.accessibilityViewIsModal
+          |              ^
+      151 |     ).toBe(true);
+      152 |     expect(screen.getByText('Unsaved changes').props.accessibilityRole).toBe(
+      153 |       'header'
+
+      at Object.getByTestId (src/tests/a11y/featuresA11y.test.tsx:150:14)
+
+  ● forum feature accessibility › summarises a thread row for screen readers
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "How do I mock timers?. 4 replies by Asha"
+    Received: "thread-t1"
+
+      181 |     expect(
+      182 |       screen.getByTestId('thread-row-t1').props.accessibilityLabel
+    > 183 |     ).toBe('How do I mock timers?. 4 replies by Asha');
+          |       ^
+      184 |   });
+      185 | });
+      186 |
+
+      at Object.toBe (src/tests/a11y/featuresA11y.test.tsx:183:7)
+
+FAIL src/tests/navigation/useDeepLinks.test.tsx
+  ● useDeepLinks › navigates when an incoming URL maps to a route for the signed-in audience
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: "CourseDetail", {"courseId": "course-1", "moduleId": "mod-1"}
+
+    Number of calls: 0
+
+      60 |     });
+      61 |
+    > 62 |     expect(navigate).toHaveBeenCalledWith('CourseDetail', {
+         |                      ^
+      63 |       courseId: 'course-1',
+      64 |       moduleId: 'mod-1',
+      65 |     });
+
+      at Object.toHaveBeenCalledWith (src/tests/navigation/useDeepLinks.test.tsx:62:22)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● useDeepLinks › defers the launch URL until the container is ready
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: "GlobalSearch", {}
+
+    Number of calls: 0
+
+      109 |     });
+      110 |
+    > 111 |     expect(navigate).toHaveBeenCalledWith('GlobalSearch', {});
+          |                      ^
+      112 |   });
+      113 |
+      114 |   it('navigates the launch URL once ready', async () => {
+
+      at Object.toHaveBeenCalledWith (src/tests/navigation/useDeepLinks.test.tsx:111:22)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL src/tests/navigation/mergedRoutes.test.tsx
+  ● the active navigator accepts company aliases and preserves string IDs
+
+    expect(received).toMatchObject(expected)
+
+    Matcher error: received value must be a non-null object
+
+    Received has value: undefined
+
+      31 |
+      32 | test('the active navigator accepts company aliases and preserves string IDs', () => {
+    > 33 |   expect(destination('course/course-7?moduleId=module-2')).toMatchObject({
+         |                                                            ^
+      34 |     name: 'CourseDetail', params: { courseId: 'course-7', moduleId: 'module-2' },
+      35 |   });
+      36 |   expect(destination('forum/thread/thread-7')).toMatchObject({ name: 'ForumThread', params: { threadId: 
+'thread-7' } });
+
+      at Object.toMatchObject (src/tests/navigation/mergedRoutes.test.tsx:33:60)
+
+FAIL src/tests/lms/video-button.test.tsx
+  ● selecting current lesson returns to visible player without pausing it: https://media.example.invalid/video.mp4
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: {"animated": true, "y": 0}
+
+    Number of calls: 0
+
+      37 |     await waitFor(() => expect(screen.getByLabelText('Your notes (save when leaving the 
+field)').props.editable).toBe(true));
+      38 |     fireEvent.press(screen.getByText('▶ Python Introduction Video'));
+    > 39 |     expect(mockScrollTo).toHaveBeenCalledWith({ y: 0, animated: true });
+         |                          ^
+      40 |     expect(mockSelect).toHaveBeenCalledWith(1);
+      41 |     expect(mockPause).not.toHaveBeenCalled();
+      42 |     screen.unmount();
+
+      at toHaveBeenCalledWith (src/tests/lms/video-button.test.tsx:39:26)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● selecting current lesson returns to visible player without pausing it: https://www.youtube.com/watch?v=6i3EGqOBRiU
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: {"animated": true, "y": 0}
+
+    Number of calls: 0
+
+      37 |     await waitFor(() => expect(screen.getByLabelText('Your notes (save when leaving the 
+field)').props.editable).toBe(true));
+      38 |     fireEvent.press(screen.getByText('▶ Python Introduction Video'));
+    > 39 |     expect(mockScrollTo).toHaveBeenCalledWith({ y: 0, animated: true });
+         |                          ^
+      40 |     expect(mockSelect).toHaveBeenCalledWith(1);
+      41 |     expect(mockPause).not.toHaveBeenCalled();
+      42 |     screen.unmount();
+
+      at toHaveBeenCalledWith (src/tests/lms/video-button.test.tsx:39:26)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● selecting another lesson pauses previous playback and returns to player
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 0
+
+      47 |   await waitFor(() => expect(screen.getByLabelText('Your notes (save when leaving the 
+field)').props.editable).toBe(true));
+      48 |   fireEvent.press(screen.getByText('Next lesson'));
+    > 49 |   expect(mockPause).toHaveBeenCalledTimes(1);
+         |                     ^
+      50 |   expect(mockSelect).toHaveBeenCalledWith(2);
+      51 |   expect(mockScrollTo).toHaveBeenCalledWith({ y: 0, animated: true });
+      52 |   screen.unmount();
+
+      at Object.toHaveBeenCalledTimes (src/tests/lms/video-button.test.tsx:49:21)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL src/tests/lms/results-polling.test.tsx
+  ● stops after a final grade or request error
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 3
+
+      35 |   const retry=renderHook(()=>useAssessmentResults(4)); await 
+waitFor(()=>expect(retry.result.current.data).toEqual(response));
+      36 |   await tick(2000); expect(retry.result.current.error).toBe('Unavailable'); await tick(90000);
+    > 37 |   expect(lmsApi.result).toHaveBeenCalledTimes(2);
+         |                         ^
+      38 | });
+      39 |
+
+      at Object.toHaveBeenCalledTimes (src/tests/lms/results-polling.test.tsx:37:25)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL src/tests/hooks/progressSyncGuards.test.tsx
+  ● draining a large queue is capped and reports remaining work
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 10
+    Received number of calls: 5
+
+      74 |   await flushAllPendingWork(10);
+      75 |
+    > 76 |   expect(mockSync).toHaveBeenCalledTimes(10);
+         |                    ^
+      77 |   expect(result.current.syncStatus).toBe('Progress synced; remaining updates will send shortly.');
+      78 | });
+      79 |
+
+      at Object.toHaveBeenCalledTimes (src/tests/hooks/progressSyncGuards.test.tsx:76:20)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL src/tests/lms/auth-storage.test.ts
+  ● native token is stored securely and never written to AsyncStorage
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: "thinkz_auth_http___localhost_5000_api", "private-access-token"
+    Received
+           1: "thinkz_forum_user_id", "7"
+           2: "thinkz_auth_token", "private-access-token"
+
+    Number of calls: 2
+
+       6 | test('native token is stored securely and never written to AsyncStorage', async () => {
+       7 |   await signIn('7', 'private-access-token');
+    >  8 |   expect(SecureStore.setItemAsync).toHaveBeenCalledWith(SESSION_STORAGE_KEY, 'private-access-token');
+         |                                    ^
+       9 |   expect(AsyncStorage.setItem).not.toHaveBeenCalledWith(expect.anything(), 'private-access-token');
+      10 |   __resetSessionForTests();
+      11 |   expect(await restoreSession()).toMatchObject({ token: 'private-access-token', isSignedIn: true });
+
+      at Object.toHaveBeenCalledWith (src/tests/lms/auth-storage.test.ts:8:36)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● legacy plaintext or another API deployment token is never restored
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "token": null,
+    +   "token": "old-plaintext-token",
+      }
+
+      19 |   await AsyncStorage.setItem('thinkz_auth_token', 'old-plaintext-token');
+      20 |   await AsyncStorage.setItem('thinkz_forum_user_id', '7');
+    > 21 |   expect(await restoreSession()).toMatchObject({ token: null });
+         |                                  ^
+      22 | });
+      23 | test('secure storage failure does not publish an authenticated session', async () => {
+      24 |   (SecureStore.setItemAsync as jest.Mock).mockRejectedValueOnce(new Error('Keystore unavailable'));
+
+      at Object.toMatchObject (src/tests/lms/auth-storage.test.ts:21:34)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● secure storage failure does not publish an authenticated session
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Keystore unavailable"
+    Received message:   "Your sign-in could not be saved securely. Check device storage and try again."
+
+          234 |     };
+          235 |     publish(next);
+        > 236 |     throw new CredentialStorageError(
+              |           ^
+          237 |       'Your sign-in could not be saved securely. Check device storage and try again.',
+          238 |       error
+          239 |     );
+
+      at src/api/session.ts:236:11
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at Object.toThrow (node_modules/expect/build/index.js:2155:20)
+      at Object.toThrow (src/tests/lms/auth-storage.test.ts:25:61)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+
+Test Suites: 10 failed, 90 passed, 100 total
+Tests:       47 failed, 803 passed, 850 total
+Snapshots:   0 total
+Time:        117.299 s
+Ran all test suites.

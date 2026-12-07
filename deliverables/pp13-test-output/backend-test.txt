@@ -1,0 +1,336 @@
+﻿
+> backend@1.0.0 test
+> node --test auditLogService.test.js authFlow.test.js communityModeration.test.js discountCheckout.test.js discussionPerformance.test.js emailIntegration.test.js notificationPreferenceService.test.js realForumSeeding.test.js roleHierarchy.test.js roleMatrix.test.js
+
+TAP version 13
+# Subtest: logRoleChange creates an entry with expected fields
+ok 1 - logRoleChange creates an entry with expected fields
+  ---
+  duration_ms: 10.5559
+  ...
+# Subtest: getEntries filters by role (matches actorRole or newRole)
+ok 2 - getEntries filters by role (matches actorRole or newRole)
+  ---
+  duration_ms: 1.1511
+  ...
+# Subtest: getEntries filters by action
+ok 3 - getEntries filters by action
+  ---
+  duration_ms: 16.0717
+  ...
+# Subtest: logAccessDenied records the rejected route and required roles
+ok 4 - logAccessDenied records the rejected route and required roles
+  ---
+  duration_ms: 2.9497
+  ...
+# Subtest: getEntries with no filters returns all entries
+ok 5 - getEntries with no filters returns all entries
+  ---
+  duration_ms: 2.5456
+  ...
+# Subtest: toJSON returns valid parseable JSON
+ok 6 - toJSON returns valid parseable JSON
+  ---
+  duration_ms: 0.9483
+  ...
+# Subtest: toCSV returns header row plus one row per entry
+ok 7 - toCSV returns header row plus one row per entry
+  ---
+  duration_ms: 4.9665
+  ...
+# Subtest: end-to-end auth, course provisioning, and RBAC flow
+ok 8 - end-to-end auth, course provisioning, and RBAC flow # SKIP Set E2E_BASE_URL to a running backend (e.g. http://127.0.0.1:5001/api) to run the live auth flow.
+  ---
+  duration_ms: 2.6799
+  ...
+# Subtest: content filter loads the full 47 client blocked terms from config
+ok 9 - content filter loads the full 47 client blocked terms from config
+  ---
+  duration_ms: 4.0296
+  ...
+# Subtest: content filter detects the client blocked phrase in a post
+ok 10 - content filter detects the client blocked phrase in a post
+  ---
+  duration_ms: 0.9368
+  ...
+# Subtest: content filter sanitizes control characters and collapses whitespace
+ok 11 - content filter sanitizes control characters and collapses whitespace
+  ---
+  duration_ms: 1.0687
+  ...
+# Subtest: policy thresholds are configured exactly as the client mandated
+ok 12 - policy thresholds are configured exactly as the client mandated
+  ---
+  duration_ms: 0.5038
+  ...
+# Subtest: first report is recorded but does not flag content
+ok 13 - first report is recorded but does not flag content
+  ---
+  duration_ms: 1.257
+  ...
+# Subtest: third report auto-flags content for moderator review
+ok 14 - third report auto-flags content for moderator review
+  ---
+  duration_ms: 1.4305
+  ...
+# Subtest: fifth report within the 1 hour window auto-hides the content
+ok 15 - fifth report within the 1 hour window auto-hides the content
+  ---
+  duration_ms: 1.1537
+  ...
+# Subtest: the same reporter cannot inflate the report count
+ok 16 - the same reporter cannot inflate the report count
+  ---
+  duration_ms: 0.65
+  ...
+# Subtest: moderator role carries the four client-mandated permissions
+ok 17 - moderator role carries the four client-mandated permissions
+  ---
+  duration_ms: 4.3778
+  ...
+# Subtest: the four client community managers are assigned the moderator role
+ok 18 - the four client community managers are assigned the moderator role
+  ---
+  duration_ms: 2.9737
+  ...
+# Subtest: policy summary exposes the report thresholds without a live dependency
+ok 19 - policy summary exposes the report thresholds without a live dependency
+  ---
+  duration_ms: 0.7607
+  ...
+# ◇ injected env (7) from .env // tip: ⌘ enable debugging { debug: true }
+# Subtest: cost center must match the client format XX-0000
+ok 20 - cost center must match the client format XX-0000
+  ---
+  duration_ms: 1.9595
+  ...
+# Subtest: validateDiscount rejects a malformed cost center with Format: XX-0000
+ok 21 - validateDiscount rejects a malformed cost center with Format: XX-0000
+  ---
+  duration_ms: 0.6464
+  ...
+# Subtest: validateDiscount rejects an unknown code
+ok 22 - validateDiscount rejects an unknown code
+  ---
+  duration_ms: 0.5347
+  ...
+# Subtest: validateDiscount enforces department eligibility
+ok 23 - validateDiscount enforces department eligibility
+  ---
+  duration_ms: 1.0216
+  ...
+# Subtest: percent codes apply a percentage discount
+ok 24 - percent codes apply a percentage discount
+  ---
+  duration_ms: 0.5478
+  ...
+# Subtest: fixed codes apply a flat amount capped at the order total
+ok 25 - fixed codes apply a flat amount capped at the order total
+  ---
+  duration_ms: 0.8457
+  ...
+# Subtest: applyDiscount consumes one usage but validateDiscount does not
+ok 26 - applyDiscount consumes one usage but validateDiscount does not
+  ---
+  duration_ms: 0.9311
+  ...
+# Subtest: POST /api/v1/payments/validate-discount returns the discount payload
+ok 27 - POST /api/v1/payments/validate-discount returns the discount payload
+  ---
+  duration_ms: 144.5262
+  ...
+# Subtest: POST /api/v1/payments/validate-discount returns 400 for a bad cost center
+ok 28 - POST /api/v1/payments/validate-discount returns 400 for a bad cost center
+  ---
+  duration_ms: 16.286
+  ...
+# Subtest: POST /api/v1/payments/validate-discount returns 404 for an unknown code
+ok 29 - POST /api/v1/payments/validate-discount returns 404 for an unknown code
+  ---
+  duration_ms: 8.7652
+  ...
+# Subtest: receipt template renders the cost center, discount code and refund policy
+ok 30 - receipt template renders the cost center, discount code and refund policy
+  ---
+  duration_ms: 25.9327
+  ...
+# Subtest: POST /api/v1/payments/receipt returns rendered HTML from the template
+ok 31 - POST /api/v1/payments/receipt returns rendered HTML from the template
+  ---
+  duration_ms: 14.3568
+  ...
+# Subtest: search over 1500 posts completes in well under 500 ms (Day 13 budget)
+ok 32 - search over 1500 posts completes in well under 500 ms (Day 13 budget)
+  ---
+  duration_ms: 225.3079
+  ...
+# Subtest: search stays under 500 ms when combined with an author filter at scale
+ok 33 - search stays under 500 ms when combined with an author filter at scale
+  ---
+  duration_ms: 139.1774
+  ...
+# Subtest: relevance sort ranks title matches above body matches at scale
+ok 34 - relevance sort ranks title matches above body matches at scale
+  ---
+  duration_ms: 16.5644
+  ...
+# Subtest: unfiltered paginated listing across 1500 posts stays fast
+ok 35 - unfiltered paginated listing across 1500 posts stays fast
+  ---
+  duration_ms: 20.8791
+  ...
+# ◇ injected env (7) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+# [queue] Job queued: job-1796636345342-n0kxb7
+# Subtest: enrollment confirmation template includes learner and course details
+ok 36 - enrollment confirmation template includes learner and course details
+  ---
+  duration_ms: 2.8653
+  ...
+# Subtest: certificate template includes the certificate identifier and verification URL
+ok 37 - certificate template includes the certificate identifier and verification URL
+  ---
+  duration_ms: 0.5888
+  ...
+# Subtest: the delivery queue accepts an enrollment recipient that is not a mock user
+ok 38 - the delivery queue accepts an enrollment recipient that is not a mock user
+  ---
+  duration_ms: 4.0744
+  ...
+# ◇ injected env (7) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+# [queue] Job queued: job-1796636345385-tz41pl
+# [queue] Job queued: job-1796636345387-iyqg05
+# [queue] Job queued: job-1796636345388-5d6i9p
+# Subtest: getPreferencesByUserId returns undefined for a user with no preferences
+ok 39 - getPreferencesByUserId returns undefined for a user with no preferences
+  ---
+  duration_ms: 1.8095
+  ...
+# Subtest: upsertPreferences creates a new preference with defaults when none provided
+ok 40 - upsertPreferences creates a new preference with defaults when none provided
+  ---
+  duration_ms: 2.7396
+  ...
+# Subtest: upsertPreferences respects explicit overrides on create
+ok 41 - upsertPreferences respects explicit overrides on create
+  ---
+  duration_ms: 0.6908
+  ...
+# Subtest: getPreferencesByUserId returns the created preference
+ok 42 - getPreferencesByUserId returns the created preference
+  ---
+  duration_ms: 0.2702
+  ...
+# Subtest: upsertPreferences updates an existing preference instead of duplicating
+ok 43 - upsertPreferences updates an existing preference instead of duplicating
+  ---
+  duration_ms: 0.6153
+  ...
+# Subtest: all forum content is loaded from the client-provided files (no mock markers)
+ok 44 - all forum content is loaded from the client-provided files (no mock markers)
+  ---
+  duration_ms: 2.9648
+  ...
+# Subtest: the seeded forum contains real client threads and comments
+ok 45 - the seeded forum contains real client threads and comments
+  ---
+  duration_ms: 0.6835
+  ...
+# Subtest: pinned announcements are present and marked pinned
+ok 46 - pinned announcements are present and marked pinned
+  ---
+  duration_ms: 7.8835
+  ...
+# Subtest: every seeded thread maps to an existing category and author
+ok 47 - every seeded thread maps to an existing category and author
+  ---
+  duration_ms: 3.3493
+  ...
+# Subtest: seed authors (client community managers) are provisioned as platform users
+ok 48 - seed authors (client community managers) are provisioned as platform users
+  ---
+  duration_ms: 2.1282
+  ...
+# Subtest: client tag taxonomy is fully loaded and filterable
+ok 49 - client tag taxonomy is fully loaded and filterable
+  ---
+  duration_ms: 0.7554
+  ...
+# Subtest: bookmarks include client seed bookmarks and the admin onboarding collection
+ok 50 - bookmarks include client seed bookmarks and the admin onboarding collection
+  ---
+  duration_ms: 0.5655
+  ...
+# Subtest: search over the real seeded content completes well under the 300 ms budget
+ok 51 - search over the real seeded content completes well under the 300 ms budget
+  ---
+  duration_ms: 9.515
+  ...
+# Subtest: seeding report describes the client source files
+ok 52 - seeding report describes the client source files
+  ---
+  duration_ms: 14.8616
+  ...
+# Subtest: ROLE_HIERARCHY has exactly 4 roles in seniority order
+ok 53 - ROLE_HIERARCHY has exactly 4 roles in seniority order
+  ---
+  duration_ms: 3.9472
+  ...
+# Subtest: getRoleLevel: Admin is most senior (level 0)
+ok 54 - getRoleLevel: Admin is most senior (level 0)
+  ---
+  duration_ms: 0.5273
+  ...
+# Subtest: getRoleLevel: unknown role returns Infinity
+ok 55 - getRoleLevel: unknown role returns Infinity
+  ---
+  duration_ms: 0.3166
+  ...
+# Subtest: roleSatisfies: Admin satisfies a Learner-only check (inheritance)
+ok 56 - roleSatisfies: Admin satisfies a Learner-only check (inheritance)
+  ---
+  duration_ms: 0.4411
+  ...
+# Subtest: roleSatisfies: Learner does NOT satisfy an Admin-only check
+ok 57 - roleSatisfies: Learner does NOT satisfy an Admin-only check
+  ---
+  duration_ms: 0.5882
+  ...
+# Subtest: roleSatisfies: TA satisfies a TA-only check (self)
+ok 58 - roleSatisfies: TA satisfies a TA-only check (self)
+  ---
+  duration_ms: 0.4198
+  ...
+# Subtest: resolveInheritedRoles: Instructor-allowed route includes Admin and Instructor only
+ok 59 - resolveInheritedRoles: Instructor-allowed route includes Admin and Instructor only
+  ---
+  duration_ms: 0.8216
+  ...
+# Subtest: GET /api/roles/matrix returns roles, permissions, and grants for Admin
+ok 60 - GET /api/roles/matrix returns roles, permissions, and grants for Admin
+  ---
+  duration_ms: 158.1339
+  ...
+# Subtest: GET /api/roles/matrix is blocked for non-Admin roles
+ok 61 - GET /api/roles/matrix is blocked for non-Admin roles
+  ---
+  duration_ms: 15.38
+  ...
+# Subtest: PATCH /api/roles/:role/permissions/:permission grants a permission
+ok 62 - PATCH /api/roles/:role/permissions/:permission grants a permission
+  ---
+  duration_ms: 141.4444
+  ...
+# Subtest: PATCH /api/roles/:role/permissions/:permission returns 404 for unknown role
+ok 63 - PATCH /api/roles/:role/permissions/:permission returns 404 for unknown role
+  ---
+  duration_ms: 28.1931
+  ...
+1..63
+# tests 63
+# suites 0
+# pass 62
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 3146.4895
