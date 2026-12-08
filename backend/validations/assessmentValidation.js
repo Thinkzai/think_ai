@@ -166,16 +166,11 @@ const validateAssessmentCreate = (req, res, next) => {
             // ====================================================
             if (questionType === "MCQ") {
                 if (
-                    question.order !== undefined &&
-                    (
-                        !Number.isInteger(
-                            Number(question.order)
-                        ) ||
-                        Number(question.order) < 0
-                    )
+                    !Array.isArray(question.options) ||
+                    question.options.length < 2
                 ) {
                     errors.push(
-                        `questions[${index}].order must be a non-negative integer`
+                        `questions[${index}].options must contain at least 2 options`
                     );
                 } else {
                     let correctOptionCount = 0;
@@ -218,24 +213,20 @@ const validateAssessmentCreate = (req, res, next) => {
 
                     if (correctOptionCount !== 1) {
                         errors.push(
-                            `Coding question ${index + 1} must contain at least one test case`
+                            `questions[${index}] must have exactly one correct option`
                         );
                     }
                 }
 
             }
-    
-    });
-
 
             // ====================================================
             // CODING QUESTION VALIDATION
             // ====================================================
             if (questionType === "CODING") {
                 if (
-                    question &&
-                    question.questionType &&
-                    question.questionType !== "MCQ"
+                    question.options !== undefined &&
+                    !Array.isArray(question.options)
                 ) {
                     errors.push(`questions[${index}].options must be an array`);
                 }
@@ -247,7 +238,7 @@ const validateAssessmentCreate = (req, res, next) => {
                 }
 
             }
-       // });
+        });
     }
 
     // ====================================================

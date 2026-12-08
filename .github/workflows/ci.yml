@@ -36,6 +36,10 @@ jobs:
         working-directory: backend
         run: npm run lint
 
+      - name: Assessment validation regression tests
+        working-directory: backend
+        run: node --test assessmentValidation.test.js
+
       - name: Backend CI tests
         working-directory: backend
         run: npm run test:ci
