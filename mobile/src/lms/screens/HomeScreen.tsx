@@ -1,3 +1,5 @@
+import { RecommendedNext } from "./RecommendedNext";
+import { StudyPlan } from "./StudyPlan";
 import { useCallback, useEffect } from "react";
 import { Text, View } from "react-native";
 import { useIsFocused } from "@react-navigation/native";
@@ -37,6 +39,13 @@ export function LmsHomeScreen({ navigation }: ScreenProps<"LmsHome">) {
         />
       </View>
       <LoadState {...resource} retry={resource.refresh} />
+      {session.token ? (
+        <>
+          <RecommendedNext token={session.token} onSelect={(courseId, lessonId) => navigation.navigate("CoursePlayer", { courseId, lessonId })} />
+          <StudyPlan token={session.token} userId={session.userId} active={focused} onSelect={(courseId, lessonId) => navigation.navigate("CoursePlayer", { courseId, lessonId })} />
+        </>
+      ) : null}
+
       {resource.data?.length === 0 ? (
         <Card>
           <Text style={styles.text}>

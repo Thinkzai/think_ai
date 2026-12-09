@@ -2,7 +2,7 @@ const repository =
     require("../repositories/lessonRepository");
 
 // Copilot caches lesson context; drop it as soon as a lesson changes.
-const { invalidateLesson } =
+const { invalidateLesson, prepareLessonContext } =
     require("./copilot/contextService");
 
 
@@ -100,6 +100,13 @@ const getLessonsByModuleId = async (
 /*
  * Create lesson
  */
+function parseTranscript(value) {
+    if (value !== undefined && value !== null && typeof value !== "string") {
+        throw new Error("transcript must be a string or null");
+    }
+    return typeof value === "string" ? value.trim() || null : value;
+}
+
 const createLesson = async (data) => {
 
     if (
@@ -139,7 +146,7 @@ const createLesson = async (data) => {
             : 0;
 
 
-    return await repository.createLesson({
+    const lesson = await repository.createLesson({
 
         title:
             data.title.trim(),
@@ -154,6 +161,7 @@ const createLesson = async (data) => {
                 ? data.content.trim() || null
                 : null,
 
+        transcript: parseTranscript(data.transcript),
         videoUrl:
             typeof data.videoUrl === "string"
                 ? data.videoUrl.trim() || null
@@ -168,6 +176,8 @@ const createLesson = async (data) => {
 
         moduleId
     });
+    if (lesson?.id) prepareLessonContext(lesson.id);
+    return lesson;
 };
 
 
@@ -264,6 +274,10 @@ const updateLesson = async (
     /*
      * Video URL
      */
+    if (data.transcript !== undefined) {
+        updateData.transcript = parseTranscript(data.transcript);
+    }
+
     if (data.videoUrl !== undefined) {
 
         if (
@@ -347,6 +361,7 @@ const updateLesson = async (
     );
 
     invalidateLesson(lessonId);
+    prepareLessonContext(lessonId);
 
     return updated;
 };

@@ -13,7 +13,6 @@
     "lint": "node --check server.js && node --check app.js",
     "build": "node --check server.js && node --check app.js",
     "test": "node --test auditLogService.test.js authFlow.test.js communityModeration.test.js discountCheckout.test.js discussionPerformance.test.js emailIntegration.test.js notificationPreferenceService.test.js realForumSeeding.test.js roleHierarchy.test.js roleMatrix.test.js",
-    "test:ci": "node --test backendStartup.test.js auditLogService.test.js emailIntegration.test.js notificationPreferenceService.test.js roleHierarchy.test.js roleMatrix.test.js paymentEdgeCases.test.js voiceRoutes.test.js && npm run test:copilot",
     "test:ci": "node --test backendStartup.test.js auditLogService.test.js emailIntegration.test.js notificationPreferenceService.test.js roleHierarchy.test.js roleMatrix.test.js paymentEdgeCases.test.js",
     "test:lms": "node --test lms/tests/*.test.js",
     "test:lms:db": "node --test lms/tests/database.integration.js lms/tests/desktop-database.integration.js",
@@ -42,6 +41,7 @@
     "@aws-sdk/client-secrets-manager": "^3.1183.0",
     "@aws-sdk/s3-request-presigner": "^3.922.0",
     "@prisma/client": "^6.19.3",
+    "@redis/client": "^1.6.0",
     "@sendgrid/mail": "^8.1.5",
     "axios": "^1.20.0",
     "bcrypt": "^6.0.0",
@@ -76,6 +76,7 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@apidevtools/swagger-parser": "^12.1.0",
     "artillery": "^2.0.33",
     "artillery-engine-socketio-v3": "^1.2.0",
     "jest": "^30.5.1",

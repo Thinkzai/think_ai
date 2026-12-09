@@ -45,6 +45,7 @@ const moduleSchema = z.object({
   order: z.number().int().min(0),
 });
 const lesson = z.object({
+  transcript: z.string().max(1000000).optional().nullable(),
   title: text,
   description: z.string().max(5000).optional(),
   content: z.string().max(100000).optional(),

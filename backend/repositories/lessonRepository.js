@@ -68,7 +68,7 @@ const getLessonById = async (id) => {
             id
         },
 
-        select: lessonWithModuleSelect
+        select: { ...lessonWithModuleSelect, transcript: true }
     });
 };
 

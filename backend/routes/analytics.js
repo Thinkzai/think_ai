@@ -314,4 +314,15 @@ router.get(
 );
 
 
+const copilotAnalyticsAuth = require("../middleware/lmsLegacyAccess");
+router.get("/copilot-usage", copilotAnalyticsAuth.authenticateToken, copilotAnalyticsAuth.authorizeRoles("ADMIN"), async (req, res, next) => {
+    try {
+        const { copilotUsage } = require("../services/copilot/interactionAnalytics");
+        res.json({ success: true, data: await copilotUsage() });
+    } catch (error) {
+        next(error);
+    }
+});
+
+
 module.exports = router;
