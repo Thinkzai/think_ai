@@ -1,3 +1,4 @@
+import { LessonCopilot } from "./LessonCopilot";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, Text, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -160,6 +161,9 @@ export function CoursePlayerScreen({
           ) : (
             <Message text="Video unavailable for this lesson." />
           )}
+          <View style={{ marginTop: 12, marginBottom: 24 }}>
+            <LessonCopilot key={lesson.id} lessonId={lesson.id} online={online} getPosition={() => uri ? player.currentTime : undefined} />
+          </View>
           <Message text={`${completed}/${lessons.length} lessons completed`} />
           <ProgressBar
             progress={lessons.length ? (completed / lessons.length) * 100 : 0}

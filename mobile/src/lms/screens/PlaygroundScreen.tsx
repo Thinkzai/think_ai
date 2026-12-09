@@ -1,3 +1,4 @@
+import { CodeHint } from "./CodeHint";
 import { useCodeExecution } from "@/hooks/useCodeExecution";
 export { starter } from "@/hooks/useCodeExecution";
 import { useEffect, useState } from "react";
@@ -21,6 +22,8 @@ export function CodePlaygroundScreen({
   navigation,
 }: ScreenProps<"CodePlayground">) {
   const styles = useLmsStyles();
+  const { session } = useLms();
+  const [question, setQuestion] = useState("");
   const { language, code, input, expected, output, busy, message, online, run,
     updateDraft, setLanguage, setOutput, setMessage } = useCodeExecution({ route, navigation });
   return (
@@ -43,6 +46,8 @@ export function CodePlaygroundScreen({
         ))}
       </View>
       <CodeEditor code={code} language={language} onChange={(value) => updateDraft({ code: value })} editable={!busy} />
+      <Field label="Coding question (optional)" value={question} onChangeText={setQuestion} multiline />
+      <CodeHint question={question} key={`${session.userId}:${session.token}`} token={session.token || ""} code={code} language={language} errorOutput={output} online={online} />
       <Message text={inputGuidance[language]} />
       <Message text="Output is read-only. Programs cannot receive more input while running." />
       <Field

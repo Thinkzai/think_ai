@@ -36,10 +36,13 @@ export async function request<T>(
     timeout?: number;
     token?: string;
     envelopeKey?: 'user' | 'document';
+    requireCurrentSession?: boolean;
   } = {},
 ): Promise<T> {
   await restoreSession();
   const token = options.token ?? getSession().token;
+  if (options.requireCurrentSession && getSession().token !== token)
+    throw new LmsApiError("Your account changed. Refresh this screen.", 401, "SESSION_CHANGED");
   if (!token)
     throw new LmsApiError(
       "Sign in to open your learning workspace.",
@@ -67,6 +70,8 @@ export async function request<T>(
     catch { throw new LmsApiError('The API returned an invalid JSON response.', response.status, 'INVALID_RESPONSE'); }
     if (!payload || typeof payload !== 'object' || Array.isArray(payload))
       throw new LmsApiError('The API returned an invalid response.', response.status, 'INVALID_RESPONSE');
+    if (response.status === 404 && path.startsWith("/copilot/") && (!payload.code || payload.code === "COPILOT_ROUTE_NOT_FOUND"))
+      throw new LmsApiError("Copilot is not available on this server yet. Your courses are still accessible.", 404, "COPILOT_API_NOT_DEPLOYED");
     if (!response.ok || payload.success === false)
       throw new LmsApiError(
         payload.message || payload.error || "Request failed.",

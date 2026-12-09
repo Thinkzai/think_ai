@@ -131,6 +131,8 @@ model AttendanceRecord {
 // ====================================================
 
 model User {
+  copilotInteractions CopilotInteraction[]
+  copilotLessonActivities CopilotLessonActivity[]
   id        Int      @id @default(autoincrement())
   email     String   @unique
   password  String   @default("") // Added default
@@ -395,6 +397,10 @@ model Module {
 // ====================================================
 
 model Lesson {
+  transcript String?
+  notesUpdatedAt DateTime?
+  copilotInteractions CopilotInteraction[]
+  copilotLessonActivities CopilotLessonActivity[]
   id          Int     @id @default(autoincrement())
   title       String
   description String?
@@ -704,6 +710,7 @@ model AssessmentSubmission {
 
   @@index([assessmentId])
   @@index([enrollmentId])
+  @@index([enrollmentId, assessmentId, submittedAt(sort: Desc), id(sort: Desc)], map: "AssessmentSubmission_latest_score_idx")
   @@index([status])
 }
 
@@ -997,4 +1004,33 @@ model LmsReportDelivery {
   sentAt DateTime?
   lastError String?
   updatedAt DateTime @updatedAt
+}
+
+model CopilotLessonActivity {
+  userId          Int
+  lessonId        Int
+  lastDiscussedAt DateTime @default(now())
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson          Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@id([userId, lessonId])
+  @@index([userId, lastDiscussedAt])
+}
+
+model CopilotInteraction {
+  id String @id @db.Uuid
+  userHash String?
+  createdAt DateTime @default(now())
+  userId Int
+  lessonId Int?
+  questionHash String
+  kind String
+  tokenCount Int?
+  latencyMs Int
+  feedbackRating Int?
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson? @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
 }

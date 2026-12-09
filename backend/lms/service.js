@@ -4,7 +4,7 @@ const courseTree = {
   modules: {
     orderBy: [{ order: "asc" }, { id: "asc" }],
     include: {
-      lessons: { orderBy: [{ order: "asc" }, { id: "asc" }] },
+      lessons: { omit: { transcript: true }, orderBy: [{ order: "asc" }, { id: "asc" }] },
       assessments: true,
     },
   },

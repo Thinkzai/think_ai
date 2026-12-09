@@ -36,6 +36,7 @@ const sessionStore = require("../services/copilot/sessionStore");
 
 const askSchema = z.object({
     question: z.string().trim().min(1, "question is required").max(2000),
+    videoTimestamp: z.number().finite().nonnegative().optional(),
     contextType: z.enum(copilot.CONTEXT_TYPES, { message: `contextType must be one of: ${copilot.CONTEXT_TYPES.join(", ")}` }),
     lessonId: z.coerce.number().int().positive().optional(),
     sessionId: z.string().trim().min(1).max(64).regex(/^[A-Za-z0-9_-]+$/).optional(),
@@ -125,6 +126,7 @@ async function handleAsk(nsp, socket, payload, ack) {
             },
         });
         const summary = {
+            responseId: result.responseId,
             tokenCount: result.tokenCount,
             latencyMs: Math.max(result.latencyMs, Date.now() - started),
             firstTokenLatencyMs: result.firstTokenLatencyMs,

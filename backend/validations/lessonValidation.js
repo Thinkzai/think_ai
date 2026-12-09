@@ -39,6 +39,7 @@ const validateLessonCreate = (
         title,
         description,
         content,
+        transcript,
         videoUrl,
         duration,
         moduleId,
@@ -64,6 +65,7 @@ const validateLessonCreate = (
     const optionalStringFields = {
         description,
         content,
+        transcript,
         videoUrl,
         duration
     };
@@ -138,6 +140,7 @@ const validateLessonUpdate = (
         title,
         description,
         content,
+        transcript,
         videoUrl,
         duration,
         moduleId,
@@ -182,6 +185,7 @@ const validateLessonUpdate = (
     const optionalStringFields = {
         description,
         content,
+        transcript,
         videoUrl,
         duration
     };
