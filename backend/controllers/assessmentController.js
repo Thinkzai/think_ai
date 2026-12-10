@@ -73,7 +73,8 @@ const createAssessment = async (req, res) => {
             res,
             error,
             [
-                "Assessment not found"
+                "Assessment not found",
+                "Module not found"
             ]
         );
     }

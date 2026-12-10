@@ -164,18 +164,14 @@ const validateAssessmentCreate = (req, res, next) => {
             // ====================================================
             // MCQ VALIDATION
             // ====================================================
+            // BUG_ASSESSMENT_001: a bad merge closed this forEach before the
+            // CODING block, so `questionType` was out of scope there and every
+            // valid request threw a ReferenceError (HTTP 500). Both checks now
+            // run per question, and a missing options array is a 400.
             if (questionType === "MCQ") {
-                if (
-                    question.order !== undefined &&
-                    (
-                        !Number.isInteger(
-                            Number(question.order)
-                        ) ||
-                        Number(question.order) < 0
-                    )
-                ) {
+                if (!Array.isArray(question.options) || question.options.length < 2) {
                     errors.push(
-                        `questions[${index}].order must be a non-negative integer`
+                        `questions[${index}].options must be an array with at least 2 options`
                     );
                 } else {
                     let correctOptionCount = 0;
@@ -218,36 +214,23 @@ const validateAssessmentCreate = (req, res, next) => {
 
                     if (correctOptionCount !== 1) {
                         errors.push(
-                            `Coding question ${index + 1} must contain at least one test case`
+                            `questions[${index}].options must have exactly one correct option`
                         );
                     }
                 }
-
             }
-    
-    });
-
 
             // ====================================================
             // CODING QUESTION VALIDATION
             // ====================================================
             if (questionType === "CODING") {
-                if (
-                    question &&
-                    question.questionType &&
-                    question.questionType !== "MCQ"
-                ) {
-                    errors.push(`questions[${index}].options must be an array`);
-                }
-
                 if (!Array.isArray(question.testCases)) {
                     errors.push(`Coding question ${index + 1} must contain testCases`);
                 } else if (question.testCases.length === 0) {
                     errors.push(`Coding question ${index + 1} must contain at least one test case`);
                 }
-
             }
-       // });
+        });
     }
 
     // ====================================================

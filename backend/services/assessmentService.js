@@ -1,4 +1,5 @@
 const repository = require("../repositories/assessmentRepository");
+const prisma = require("../config/database");
 
 // ============================================================
 // VALIDATION HELPER
@@ -33,6 +34,14 @@ const createAssessment = async (data) => {
 
     if (data.questions.length === 0) {
         throw new Error("Assessment must contain at least one question");
+    }
+
+    // An unknown moduleId used to reach Prisma and fail as a 500 with the raw
+    // foreign-key error; report it as a 404 instead.
+    const moduleId = validateId(data.moduleId, "Module ID");
+    const module = await prisma.module.findUnique({ where: { id: moduleId }, select: { id: true } });
+    if (!module) {
+        throw new Error("Module not found");
     }
 
     return await repository.createAssessment(data);
