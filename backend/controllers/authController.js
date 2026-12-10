@@ -97,6 +97,11 @@ exports.login = async (req, res) => {
             return fail(res, 401, 'Invalid email or password.', 'INVALID_CREDENTIALS');
         }
 
+        // BUG_M03_003: deactivated accounts cannot sign in.
+        if (user.status === 'INACTIVE') {
+            return fail(res, 403, 'This account has been deactivated. Contact your administrator.', 'ACCOUNT_INACTIVE');
+        }
+
         return res.status(200).json({
             success: true,
             message: 'Login successful!',
