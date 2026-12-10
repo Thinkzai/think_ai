@@ -132,6 +132,8 @@ async function handleAsk(nsp, socket, payload, ack) {
             tokenCount: result.tokenCount,
             latencyMs: Date.now() - started,
             firstTokenLatencyMs,
+            latencyMs: Math.max(result.latencyMs, Date.now() - started),
+            firstTokenLatencyMs: result.firstTokenLatencyMs,
         };
         const final = sessionStore.finish(sessionId, summary);
         nsp.to(room(sessionId)).emit("copilot:stream", { sessionId, token: "", isComplete: true, seq: final ? final.seq : null, ...summary });

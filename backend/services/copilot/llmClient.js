@@ -73,22 +73,8 @@ async function* streamChat({ messages, maxTokens = 600, temperature = 0.3, signa
     const { model, baseUrl, timeoutMs } = config();
     const key = await resolveKey();
 
-    // Staging / mock LLM mode when a placeholder key ("mock-...") is stored in Secrets Manager
     if (key.startsWith("mock-")) {
-        const userMsg = (messages.find((m) => m.role === "user")?.content || "").slice(0, 120);
-        const mockTokens = [
-            "Here is a concise ",
-            "Thinkz Copilot guide ",
-            `for your question ("${userMsg}"): `,
-            "1) Review the core concept in the lesson notes, ",
-            "2) Check edge cases and inputs step by step, ",
-            "3) Verify your understanding with a quick practice check.",
-        ];
-        for (const text of mockTokens) {
-            if (signal?.aborted) throw new CopilotError(499, "CLIENT_CLOSED", "Request cancelled.");
-            yield { type: "token", text };
-        }
-        yield { type: "usage", promptTokens: 42, completionTokens: mockTokens.length * 6 };
+        yield* require("./mockLlm").mockStream({ messages, signal });
         return;
     }
 

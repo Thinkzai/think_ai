@@ -615,9 +615,14 @@ test("secrets: Secrets Manager failure -> 502, missing SDK -> 503", async () => 
         assert.equal(res.status, 502);
         assert.equal((await res.json()).code, "COPILOT_SECRET_UNAVAILABLE");
 
-        secrets.setSecretFetcherForTests(null); // real fetcher; SDK not installed
+        secrets.setSecretFetcherForTests(async () => { throw new secrets.SecretConfigError("SDK not installed"); });
         res = await chat({ stream: false }, { user: 2 });
         assert.equal(res.status, 503);
+
+        // Also exercise real defaultFetchSecretString (returns 503 if SDK missing, 502 if SDK installed without AWS creds)
+        secrets.setSecretFetcherForTests(null);
+        res = await chat({ stream: false }, { user: 2 });
+        assert.ok([502, 503].includes(res.status));
     } finally {
         console.error = original;
     }

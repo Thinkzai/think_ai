@@ -247,4 +247,6 @@ module.exports = {
     handleStripeWebhook,
     handleRazorpayWebhook,
     confirmPayment,
+    createIntent,
+    handleWebhook,
 };
