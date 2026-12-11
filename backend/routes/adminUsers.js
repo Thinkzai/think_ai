@@ -15,6 +15,25 @@ const { sendEmail } = require("../services/notificationService");
 
 const ROLES = ["Learner", "Instructor", "TA", "Admin"];
 
+// User.status is the Prisma enum ACTIVE | INACTIVE (BUG_M03_003). The admin
+// web app reads and sends lower-case "active" / "inactive", so the API keeps
+// that shape and accepts either case on input.
+const USER_SELECT = {
+  id: true,
+  name: true,
+  email: true,
+  role: true,
+  status: true,
+  createdAt: true,
+  updatedAt: true,
+};
+const toApiUser = (user) =>
+  user ? { ...user, status: String(user.status || "ACTIVE").toLowerCase() } : user;
+const statusInput = z
+  .string({ message: "status must be active or inactive" })
+  .transform((s) => s.trim().toUpperCase())
+  .pipe(z.enum(["ACTIVE", "INACTIVE"], { message: "status must be active or inactive" }));
+
 const requiredString = (message) =>
   z.string({ message }).trim().min(1, message);
 
@@ -41,8 +60,10 @@ const updateUserSchema = asValidator(z.object({
   name: z.string().optional(),
   email: z.string().email("Please enter a valid email address.").optional(),
   role: z.enum(ROLES, { message: `role must be one of ${ROLES.join(", ")}` }).optional(),
-  status: z.enum(["active", "inactive"], { message: "status must be active or inactive" }).optional(),
+  status: statusInput.optional(),
 }));
+
+const updateStatusSchema = asValidator(z.object({ status: statusInput }));
 
 
 // ============================================================
@@ -97,21 +118,14 @@ router.get("/users", requireRole(["Admin"]), async (req, res) => {
         createdAt: "desc",
       },
 
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        createdAt: true,
-        updatedAt: true,
-      },
+      select: USER_SELECT,
     });
 
     return successResponse(
       res,
       200,
       "Users retrieved successfully",
-      users
+      users.map(toApiUser)
     );
 
   } catch (error) {
@@ -236,21 +250,14 @@ router.post("/users", requireRole(["Admin"]), async (req, res) => {
         role: role || "Learner",
       },
 
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        createdAt: true,
-        updatedAt: true,
-      },
+      select: USER_SELECT,
     });
 
     return successResponse(
       res,
       201,
       "User created successfully",
-      newUser
+      toApiUser(newUser)
     );
 
   } catch (error) {
@@ -339,21 +346,14 @@ router.get("/users/:id", requireRole(["Admin"]), async (req, res) => {
   try {
     const user = await prisma.user.findUnique({
       where: { id },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        createdAt: true,
-        updatedAt: true,
-      },
+      select: USER_SELECT,
     });
 
     if (!user) {
       return errorResponse(res, 404, "User not found");
     }
 
-    return successResponse(res, 200, "User retrieved successfully", user);
+    return successResponse(res, 200, "User retrieved successfully", toApiUser(user));
   } catch (error) {
     console.error("Fetch User Error:", error.message);
     return errorResponse(res, 500, "Internal server error");
@@ -450,13 +450,11 @@ router.patch(
         updateFields.role = value.role;
       }
 
-      // Current Prisma User model doesn't have status
       if (value.status !== undefined) {
-        return errorResponse(
-          res,
-          400,
-          "User status is not available in the current Prisma User model."
-        );
+        if (Number(req.user.id) === id && value.status === "INACTIVE") {
+          return errorResponse(res, 400, "You cannot deactivate your own account.");
+        }
+        updateFields.status = value.status;
       }
 
       if (Object.keys(updateFields).length === 0) {
@@ -475,21 +473,14 @@ router.patch(
 
           data: updateFields,
 
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            role: true,
-            createdAt: true,
-            updatedAt: true,
-          },
+          select: USER_SELECT,
         });
 
       return successResponse(
         res,
         200,
         "User updated successfully",
-        updatedUser
+        toApiUser(updatedUser)
       );
 
     } catch (error) {
@@ -500,6 +491,90 @@ router.patch(
         500,
         error.message || "Internal server error"
       );
+    }
+  }
+);
+
+/**
+ * @swagger
+ * /api/admin/users/{id}/status:
+ *   patch:
+ *     summary: Activate or deactivate a user
+ *     description: Sets the account status. Deactivated (inactive) users cannot sign in. An admin cannot deactivate their own account.
+ *     tags:
+ *       - Admin Users
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         example: 5
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [status]
+ *             properties:
+ *               status:
+ *                 type: string
+ *                 enum: [active, inactive, ACTIVE, INACTIVE]
+ *                 example: inactive
+ *     responses:
+ *       200:
+ *         description: Status updated; returns the user with status active or inactive
+ *       400:
+ *         description: Invalid ID or status, or an admin deactivating their own account
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Admin access required
+ *       404:
+ *         description: User not found
+ */
+router.patch(
+  "/users/:id/status",
+  requireRole(["Admin"]),
+  async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      return errorResponse(res, 400, "User ID must be a positive integer.");
+    }
+
+    const { error, value } = updateStatusSchema.validate(req.body);
+    if (error) {
+      return errorResponse(res, 400, error.details[0].message);
+    }
+
+    if (Number(req.user.id) === id && value.status === "INACTIVE") {
+      return errorResponse(res, 400, "You cannot deactivate your own account.");
+    }
+
+    try {
+      const existing = await prisma.user.findUnique({ where: { id }, select: { id: true } });
+      if (!existing) {
+        return errorResponse(res, 404, "User not found.");
+      }
+
+      const updated = await prisma.user.update({
+        where: { id },
+        data: { status: value.status },
+        select: USER_SELECT,
+      });
+
+      return successResponse(
+        res,
+        200,
+        value.status === "INACTIVE" ? "User deactivated" : "User activated",
+        toApiUser(updated)
+      );
+    } catch (err) {
+      console.error("Update User Status Error:", err.message);
+      return errorResponse(res, 500, "Internal server error");
     }
   }
 );

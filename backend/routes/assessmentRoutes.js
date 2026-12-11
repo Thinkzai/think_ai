@@ -57,7 +57,10 @@ const learnerOnly = [authenticateToken, authorizeRoles("Learner")];
  * /api/assessments:
  *   post:
  *     summary: Create a new assessment
+ *     description: Admin only. MCQ questions need at least 2 options with exactly one correct; CODING questions need at least one test case. Question types must match the assessment type.
  *     tags: [Assessments]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -66,6 +69,7 @@ const learnerOnly = [authenticateToken, authorizeRoles("Learner")];
  *             type: object
  *             required:
  *               - title
+ *               - type
  *               - totalMarks
  *               - moduleId
  *               - questions
@@ -76,6 +80,12 @@ const learnerOnly = [authenticateToken, authorizeRoles("Learner")];
  *               description:
  *                 type: string
  *                 example: Basic Java assessment
+ *               type:
+ *                 type: string
+ *                 enum:
+ *                   - MCQ
+ *                   - CODING
+ *                 example: MCQ
  *               totalMarks:
  *                 type: integer
  *                 example: 10
@@ -126,11 +136,35 @@ const learnerOnly = [authenticateToken, authorizeRoles("Learner")];
  *                           isCorrect:
  *                             type: boolean
  *                             example: true
+ *                     testCases:
+ *                       type: array
+ *                       description: Required for CODING questions
+ *                       items:
+ *                         type: object
+ *                         properties:
+ *                           input:
+ *                             type: string
+ *                             example: "1 2"
+ *                           expectedOutput:
+ *                             type: string
+ *                             example: "3"
  *     responses:
  *       201:
  *         description: Assessment created successfully
  *       400:
- *         description: Assessment validation failed
+ *         description: Assessment validation failed (field-level errors)
+ *         content:
+ *           application/json:
+ *             example: { success: false, message: "Assessment validation failed", errors: ["type must be either MCQ or CODING", "questions[0].options must have exactly one correct option"] }
+ *       401:
+ *         description: Not signed in
+ *       403:
+ *         description: Admin access required
+ *       404:
+ *         description: Module not found
+ *         content:
+ *           application/json:
+ *             example: { success: false, message: "Module not found" }
  *       500:
  *         description: Internal server error
  */

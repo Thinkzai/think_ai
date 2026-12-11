@@ -66,6 +66,8 @@ export type RootStackParamList = {
   GradingQueue: undefined;
   InstructorControls: { sessionId?: string } | undefined;
   RbacMatrix: undefined;
+  // Dev-only screen index, registered only when demo mode is on.
+  DemoHome: undefined;
 };
 
 export type ScreenProps<RouteName extends keyof RootStackParamList> =

@@ -30,8 +30,11 @@ function rawBodyOf(req, fallback) {
  * Rejects the webhook unless it carries a valid signature. Returns true when
  * a response has already been sent. Unsigned requests are always rejected.
  */
-function rejectUnverifiedWebhook(req, res, signature) {
-    if (!paymentWebhookService.getWebhookSecret()) {
+function rejectUnverifiedWebhook(req, res, signature, {
+    getSecret = paymentWebhookService.getWebhookSecret,
+    verify = paymentWebhookService.verifySignature,
+} = {}) {
+    if (!getSecret()) {
         res.status(503).json({
             success: false,
             code: "PAYMENT_WEBHOOK_NOT_CONFIGURED",
@@ -42,7 +45,7 @@ function rejectUnverifiedWebhook(req, res, signature) {
 
     const raw = rawBodyOf(req, JSON.stringify(req.body || {}));
 
-    if (!signature || !paymentWebhookService.verifySignature(raw, signature)) {
+    if (!signature || !verify(raw, signature)) {
         res.status(400).json({ success: false, message: "Invalid webhook signature" });
         return true;
     }
@@ -64,7 +67,11 @@ function handleStripeWebhook(req, res) {
 function handleRazorpayWebhook(req, res) {
     const signature = req.headers["x-razorpay-signature"] || "";
 
-    if (rejectUnverifiedWebhook(req, res, signature)) return;
+    // Razorpay signs with a plain hex HMAC of the raw body, not Stripe's v1= format.
+    if (rejectUnverifiedWebhook(req, res, signature, {
+        getSecret: paymentWebhookService.getRazorpayWebhookSecret,
+        verify: paymentWebhookService.verifyRazorpaySignature,
+    })) return;
 
     const result = paymentWebhookService.processRazorpayWebhook(req.body);
     return res.status(200).json({ received: true, ...result });
@@ -229,7 +236,11 @@ const handleWebhook = async (req, res, next) => {
     next(error);
   }
 };
+// One export object: an earlier `module.exports = {...}` plus `exports.x = ...`
+// left createIntent undefined, and router.post("/intents") crashed app startup.
 module.exports = {
+    createIntent,
+    handleWebhook,
     validateDiscount,
     generateReceipt,
     getPaymentStatus,
