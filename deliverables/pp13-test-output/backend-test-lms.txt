@@ -1,0 +1,950 @@
+﻿
+> backend@1.0.0 test:lms
+> node --test lms/tests/*.test.js
+
+TAP version 13
+# Subtest: only final valid grades count and each assessment uses its configured pass threshold
+ok 1 - only final valid grades count and each assessment uses its configured pass threshold
+  ---
+  duration_ms: 7.1074
+  ...
+# Subtest: ungraded rows never become final-score samples
+ok 2 - ungraded rows never become final-score samples
+  ---
+  duration_ms: 0.9197
+  ...
+# Subtest: completion marks a fresh learner eligible when lessons pass and coding assessment is COMPLETED
+ok 3 - completion marks a fresh learner eligible when lessons pass and coding assessment is COMPLETED
+  ---
+  duration_ms: 5.0917
+  ...
+# Subtest: completion rejects overflowed percentage scores (>100%) such as 1010%
+ok 4 - completion rejects overflowed percentage scores (>100%) such as 1010%
+  ---
+  duration_ms: 3.8797
+  ...
+# Subtest: course without required assessments cannot award a certificate
+ok 5 - course without required assessments cannot award a certificate
+  ---
+  duration_ms: 3.4286
+  ...
+# Subtest: IN_PROGRESS cannot award a certificate
+ok 6 - IN_PROGRESS cannot award a certificate
+  ---
+  duration_ms: 0.7825
+  ...
+# Subtest: SUBMITTED cannot award a certificate
+ok 7 - SUBMITTED cannot award a certificate
+  ---
+  duration_ms: 0.3644
+  ...
+# Subtest: FAILED cannot award a certificate
+ok 8 - FAILED cannot award a certificate
+  ---
+  duration_ms: 0.3639
+  ...
+# Subtest: invalid score null cannot award a certificate
+ok 9 - invalid score null cannot award a certificate
+  ---
+  duration_ms: 0.6559
+  ...
+# Subtest: invalid score NaN cannot award a certificate
+ok 10 - invalid score NaN cannot award a certificate
+  ---
+  duration_ms: 0.3782
+  ...
+# Subtest: invalid score Infinity cannot award a certificate
+ok 11 - invalid score Infinity cannot award a certificate
+  ---
+  duration_ms: 2.6299
+  ...
+# Subtest: invalid score 101 cannot award a certificate
+ok 12 - invalid score 101 cannot award a certificate
+  ---
+  duration_ms: 0.3101
+  ...
+# Subtest: invalid score -1 cannot award a certificate
+ok 13 - invalid score -1 cannot award a certificate
+  ---
+  duration_ms: 0.9693
+  ...
+# Subtest: completed course with final passing assessment is eligible
+ok 14 - completed course with final passing assessment is eligible
+  ---
+  duration_ms: 1.4306
+  ...
+# Subtest: start → run → submit saves a real answer, evaluates all cases and persists final grade
+ok 15 - start → run → submit saves a real answer, evaluates all cases and persists final grade
+  ---
+  duration_ms: 407.7812
+  ...
+# Subtest: missing or unrelated attempt rejects before Judge0 and never creates a grade
+ok 16 - missing or unrelated attempt rejects before Judge0 and never creates a grade
+  ---
+  duration_ms: 67.2771
+  ...
+# Subtest: wrong output and compilation error finalize with zero rather than a passing grade
+ok 17 - wrong output and compilation error finalize with zero rather than a passing grade
+  ---
+  duration_ms: 105.7093
+  ...
+# Subtest: certificate eligibility uses configured 80% and a finalized attempt, not draft score or hard-coded 40%
+ok 18 - certificate eligibility uses configured 80% and a finalized attempt, not draft score or hard-coded 40%
+  ---
+  duration_ms: 19.6277
+  ...
+# Subtest: one graded coding question cannot complete a multi-question assessment or unlock a certificate
+ok 19 - one graded coding question cannot complete a multi-question assessment or unlock a certificate
+  ---
+  duration_ms: 38.5542
+  ...
+# Subtest: missing test-case execution cannot mark an answer or assessment complete
+ok 20 - missing test-case execution cannot mark an answer or assessment complete
+  ---
+  duration_ms: 16.8761
+  ...
+# Subtest: executor accepts JUDGE0_API_URL and a configured language ID
+ok 21 - executor accepts JUDGE0_API_URL and a configured language ID
+  ---
+  duration_ms: 12.7759
+  ...
+# Subtest: malformed language configuration fails before making a sandbox request
+ok 22 - malformed language configuration fails before making a sandbox request
+  ---
+  duration_ms: 2.8985
+  ...
+# Subtest: stress report requires remote termination evidence (terminal Judge0 status=false)
+ok 23 - stress report requires remote termination evidence (terminal Judge0 status=false)
+  ---
+  duration_ms: 20.6147
+  ...
+# Subtest: stress report requires remote termination evidence (terminal Judge0 status=true)
+ok 24 - stress report requires remote termination evidence (terminal Judge0 status=true)
+  ---
+  duration_ms: 4.1082
+  ...
+# Subtest: completion requires configured course threshold and all active assessments
+ok 25 - completion requires configured course threshold and all active assessments
+  ---
+  duration_ms: 3.3302
+  ...
+# Subtest: MCQ unanswered and incorrect options cannot earn marks
+ok 26 - MCQ unanswered and incorrect options cannot earn marks
+  ---
+  duration_ms: 26.9438
+  ...
+# Subtest: sandbox adapter supports python, sends limits and compares unsanitized output
+ok 27 - sandbox adapter supports python, sends limits and compares unsanitized output
+  ---
+  duration_ms: 16.608
+  ...
+# Subtest: sandbox adapter supports javascript, sends limits and compares unsanitized output
+ok 28 - sandbox adapter supports javascript, sends limits and compares unsanitized output
+  ---
+  duration_ms: 5.0752
+  ...
+# Subtest: sandbox adapter supports java, sends limits and compares unsanitized output
+ok 29 - sandbox adapter supports java, sends limits and compares unsanitized output
+  ---
+  duration_ms: 3.8181
+  ...
+# Subtest: sandbox adapter supports cpp, sends limits and compares unsanitized output
+ok 30 - sandbox adapter supports cpp, sends limits and compares unsanitized output
+  ---
+  duration_ms: 1.6439
+  ...
+# Subtest: sandbox reports unavailable service without running submitted code locally
+ok 31 - sandbox reports unavailable service without running submitted code locally
+  ---
+  duration_ms: 4.4254
+  ...
+# Subtest: polling stops at the overall deadline and requests cleanup
+ok 32 - polling stops at the overall deadline and requests cleanup
+  ---
+  duration_ms: 5.2159
+  ...
+# Subtest: sanitization removes control sequences and bounds display output
+ok 33 - sanitization removes control sequences and bounds display output
+  ---
+  duration_ms: 1.1954
+  ...
+# Subtest: input schemas reject source size, languages, forged durations and malformed timestamps
+ok 34 - input schemas reject source size, languages, forged durations and malformed timestamps
+  ---
+  duration_ms: 29.274
+  ...
+# Subtest: certificate delivery has a durable send boundary and a stable reconciliation key
+ok 35 - certificate delivery has a durable send boundary and a stable reconciliation key
+  ---
+  duration_ms: 8.8051
+  ...
+# Subtest: report delivery persists one period and does not send it again
+ok 36 - report delivery persists one period and does not send it again
+  ---
+  duration_ms: 144.8282
+  ...
+# Subtest: certificate: a crash-equivalent acknowledgement failure after send never triggers an automatic second email
+ok 37 - certificate: a crash-equivalent acknowledgement failure after send never triggers an automatic second email
+  ---
+  duration_ms: 2.5316
+  ...
+# Subtest: certificate: concurrent workers claim only one dispatch
+ok 38 - certificate: concurrent workers claim only one dispatch
+  ---
+  duration_ms: 1.842
+  ...
+# Subtest: report: a crash-equivalent acknowledgement failure after send never triggers an automatic second email
+ok 39 - report: a crash-equivalent acknowledgement failure after send never triggers an automatic second email
+  ---
+  duration_ms: 23.4158
+  ...
+# Subtest: report: concurrent workers claim only one dispatch
+ok 40 - report: concurrent workers claim only one dispatch
+  ---
+  duration_ms: 15.1488
+  ...
+# Subtest: expired dispatches including legacy SENDING are quarantined, never returned to the retry queue
+ok 41 - expired dispatches including legacy SENDING are quarantined, never returned to the retry queue
+  ---
+  duration_ms: 6.0173
+  ...
+# Subtest: an expired preparation cannot dispatch after another worker reclaims the job
+ok 42 - an expired preparation cannot dispatch after another worker reclaims the job
+  ---
+  duration_ms: 20.9767
+  ...
+# Subtest: a send timeout is ambiguous and cannot cause a duplicate on the next tick
+ok 43 - a send timeout is ambiguous and cannot cause a duplicate on the next tick
+  ---
+  duration_ms: 15.5
+  ...
+# Subtest: confirmed provider rejection is retryable, whereas an unknown network outcome is quarantined
+ok 44 - confirmed provider rejection is retryable, whereas an unknown network outcome is quarantined
+  ---
+  duration_ms: 5.5598
+  ...
+# Subtest: missing configuration fails before dispatch and can safely retry after configuration is supplied
+ok 45 - missing configuration fails before dispatch and can safely retry after configuration is supplied
+  ---
+  duration_ms: 2.1944
+  ...
+# Subtest: a dev adapter response is never recorded as delivered
+ok 46 - a dev adapter response is never recorded as delivered
+  ---
+  duration_ms: 1.4983
+  ...
+# Subtest: repeating certificate generation cannot reset an ambiguous delivery into the retry queue
+ok 47 - repeating certificate generation cannot reset an ambiguous delivery into the retry queue
+  ---
+  duration_ms: 2.4516
+  ...
+# Subtest: the default SendGrid adapter requires actual HTTP 202 acceptance and preserves the delivery key
+ok 48 - the default SendGrid adapter requires actual HTTP 202 acceptance and preserves the delivery key
+  ---
+  duration_ms: 710.7245
+  ...
+# Subtest: AWS_S3_BUCKET remains a supported alias without issuing an unnecessary upload
+ok 49 - AWS_S3_BUCKET remains a supported alias without issuing an unnecessary upload
+  ---
+  duration_ms: 0.8143
+  ...
+# Subtest: disabled scheduled delivery creates no job and calls neither analytics nor email
+ok 50 - disabled scheduled delivery creates no job and calls neither analytics nor email
+  ---
+  duration_ms: 1.6159
+  ...
+# Subtest: courses: create, list, update and delete preserve validated data
+ok 51 - courses: create, list, update and delete preserve validated data
+  ---
+  duration_ms: 348.35
+  ...
+# Subtest: courses: learner mutation is denied and invalid staff input does not persist
+ok 52 - courses: learner mutation is denied and invalid staff input does not persist
+  ---
+  duration_ms: 63.7756
+  ...
+# Subtest: modules: create, list, update and delete preserve validated data
+ok 53 - modules: create, list, update and delete preserve validated data
+  ---
+  duration_ms: 87.3575
+  ...
+# Subtest: modules: learner mutation is denied and invalid staff input does not persist
+ok 54 - modules: learner mutation is denied and invalid staff input does not persist
+  ---
+  duration_ms: 54.2962
+  ...
+# Subtest: lessons: create, list, update and delete preserve validated data
+ok 55 - lessons: create, list, update and delete preserve validated data
+  ---
+  duration_ms: 77.538
+  ...
+# Subtest: lessons: learner mutation is denied and invalid staff input does not persist
+ok 56 - lessons: learner mutation is denied and invalid staff input does not persist
+  ---
+  duration_ms: 52.0713
+  ...
+# Subtest: courses: reordering two siblings persists order and rejects duplicate or foreign IDs
+ok 57 - courses: reordering two siblings persists order and rejects duplicate or foreign IDs
+  ---
+  duration_ms: 37.6186
+  ...
+# Subtest: modules: reordering two siblings persists order and rejects duplicate or foreign IDs
+ok 58 - modules: reordering two siblings persists order and rejects duplicate or foreign IDs
+  ---
+  duration_ms: 34.4078
+  ...
+# Subtest: enrollment stays locked on create, validates every supported status and can be deleted
+ok 59 - enrollment stays locked on create, validates every supported status and can be deleted
+  ---
+  duration_ms: 94.8891
+  ...
+# Subtest: both execution endpoints accept the older snake_case contract and the current camelCase client
+ok 60 - both execution endpoints accept the older snake_case contract and the current camelCase client
+  ---
+  duration_ms: 70.888
+  ...
+# Subtest: a stale generation that resolves cannot reopen another worker's SENT delivery
+ok 61 - a stale generation that resolves cannot reopen another worker's SENT delivery
+  ---
+  duration_ms: 140.201
+  ...
+# Subtest: a stale generation that rejects cannot reopen another worker's SENT delivery
+ok 62 - a stale generation that rejects cannot reopen another worker's SENT delivery
+  ---
+  duration_ms: 1.9151
+  ...
+# Subtest: a stale generation that resolves cannot reopen another worker's UNKNOWN delivery
+ok 63 - a stale generation that resolves cannot reopen another worker's UNKNOWN delivery
+  ---
+  duration_ms: 4.3111
+  ...
+# Subtest: a stale generation that rejects cannot reopen another worker's UNKNOWN delivery
+ok 64 - a stale generation that rejects cannot reopen another worker's UNKNOWN delivery
+  ---
+  duration_ms: 1.4031
+  ...
+# Subtest: a stale generation that resolves cannot modify a newer GENERATING lease
+ok 65 - a stale generation that resolves cannot modify a newer GENERATING lease
+  ---
+  duration_ms: 1.9803
+  ...
+# Subtest: a stale generation that rejects cannot modify a newer GENERATING lease
+ok 66 - a stale generation that rejects cannot modify a newer GENERATING lease
+  ---
+  duration_ms: 1.9211
+  ...
+# Subtest: the current generation lease becomes PENDING before the delivery worker runs
+ok 67 - the current generation lease becomes PENDING before the delivery worker runs
+  ---
+  duration_ms: 1.8482
+  ...
+# Subtest: a failure owned by the current generation lease remains safely retryable
+ok 68 - a failure owned by the current generation lease remains safely retryable
+  ---
+  duration_ms: 6.4158
+  ...
+# Subtest: LMS rejects demo headers without a signed token
+ok 69 - LMS rejects demo headers without a signed token
+  ---
+  duration_ms: 143.2551
+  ...
+# Subtest: database role prevents forged/stale admin claims from accessing analytics
+ok 70 - database role prevents forged/stale admin claims from accessing analytics
+  ---
+  duration_ms: 39.449
+  ...
+# Subtest: authenticated profile uses database identity
+ok 71 - authenticated profile uses database identity
+  ---
+  duration_ms: 23.8264
+  ...
+# Subtest: canonical progress alias executes the same authenticated validator
+ok 72 - canonical progress alias executes the same authenticated validator
+  ---
+  duration_ms: 119.5419
+  ...
+# Subtest: judge0: a configured dedicated header authorizes its callback
+ok 73 - judge0: a configured dedicated header authorizes its callback
+  ---
+  duration_ms: 202.0943
+  ...
+# Subtest: judge0: missing/tampered/wrong-service credentials and user JWT cannot authorize callbacks
+ok 74 - judge0: missing/tampered/wrong-service credentials and user JWT cannot authorize callbacks
+  ---
+  duration_ms: 87.161
+  ...
+# Subtest: judge0: absent or weak service configuration fails closed despite general JWT secrets
+ok 75 - judge0: absent or weak service configuration fails closed despite general JWT secrets
+  ---
+  duration_ms: 62.7398
+  ...
+# Subtest: recording: a configured dedicated header authorizes its callback
+ok 76 - recording: a configured dedicated header authorizes its callback
+  ---
+  duration_ms: 15.0256
+  ...
+# Subtest: recording: missing/tampered/wrong-service credentials and user JWT cannot authorize callbacks
+ok 77 - recording: missing/tampered/wrong-service credentials and user JWT cannot authorize callbacks
+  ---
+  duration_ms: 80.6299
+  ...
+# Subtest: recording: absent or weak service configuration fails closed despite general JWT secrets
+ok 78 - recording: absent or weak service configuration fails closed despite general JWT secrets
+  ---
+  duration_ms: 42.1169
+  ...
+# Subtest: legacy admin routers enforce signed-in database Admin access before validation
+    # Subtest: anonymous cannot reach any of the 32 protected routes
+    ok 1 - anonymous cannot reach any of the 32 protected routes
+      ---
+      duration_ms: 559.7325
+      ...
+    # Subtest: Learner cannot reach any of the 32 protected routes
+    ok 2 - Learner cannot reach any of the 32 protected routes
+      ---
+      duration_ms: 295.8498
+      ...
+    # Subtest: Instructor cannot reach any of the 32 protected routes
+    ok 3 - Instructor cannot reach any of the 32 protected routes
+      ---
+      duration_ms: 311.0345
+      ...
+    # Subtest: forged demo headers cannot reach any of the 32 protected routes
+    ok 4 - forged demo headers cannot reach any of the 32 protected routes
+      ---
+      duration_ms: 239.083
+      ...
+    # Subtest: stale Admin token after database downgrade cannot reach any of the 32 protected routes
+    ok 5 - stale Admin token after database downgrade cannot reach any of the 32 protected routes
+      ---
+      duration_ms: 275.0197
+      ...
+    # Subtest: current database Admin reaches real validators/controllers, even with a stale Learner claim
+    ok 6 - current database Admin reaches real validators/controllers, even with a stale Learner claim
+      ---
+      duration_ms: 308.9795
+      ...
+    # Subtest: Admin invalid requests still reach the existing validators
+    ok 7 - Admin invalid requests still reach the existing validators
+      ---
+      duration_ms: 87.9869
+      ...
+    # Subtest: template router loads with its real dedicated validators
+    ok 8 - template router loads with its real dedicated validators
+      ---
+      duration_ms: 32.4214
+      ...
+    # Subtest: public course catalogue reads are preserved
+    ok 9 - public course catalogue reads are preserved
+      ---
+      duration_ms: 10.7581
+      ...
+    1..9
+ok 79 - legacy admin routers enforce signed-in database Admin access before validation
+  ---
+  duration_ms: 2304.1397
+  ...
+# Subtest: POST /api/assessments: rejects anonymous and non-admin database roles before handler
+ok 80 - POST /api/assessments: rejects anonymous and non-admin database roles before handler
+  ---
+  duration_ms: 334.8524
+  ...
+# Subtest: PUT /api/assessments/21: rejects anonymous and non-admin database roles before handler
+ok 81 - PUT /api/assessments/21: rejects anonymous and non-admin database roles before handler
+  ---
+  duration_ms: 109.455
+  ...
+# Subtest: DELETE /api/assessments/21: rejects anonymous and non-admin database roles before handler
+ok 82 - DELETE /api/assessments/21: rejects anonymous and non-admin database roles before handler
+  ---
+  duration_ms: 133.879
+  ...
+# Subtest: GET /api/assessments: rejects anonymous and non-admin database roles before handler
+ok 83 - GET /api/assessments: rejects anonymous and non-admin database roles before handler
+  ---
+  duration_ms: 111.9883
+  ...
+# Subtest: GET /api/assessments/21: rejects anonymous and non-admin database roles before handler
+ok 84 - GET /api/assessments/21: rejects anonymous and non-admin database roles before handler
+  ---
+  duration_ms: 103.2994
+  ...
+# Subtest: GET /api/assessments/21/analytics: rejects anonymous and non-admin database roles before handler
+ok 85 - GET /api/assessments/21/analytics: rejects anonymous and non-admin database roles before handler
+  ---
+  duration_ms: 88.1039
+  ...
+# Subtest: GET /api/assessments/21/submissions: rejects anonymous and non-admin database roles before handler
+ok 86 - GET /api/assessments/21/submissions: rejects anonymous and non-admin database roles before handler
+  ---
+  duration_ms: 87.2001
+  ...
+# Subtest: POST /api/assessments/evaluate-coding: rejects anonymous and non-admin database roles before handler
+ok 87 - POST /api/assessments/evaluate-coding: rejects anonymous and non-admin database roles before handler
+  ---
+  duration_ms: 90.0172
+  ...
+# Subtest: POST /api/assessments/admin/coding-questions: rejects anonymous and non-admin database roles before handler
+ok 88 - POST /api/assessments/admin/coding-questions: rejects anonymous and non-admin database roles before handler
+  ---
+  duration_ms: 83.2104
+  ...
+# Subtest: GET /api/assessments/admin/assessments/21/coding-questions: rejects anonymous and non-admin database roles before handler
+ok 89 - GET /api/assessments/admin/assessments/21/coding-questions: rejects anonymous and non-admin database roles before handler
+  ---
+  duration_ms: 83.4504
+  ...
+# Subtest: GET /api/assessments/admin/coding-questions/41: rejects anonymous and non-admin database roles before handler
+ok 90 - GET /api/assessments/admin/coding-questions/41: rejects anonymous and non-admin database roles before handler
+  ---
+  duration_ms: 83.7267
+  ...
+# Subtest: PUT /api/assessments/admin/coding-questions/41: rejects anonymous and non-admin database roles before handler
+ok 91 - PUT /api/assessments/admin/coding-questions/41: rejects anonymous and non-admin database roles before handler
+  ---
+  duration_ms: 85.6005
+  ...
+# Subtest: DELETE /api/assessments/admin/coding-questions/41: rejects anonymous and non-admin database roles before handler
+ok 92 - DELETE /api/assessments/admin/coding-questions/41: rejects anonymous and non-admin database roles before handler
+  ---
+  duration_ms: 91.1762
+  ...
+# Subtest: POST /api/assessments/admin/coding-questions/41/test-cases: rejects anonymous and non-admin database roles before handler
+ok 93 - POST /api/assessments/admin/coding-questions/41/test-cases: rejects anonymous and non-admin database roles before handler
+  ---
+  duration_ms: 88.7248
+  ...
+# Subtest: GET /api/assessments/admin/coding-questions/41/test-cases: rejects anonymous and non-admin database roles before handler
+ok 94 - GET /api/assessments/admin/coding-questions/41/test-cases: rejects anonymous and non-admin database roles before handler
+  ---
+  duration_ms: 83.967
+  ...
+# Subtest: PUT /api/assessments/admin/coding-test-cases/51: rejects anonymous and non-admin database roles before handler
+ok 95 - PUT /api/assessments/admin/coding-test-cases/51: rejects anonymous and non-admin database roles before handler
+  ---
+  duration_ms: 49.5069
+  ...
+# Subtest: DELETE /api/assessments/admin/coding-test-cases/51: rejects anonymous and non-admin database roles before handler
+ok 96 - DELETE /api/assessments/admin/coding-test-cases/51: rejects anonymous and non-admin database roles before handler
+  ---
+  duration_ms: 58.2691
+  ...
+# Subtest: POST /api/v1/sessions: rejects anonymous and non-admin database roles before handler
+ok 97 - POST /api/v1/sessions: rejects anonymous and non-admin database roles before handler
+  ---
+  duration_ms: 56.7505
+  ...
+# Subtest: POST /api/v1/sessions/1/start: rejects anonymous and non-admin database roles before handler
+ok 98 - POST /api/v1/sessions/1/start: rejects anonymous and non-admin database roles before handler
+  ---
+  duration_ms: 61.6404
+  ...
+# Subtest: POST /api/assessments/21/start: requires a signed learner identity
+ok 99 - POST /api/assessments/21/start: requires a signed learner identity
+  ---
+  duration_ms: 40.8206
+  ...
+# Subtest: POST /api/assessments/21/start: another learner cannot operate on the owned resource
+ok 100 - POST /api/assessments/21/start: another learner cannot operate on the owned resource
+  ---
+  duration_ms: 16.4726
+  ...
+# Subtest: POST /api/assessments/21/submit: requires a signed learner identity
+ok 101 - POST /api/assessments/21/submit: requires a signed learner identity
+  ---
+  duration_ms: 37.147
+  ...
+# Subtest: POST /api/assessments/21/submit: another learner cannot operate on the owned resource
+ok 102 - POST /api/assessments/21/submit: another learner cannot operate on the owned resource
+  ---
+  duration_ms: 9.1811
+  ...
+# Subtest: GET /api/assessments/enrollment/11/status: requires a signed learner identity
+ok 103 - GET /api/assessments/enrollment/11/status: requires a signed learner identity
+  ---
+  duration_ms: 18.4639
+  ...
+# Subtest: GET /api/assessments/enrollment/11/status: another learner cannot operate on the owned resource
+ok 104 - GET /api/assessments/enrollment/11/status: another learner cannot operate on the owned resource
+  ---
+  duration_ms: 9.7177
+  ...
+# Subtest: POST /api/code/run: requires a signed learner identity
+ok 105 - POST /api/code/run: requires a signed learner identity
+  ---
+  duration_ms: 27.7155
+  ...
+# Subtest: POST /api/code/run: another learner cannot operate on the owned resource
+ok 106 - POST /api/code/run: another learner cannot operate on the owned resource
+  ---
+  duration_ms: 12.1319
+  ...
+# Subtest: POST /api/code/submit: requires a signed learner identity
+ok 107 - POST /api/code/submit: requires a signed learner identity
+  ---
+  duration_ms: 28.8905
+  ...
+# Subtest: POST /api/code/submit: another learner cannot operate on the owned resource
+ok 108 - POST /api/code/submit: another learner cannot operate on the owned resource
+  ---
+  duration_ms: 12.9907
+  ...
+# Subtest: GET /api/code/submissions/31: requires a signed learner identity
+ok 109 - GET /api/code/submissions/31: requires a signed learner identity
+  ---
+  duration_ms: 34.2135
+  ...
+# Subtest: GET /api/code/submissions/31: another learner cannot operate on the owned resource
+ok 110 - GET /api/code/submissions/31: another learner cannot operate on the owned resource
+  ---
+  duration_ms: 15.3998
+  ...
+# Subtest: POST /api/code/practice-run: requires a signed learner identity
+ok 111 - POST /api/code/practice-run: requires a signed learner identity
+  ---
+  duration_ms: 31.1979
+  ...
+# Subtest: assessment start/submit reject an unrelated course even when the enrollment belongs to the actor
+ok 112 - assessment start/submit reject an unrelated course even when the enrollment belongs to the actor
+  ---
+  duration_ms: 26.7907
+  ...
+# Subtest: learner enrollment access must be unlocked and active
+ok 113 - learner enrollment access must be unlocked and active
+  ---
+  duration_ms: 40.7572
+  ...
+# Subtest: assessment submit needs an existing active attempt and cannot select a different attempt
+ok 114 - assessment submit needs an existing active attempt and cannot select a different attempt
+  ---
+  duration_ms: 26.6552
+  ...
+# Subtest: closed and expired attempts cannot be submitted or used for code grading
+ok 115 - closed and expired attempts cannot be submitted or used for code grading
+  ---
+  duration_ms: 74.4568
+  ...
+# Subtest: code question, public test case, and assessment must belong to the same owned attempt
+ok 116 - code question, public test case, and assessment must belong to the same owned attempt
+  ---
+  duration_ms: 75.055
+  ...
+# Subtest: owned result responses never expose answer keys or hidden test input/output
+ok 117 - owned result responses never expose answer keys or hidden test input/output
+  ---
+  duration_ms: 15.6486
+  ...
+# Subtest: session start has one protected registration and GET session routes keep existing behavior
+ok 118 - session start has one protected registration and GET session routes keep existing behavior
+  ---
+  duration_ms: 15.3743
+  ...
+# Subtest: /api/code/callback: route registration enforces dedicated callback credentials before the controller
+ok 119 - /api/code/callback: route registration enforces dedicated callback credentials before the controller
+  ---
+  duration_ms: 20.6184
+  ...
+# Subtest: /api/v1/sessions/callback/recording: route registration enforces dedicated callback credentials before the controller
+ok 120 - /api/v1/sessions/callback/recording: route registration enforces dedicated callback credentials before the controller
+  ---
+  duration_ms: 37.6568
+  ...
+# Subtest: explicit local mode generates a real PDF once, reuses the certificate and skips cloud/email
+ok 121 - explicit local mode generates a real PDF once, reuses the certificate and skips cloud/email
+  ---
+  duration_ms: 119.1277
+  ...
+# Subtest: local generation still requires completion and unlocked enrollment
+ok 122 - local generation still requires completion and unlocked enrollment
+  ---
+  duration_ms: 12.8166
+  ...
+# Subtest: local storage cannot be enabled in production or without the local development flag
+ok 123 - local storage cannot be enabled in production or without the local development flag
+  ---
+  duration_ms: 11.3597
+  ...
+# Subtest: local download rejects expired, tampered, wrong-certificate and regular login tokens
+ok 124 - local download rejects expired, tampered, wrong-certificate and regular login tokens
+  ---
+  duration_ms: 41.2145
+  ...
+# Subtest: mounted PDF download returns PDF only with a valid scoped link; metadata stays authenticated
+ok 125 - mounted PDF download returns PDF only with a valid scoped link; metadata stays authenticated
+  ---
+  duration_ms: 170.5627
+  ...
+# Subtest: missing local files return an actionable error and generation recreates them
+ok 126 - missing local files return an actionable error and generation recreates them
+  ---
+  duration_ms: 103.1716
+  ...
+# Subtest: local development does not silently substitute local files for unconfigured S3
+ok 127 - local development does not silently substitute local files for unconfigured S3
+  ---
+  duration_ms: 11.8717
+  ...
+# Subtest: runtime paths cannot escape their private directory
+ok 128 - runtime paths cannot escape their private directory
+  ---
+  duration_ms: 4.9983
+  ...
+# Subtest: VM control requires the exact executable, disk, localhost port and creation identity
+ok 129 - VM control requires the exact executable, disk, localhost port and creation identity
+  ---
+  duration_ms: 0.9475
+  ...
+# Subtest: tunnel control cannot stop an unrelated or PID-reused SSH process
+ok 130 - tunnel control cannot stop an unrelated or PID-reused SSH process
+  ---
+  duration_ms: 2.7445
+  ...
+# Subtest: readiness requires all four real hello results from this boot
+ok 131 - readiness requires all four real hello results from this boot
+  ---
+  duration_ms: 5.2535
+  ...
+# Subtest: weekly and quarterly date boundaries use UTC
+ok 132 - weekly and quarterly date boundaries use UTC
+  ---
+  duration_ms: 27.4738
+  ...
+# Subtest: unconfigured attendance is unavailable; local fixtures cannot leak into staging
+ok 133 - unconfigured attendance is unavailable; local fixtures cannot leak into staging
+  ---
+  duration_ms: 89.9867
+  ...
+# Subtest: CSV blocks spreadsheet formulas and preserves quoted course titles
+ok 134 - CSV blocks spreadsheet formulas and preserves quoted course titles
+  ---
+  duration_ms: 1.8808
+  ...
+# Subtest: production certificate branding requires actual approved client assets
+ok 135 - production certificate branding requires actual approved client assets
+  ---
+  duration_ms: 1.6595
+  ...
+# Subtest: 20 concurrent runner distributes all languages without treating service errors as latency samples
+ok 136 - 20 concurrent runner distributes all languages without treating service errors as latency samples
+  ---
+  duration_ms: 46.2874
+  ...
+# Subtest: unavailable Judge0 fallback requires friendly errors and a surviving API
+ok 137 - unavailable Judge0 fallback requires friendly errors and a surviving API
+  ---
+  duration_ms: 4.3612
+  ...
+# Subtest: a short analytics export stays on one page including its footer
+ok 138 - a short analytics export stays on one page including its footer
+  ---
+  duration_ms: 164.6516
+  ...
+# Subtest: PDF export accepts long course names and produces a real PDF
+ok 139 - PDF export accepts long course names and produces a real PDF
+  ---
+  duration_ms: 128.1405
+  ...
+# Subtest: certificate keeps identity, footer and long text on one landscape page
+ok 140 - certificate keeps identity, footer and long text on one landscape page
+  ---
+  duration_ms: 19.8478
+  ...
+# Subtest: profile reconciles completed courses, certificates, hours and the ten newest activity records
+ok 141 - profile reconciles completed courses, certificates, hours and the ten newest activity records
+  ---
+  duration_ms: 94.1809
+  ...
+# Subtest: an actual matching recipient receipt measures submission-to-arrival time
+ok 142 - an actual matching recipient receipt measures submission-to-arrival time
+  ---
+  duration_ms: 7.0148
+  ...
+# Subtest: missing receipt stays pending and never becomes a provider-acceptance success
+ok 143 - missing receipt stays pending and never becomes a provider-acceptance success
+  ---
+  duration_ms: 0.4895
+  ...
+# Subtest: a valid receipt arriving after 31 seconds fails the timing target
+ok 144 - a valid receipt arriving after 31 seconds fails the timing target
+  ---
+  duration_ms: 0.8303
+  ...
+# Subtest: the documented under-30-second target excludes exactly 30 seconds
+ok 145 - the documented under-30-second target excludes exactly 30 seconds
+  ---
+  duration_ms: 0.4262
+  ...
+# Subtest: earlier and future receipts cannot confirm delivery for this run
+ok 146 - earlier and future receipts cannot confirm delivery for this run
+  ---
+  duration_ms: 0.4904
+  ...
+# Subtest: a different certificate or link cannot confirm this certificate's delivery
+ok 147 - a different certificate or link cannot confirm this certificate's delivery
+  ---
+  duration_ms: 0.5215
+  ...
+# Subtest: truthy values, impossible dates and timezone-free times are not receipt evidence
+ok 148 - truthy values, impossible dates and timezone-free times are not receipt evidence
+  ---
+  duration_ms: 15.4551
+  ...
+# Subtest: explicit timezone offsets are normalized before timing is compared
+ok 149 - explicit timezone offsets are normalized before timing is compared
+  ---
+  duration_ms: 1.1682
+  ...
+# Subtest: a later inbox check verifies the original submission timing without rerunning the flow
+ok 150 - a later inbox check verifies the original submission timing without rerunning the flow
+  ---
+  duration_ms: 11.336
+  ...
+# Subtest: receipt-only verification cannot promote an unrun, failed or incomplete cloud flow
+ok 151 - receipt-only verification cannot promote an unrun, failed or incomplete cloud flow
+  ---
+  duration_ms: 2.5157
+  ...
+# Subtest: receipt mismatch or late actual delivery cannot satisfy the 30 second acceptance target
+ok 152 - receipt mismatch or late actual delivery cannot satisfy the 30 second acceptance target
+  ---
+  duration_ms: 1.7984
+  ...
+# Subtest: receipt verifier updates only the existing evidence file and leaves incomplete evidence intact
+ok 153 - receipt verifier updates only the existing evidence file and leaves incomplete evidence intact
+  ---
+  duration_ms: 468.1023
+  ...
+# Subtest: Admin: analytics, exports and report status follow the current database role
+ok 154 - Admin: analytics, exports and report status follow the current database role
+  ---
+  duration_ms: 647.9742
+  ...
+# Subtest: Admin: course administration follows staff permissions
+ok 155 - Admin: course administration follows staff permissions
+  ---
+  duration_ms: 91.5058
+  ...
+# Subtest: Superadmin: analytics, exports and report status follow the current database role
+ok 156 - Superadmin: analytics, exports and report status follow the current database role
+  ---
+  duration_ms: 59.9138
+  ...
+# Subtest: Superadmin: course administration follows staff permissions
+ok 157 - Superadmin: course administration follows staff permissions
+  ---
+  duration_ms: 30.5593
+  ...
+# Subtest: Instructor: analytics, exports and report status follow the current database role
+ok 158 - Instructor: analytics, exports and report status follow the current database role
+  ---
+  duration_ms: 58.7959
+  ...
+# Subtest: Instructor: course administration follows staff permissions
+ok 159 - Instructor: course administration follows staff permissions
+  ---
+  duration_ms: 24.2567
+  ...
+# Subtest: Learner: analytics, exports and report status follow the current database role
+ok 160 - Learner: analytics, exports and report status follow the current database role
+  ---
+  duration_ms: 40.15
+  ...
+# Subtest: Learner: course administration follows staff permissions
+ok 161 - Learner: course administration follows staff permissions
+  ---
+  duration_ms: 24.036
+  ...
+# Subtest: TA: analytics, exports and report status follow the current database role
+ok 162 - TA: analytics, exports and report status follow the current database role
+  ---
+  duration_ms: 41.2207
+  ...
+# Subtest: TA: course administration follows staff permissions
+ok 163 - TA: course administration follows staff permissions
+  ---
+  duration_ms: 26.7758
+  ...
+# Subtest: Unknown: analytics, exports and report status follow the current database role
+ok 164 - Unknown: analytics, exports and report status follow the current database role
+  ---
+  duration_ms: 45.0904
+  ...
+# Subtest: Unknown: course administration follows staff permissions
+ok 165 - Unknown: course administration follows staff permissions
+  ---
+  duration_ms: 22.857
+  ...
+# Subtest: a stale Admin token loses exports, reports and CRUD immediately after a database downgrade
+ok 166 - a stale Admin token loses exports, reports and CRUD immediately after a database downgrade
+  ---
+  duration_ms: 60.5058
+  ...
+# Subtest: edge load reaches 20 requests with all 19 sanitizer probes accepted and verified
+ok 167 - edge load reaches 20 requests with all 19 sanitizer probes accepted and verified
+  ---
+  duration_ms: 41.131
+  ...
+# Subtest: one markup sanitizer probe fails verification even when the compatible primary probe passes
+ok 168 - one markup sanitizer probe fails verification even when the compatible primary probe passes
+  ---
+  duration_ms: 8.0011
+  ...
+# Subtest: one failed sanitizer probe fails verification even when the compatible primary probe passes
+ok 169 - one failed sanitizer probe fails verification even when the compatible primary probe passes
+  ---
+  duration_ms: 11.2651
+  ...
+# Subtest: one network sanitizer probe fails verification even when the compatible primary probe passes
+ok 170 - one network sanitizer probe fails verification even when the compatible primary probe passes
+  ---
+  duration_ms: 6.6298
+  ...
+# Subtest: a proxy-only deadline never establishes remote timeout termination
+ok 171 - a proxy-only deadline never establishes remote timeout termination
+  ---
+  duration_ms: 8.0929
+  ...
+# Subtest: ordinary runs retain the original 20-request language batch without edge probes
+ok 172 - ordinary runs retain the original 20-request language batch without edge probes
+  ---
+  duration_ms: 12.5896
+  ...
+# Subtest: unavailable-service verification does not launch sanitizer or timeout load
+ok 173 - unavailable-service verification does not launch sanitizer or timeout load
+  ---
+  duration_ms: 3.3118
+  ...
+# Subtest: VM metrics use asynchronous read-only SSH without blocking the event loop
+ok 174 - VM metrics use asynchronous read-only SSH without blocking the event loop
+  ---
+  duration_ms: 17.4348
+  ...
+# Subtest: metrics reject container/command injection before any SSH call
+ok 175 - metrics reject container/command injection before any SSH call
+  ---
+  duration_ms: 4.6318
+  ...
+# Subtest: unconfigured VM metrics do not read runtime config or invoke SSH
+ok 176 - unconfigured VM metrics do not read runtime config or invoke SSH
+  ---
+  duration_ms: 22.2545
+  ...
+# Subtest: injected async resource sampler spans primary and concurrent edge batches
+ok 177 - injected async resource sampler spans primary and concurrent edge batches
+  ---
+  duration_ms: 2424.7498
+  ...
+# Subtest: the existing Docker-host sample command and parsing remain compatible
+ok 178 - the existing Docker-host sample command and parsing remain compatible
+  ---
+  duration_ms: 1.7894
+  ...
+1..178
+# tests 187
+# suites 0
+# pass 187
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6166.47

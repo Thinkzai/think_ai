@@ -1,5 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { DEMO_MODE, DEMO_SESSION } from '@/demo/demoMode';
+
 import {
   CredentialStorageError,
   deleteCredential,
@@ -124,6 +126,10 @@ async function readPersisted(key: string): Promise<string | null> {
  * first `x-user-id` header already reflects the stored user.
  */
 export function restoreSession(): Promise<SessionState> {
+  if (restorePromise === null && DEMO_MODE) {
+    session = DEMO_SESSION;
+    restorePromise = Promise.resolve(DEMO_SESSION);
+  }
   if (restorePromise === null) {
     restorePromise = Promise.all([
       readPersisted(USER_ID_KEY),

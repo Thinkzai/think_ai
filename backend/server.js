@@ -82,6 +82,16 @@ function warmupModules() {
 async function loadApplication() {
     bootState.set("app", "loading");
     const modules = warmupModules();
+
+    // Cold-disk reads happen on a worker thread first, so this thread keeps
+    // answering /api/health instantly instead of freezing inside require().
+    step("preloading dependencies on a worker thread");
+    const preloadEntries = [...modules, "./app", "socket.io", "./lms", "./sockets/index",
+        "./src/live/liveSocket", "./sockets/copilotSocket", "./services/notificationQueueService"];
+    const pre = await require("./config/bootPreload").preload(preloadEntries);
+    step(pre.skipped ? "preload skipped (BOOT_PRELOAD=false)"
+        : `preload ${pre.timedOut ? "timed out" : pre.error ? `failed (${pre.error})` : `read ${pre.files} files`} in ${pre.ms}ms`);
+
     step(`warming ${modules.length} modules`);
     for (const id of modules) {
         const t0 = Date.now();

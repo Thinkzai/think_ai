@@ -1,6 +1,6 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useContext, useState } from 'react';
 import { View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { NavigationContext } from '@react-navigation/native';
 
 import { GuidedTourOverlay } from '@/features/onboarding/components/GuidedTourOverlay';
 import { setOnboardingCompleted } from '@/features/onboarding/utils/onboardingStorage';
@@ -17,7 +17,10 @@ type Step = 'carousel' | 'role' | 'tour';
 export function OnboardingFlowScreen({ onFinish }: Props) {
   const [step, setStep] = useState<Step>('carousel');
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
-  const navigation = useNavigation<any>();
+  // App.tsx renders onboarding before the NavigationContainer, where
+  // useNavigation() throws. Read the context directly: it is undefined there,
+  // and onFinish handles that case.
+  const navigation = useContext(NavigationContext) as any;
 
   const handleCarouselComplete = useCallback(() => {
     setStep('role');
@@ -44,7 +47,7 @@ export function OnboardingFlowScreen({ onFinish }: Props) {
     }
     if (typeof onFinish === 'function') {
       onFinish();
-    } else {
+    } else if (navigation) {
       const targetScreen = selectedRole === 'admin' ? 'AdminHome' : 'LearnerDashboard';
       navigation.replace(targetScreen);
     }

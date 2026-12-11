@@ -164,6 +164,10 @@ const validateAssessmentCreate = (req, res, next) => {
             // ====================================================
             // MCQ VALIDATION
             // ====================================================
+            // BUG_ASSESSMENT_001: a bad merge closed this forEach before the
+            // CODING block, so `questionType` was out of scope there and every
+            // valid request threw a ReferenceError (HTTP 500). Both checks now
+            // run per question, and a missing options array is a 400.
             if (questionType === "MCQ") {
                 if (
                     !Array.isArray(question.options) ||
@@ -217,7 +221,6 @@ const validateAssessmentCreate = (req, res, next) => {
                         );
                     }
                 }
-
             }
 
             // ====================================================
@@ -236,7 +239,6 @@ const validateAssessmentCreate = (req, res, next) => {
                 } else if (question.testCases.length === 0) {
                     errors.push(`Coding question ${index + 1} must contain at least one test case`);
                 }
-
             }
         });
     }

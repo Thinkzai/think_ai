@@ -4,6 +4,7 @@ import { AppButton } from "@/components/common/AppButton";
 import { signOut } from "@/api/session";
 import { allowsAudience, type AccessAudience } from "./access";
 import { useLms } from "./LmsProvider";
+import { DEMO_MODE } from "@/demo/demoMode";
 import { Screen, useLmsStyles } from "./ui";
 export function AccessGate({
   audience,
@@ -49,7 +50,8 @@ export function AccessGate({
         />
       </View>
     );
-  if (!allowsAudience(audience, account.role))
+  // Demo mode opens every screen regardless of role (see src/demo/demoMode.ts).
+  if (!DEMO_MODE && !allowsAudience(audience, account.role))
     return (
       <View
         style={[

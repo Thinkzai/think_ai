@@ -1,0 +1,374 @@
+﻿
+> backend@1.0.0 test:ci
+> node --test backendStartup.test.js bootPreload.test.js auditLogService.test.js emailIntegration.test.js notificationPreferenceService.test.js roleHierarchy.test.js roleMatrix.test.js paymentEdgeCases.test.js voiceRoutes.test.js && npm run test:copilot
+
+TAP version 13
+# Subtest: logRoleChange creates an entry with expected fields
+ok 1 - logRoleChange creates an entry with expected fields
+  ---
+  duration_ms: 25.6551
+  ...
+# Subtest: getEntries filters by role (matches actorRole or newRole)
+ok 2 - getEntries filters by role (matches actorRole or newRole)
+  ---
+  duration_ms: 0.9197
+  ...
+# Subtest: getEntries filters by action
+ok 3 - getEntries filters by action
+  ---
+  duration_ms: 0.6623
+  ...
+# Subtest: logAccessDenied records the rejected route and required roles
+ok 4 - logAccessDenied records the rejected route and required roles
+  ---
+  duration_ms: 0.5993
+  ...
+# Subtest: getEntries with no filters returns all entries
+ok 5 - getEntries with no filters returns all entries
+  ---
+  duration_ms: 0.8022
+  ...
+# Subtest: toJSON returns valid parseable JSON
+ok 6 - toJSON returns valid parseable JSON
+  ---
+  duration_ms: 1.0003
+  ...
+# Subtest: toCSV returns header row plus one row per entry
+ok 7 - toCSV returns header row plus one row per entry
+  ---
+  duration_ms: 8.9829
+  ...
+# Subtest: enrollmentRoutes registers with real handlers
+ok 8 - enrollmentRoutes registers with real handlers
+  ---
+  duration_ms: 1455.1425
+  ...
+# Subtest: assessmentRoutes registers with real handlers
+ok 9 - assessmentRoutes registers with real handlers
+  ---
+  duration_ms: 45.7789
+  ...
+# Subtest: adminCodingQuestionRoutes registers with real handlers
+ok 10 - adminCodingQuestionRoutes registers with real handlers
+  ---
+  duration_ms: 4.438
+  ...
+# Subtest: codeExecutionRoutes registers with real handlers
+ok 11 - codeExecutionRoutes registers with real handlers
+  ---
+  duration_ms: 31.3787
+  ...
+# Subtest: sessionRoutes registers with real handlers
+ok 12 - sessionRoutes registers with real handlers
+  ---
+  duration_ms: 72.8404
+  ...
+# GET /api/health 200 8.690 ms - 214
+# Subtest: the full backend mounts its routes and answers the deployment health check
+ok 13 - the full backend mounts its routes and answers the deployment health check
+  ---
+  duration_ms: 5112.0046
+  ...
+# Subtest: session broadcasts forward supported events for an existing session
+ok 14 - session broadcasts forward supported events for an existing session
+  ---
+  duration_ms: 150.7361
+  ...
+# Subtest: preload follows the require tree without executing own source files
+ok 15 - preload follows the require tree without executing own source files
+  ---
+  duration_ms: 452.988
+  ...
+# Subtest: preload keeps the main thread free while it works
+ok 16 - preload keeps the main thread free while it works
+  ---
+  duration_ms: 255.5017
+  ...
+# Subtest: preload never blocks startup: timeout, bad entries and opt-out all resolve
+ok 17 - preload never blocks startup: timeout, bad entries and opt-out all resolve
+  ---
+  duration_ms: 333.6997
+  ...
+# ◇ injected env (7) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+# [queue] Job queued: job-1796636350638-r4bm78
+# Subtest: enrollment confirmation template includes learner and course details
+ok 18 - enrollment confirmation template includes learner and course details
+  ---
+  duration_ms: 1.9243
+  ...
+# Subtest: certificate template includes the certificate identifier and verification URL
+ok 19 - certificate template includes the certificate identifier and verification URL
+  ---
+  duration_ms: 0.5274
+  ...
+# Subtest: the delivery queue accepts an enrollment recipient that is not a mock user
+ok 20 - the delivery queue accepts an enrollment recipient that is not a mock user
+  ---
+  duration_ms: 3.8113
+  ...
+# ◇ injected env (7) from .env // tip: ⌘ enable debugging { debug: true }
+# [queue] Job queued: job-1796636350556-apqpj3
+# [queue] Job queued: job-1796636350558-n4vx5a
+# [queue] Job queued: job-1796636350560-jz0ywh
+# Subtest: getPreferencesByUserId returns undefined for a user with no preferences
+ok 21 - getPreferencesByUserId returns undefined for a user with no preferences
+  ---
+  duration_ms: 1.2081
+  ...
+# Subtest: upsertPreferences creates a new preference with defaults when none provided
+ok 22 - upsertPreferences creates a new preference with defaults when none provided
+  ---
+  duration_ms: 2.5453
+  ...
+# Subtest: upsertPreferences respects explicit overrides on create
+ok 23 - upsertPreferences respects explicit overrides on create
+  ---
+  duration_ms: 0.7401
+  ...
+# Subtest: getPreferencesByUserId returns the created preference
+ok 24 - getPreferencesByUserId returns the created preference
+  ---
+  duration_ms: 0.3183
+  ...
+# Subtest: upsertPreferences updates an existing preference instead of duplicating
+ok 25 - upsertPreferences updates an existing preference instead of duplicating
+  ---
+  duration_ms: 0.8934
+  ...
+# ◇ injected env (7) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+# Subtest: stripe checkout.session.completed unlocks the enrollment once
+ok 26 - stripe checkout.session.completed unlocks the enrollment once
+  ---
+  duration_ms: 5.4676
+  ...
+# Subtest: duplicate webhooks never unlock twice (atomic single unlock)
+ok 27 - duplicate webhooks never unlock twice (atomic single unlock)
+  ---
+  duration_ms: 0.476
+  ...
+# Subtest: razorpay payment.captured is idempotent
+ok 28 - razorpay payment.captured is idempotent
+  ---
+  duration_ms: 0.5236
+  ...
+# Subtest: a later event for an already-unlocked enrollment is acknowledged but not re-unlocked
+ok 29 - a later event for an already-unlocked enrollment is acknowledged but not re-unlocked
+  ---
+  duration_ms: 0.4671
+  ...
+# Subtest: non-success webhook types are acknowledged but do not unlock
+ok 30 - non-success webhook types are acknowledged but do not unlock
+  ---
+  duration_ms: 0.2987
+  ...
+# Subtest: invalid webhook payloads (missing metadata) are rejected
+ok 31 - invalid webhook payloads (missing metadata) are rejected
+  ---
+  duration_ms: 0.1964
+  ...
+# Subtest: verifySignature accepts a payload signed with the shared secret and rejects tampered ones
+ok 32 - verifySignature accepts a payload signed with the shared secret and rejects tampered ones
+  ---
+  duration_ms: 4.5172
+  ...
+# Subtest: POST /webhooks/stripe verifies the signature and ack'ed duplicates with 200
+ok 33 - POST /webhooks/stripe verifies the signature and ack'ed duplicates with 200
+  ---
+  duration_ms: 160.9773
+  ...
+# Subtest: verifyRazorpaySignature checks Razorpay's plain hex HMAC and rejects tampering
+ok 34 - verifyRazorpaySignature checks Razorpay's plain hex HMAC and rejects tampering
+  ---
+  duration_ms: 2.256
+  ...
+# Subtest: POST /webhooks/razorpay accepts a real Razorpay signature, unlocks once and acks duplicates
+ok 35 - POST /webhooks/razorpay accepts a real Razorpay signature, unlocks once and acks duplicates
+  ---
+  duration_ms: 42.5189
+  ...
+# [queue] Job queued: job-1796636351113-20cg9t
+# [queue] Job queued: job-1796636351115-vnmx5f
+# Subtest: POST /webhooks/* rejects unsigned events and refuses to run without a configured secret
+ok 36 - POST /webhooks/* rejects unsigned events and refuses to run without a configured secret
+  ---
+  duration_ms: 28.4123
+  ...
+# Subtest: confirmation stops after 3 failed attempts with exponential backoff recorded
+ok 37 - confirmation stops after 3 failed attempts with exponential backoff recorded
+  ---
+  duration_ms: 2.4365
+  ...
+# Subtest: a hard decline is not retried and returns the specific message
+ok 38 - a hard decline is not retried and returns the specific message
+  ---
+  duration_ms: 0.3781
+  ...
+# Subtest: insufficient-funds shows the refundable-retry specific message
+ok 39 - insufficient-funds shows the refundable-retry specific message
+  ---
+  duration_ms: 0.4407
+  ...
+# Subtest: expired-card shows the expired card message
+ok 40 - expired-card shows the expired card message
+  ---
+  duration_ms: 0.3901
+  ...
+# Subtest: test-card mapping: Stripe happy path + failure cards map to their outcomes
+ok 41 - test-card mapping: Stripe happy path + failure cards map to their outcomes
+  ---
+  duration_ms: 0.3249
+  ...
+# Subtest: card_declined / insufficient / expired each resolve distinct messages
+ok 42 - card_declined / insufficient / expired each resolve distinct messages
+  ---
+  duration_ms: 0.7227
+  ...
+# Subtest: a transient failure that recovers on retry succeeds and issues a receipt
+ok 43 - a transient failure that recovers on retry succeeds and issues a receipt
+  ---
+  duration_ms: 35.5054
+  ...
+# Subtest: receipt after retry: the enqueued email carries the rendered HTML and order id
+ok 44 - receipt after retry: the enqueued email carries the rendered HTML and order id
+  ---
+  duration_ms: 2.3543
+  ...
+# Subtest: POST /api/v1/payments/confirm returns 402 + specific message for a declined card
+ok 45 - POST /api/v1/payments/confirm returns 402 + specific message for a declined card
+  ---
+  duration_ms: 21.3903
+  ...
+# [queue] Job queued: job-1796636351148-dafjoc
+# Subtest: POST /api/v1/payments/confirm succeeds with a receipt after retry (flaky network)
+ok 46 - POST /api/v1/payments/confirm succeeds with a receipt after retry (flaky network)
+  ---
+  duration_ms: 14.3741
+  ...
+# Subtest: POST /api/v1/payments/confirm rejects missing required fields
+ok 47 - POST /api/v1/payments/confirm rejects missing required fields
+  ---
+  duration_ms: 14.6598
+  ...
+# Subtest: ROLE_HIERARCHY has exactly 4 roles in seniority order
+ok 48 - ROLE_HIERARCHY has exactly 4 roles in seniority order
+  ---
+  duration_ms: 15.2917
+  ...
+# Subtest: getRoleLevel: Admin is most senior (level 0)
+ok 49 - getRoleLevel: Admin is most senior (level 0)
+  ---
+  duration_ms: 0.5657
+  ...
+# Subtest: getRoleLevel: unknown role returns Infinity
+ok 50 - getRoleLevel: unknown role returns Infinity
+  ---
+  duration_ms: 0.381
+  ...
+# Subtest: roleSatisfies: Admin satisfies a Learner-only check (inheritance)
+ok 51 - roleSatisfies: Admin satisfies a Learner-only check (inheritance)
+  ---
+  duration_ms: 0.4554
+  ...
+# Subtest: roleSatisfies: Learner does NOT satisfy an Admin-only check
+ok 52 - roleSatisfies: Learner does NOT satisfy an Admin-only check
+  ---
+  duration_ms: 0.6429
+  ...
+# Subtest: roleSatisfies: TA satisfies a TA-only check (self)
+ok 53 - roleSatisfies: TA satisfies a TA-only check (self)
+  ---
+  duration_ms: 0.3964
+  ...
+# Subtest: resolveInheritedRoles: Instructor-allowed route includes Admin and Instructor only
+ok 54 - resolveInheritedRoles: Instructor-allowed route includes Admin and Instructor only
+  ---
+  duration_ms: 1.6221
+  ...
+# Subtest: GET /api/roles/matrix returns roles, permissions, and grants for Admin
+ok 55 - GET /api/roles/matrix returns roles, permissions, and grants for Admin
+  ---
+  duration_ms: 179.7647
+  ...
+# Subtest: GET /api/roles/matrix is blocked for non-Admin roles
+ok 56 - GET /api/roles/matrix is blocked for non-Admin roles
+  ---
+  duration_ms: 34.6879
+  ...
+# Subtest: PATCH /api/roles/:role/permissions/:permission grants a permission
+ok 57 - PATCH /api/roles/:role/permissions/:permission grants a permission
+  ---
+  duration_ms: 88.018
+  ...
+# Subtest: PATCH /api/roles/:role/permissions/:permission returns 404 for unknown role
+ok 58 - PATCH /api/roles/:role/permissions/:permission returns 404 for unknown role
+  ---
+  duration_ms: 21.3392
+  ...
+# Subtest: requires authentication
+ok 59 - requires authentication
+  ---
+  duration_ms: 184.1064
+  ...
+# Subtest: returns 503 VOICE_NOT_CONFIGURED when OPENAI_API_KEY is missing
+ok 60 - returns 503 VOICE_NOT_CONFIGURED when OPENAI_API_KEY is missing
+  ---
+  duration_ms: 30.6504
+  ...
+# Subtest: validates content type, body and query
+ok 61 - validates content type, body and query
+  ---
+  duration_ms: 105.7474
+  ...
+# Subtest: transcribes audio and keeps the key server-side
+ok 62 - transcribes audio and keeps the key server-side
+  ---
+  duration_ms: 68.6029
+  ...
+# Subtest: maps provider failures to safe errors without leaking details
+ok 63 - maps provider failures to safe errors without leaking details
+  ---
+  duration_ms: 53.8919
+  ...
+# Subtest: gpt-4o transcription models use the json response format
+ok 64 - gpt-4o transcription models use the json response format
+  ---
+  duration_ms: 12.4293
+  ...
+# Subtest: GET /status reports availability without exposing the key
+ok 65 - GET /status reports availability without exposing the key
+  ---
+  duration_ms: 8.5866
+  ...
+1..65
+# tests 65
+# suites 0
+# pass 65
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9297.2016
+
+> backend@1.0.0 test:copilot
+> node scripts/check-copilot-coverage.js
+
+copilot tests: 89 run, 89 passed, 0 failed
+
+line coverage:
+  PASS  config/secrets.js                      lines  97.01% (min 85%)  branches  85.00%
+  PASS  middleware/requirePermission.js        lines 100.00% (min 90%)  branches 100.00%
+  PASS  routes/copilotRoutes.js                lines  98.66% (min 90%)  branches  82.46%
+  PASS  routes/adminRbacRoutes.js              lines 100.00% (min 90%)  branches  86.36%
+  PASS  services/permissionService.js          lines 100.00% (min 90%)  branches  98.21%
+  PASS  services/copilot/aiAssistLog.js        lines 100.00% (min 90%)  branches  66.67%
+  PASS  services/copilot/contextService.js     lines 100.00% (min 85%)  branches  80.00%
+  PASS  services/copilot/copilotService.js     lines  99.29% (min 90%)  branches  83.87%
+  PASS  services/copilot/llmClient.js          lines 100.00% (min 90%)  branches  88.33%
+  PASS  services/copilot/mockLlm.js            lines 100.00% (min 90%)  branches  86.67%
+  PASS  services/copilot/rateLimiter.js        lines 100.00% (min 90%)  branches  93.55%
+  PASS  services/copilot/sessionStore.js       lines 100.00% (min 85%)  branches  85.19%
+  PASS  sockets/copilotSocket.js               lines  98.86% (min 85%)  branches  83.05%
+
+  average line coverage: 99.52%
+
+Copilot gate (TC-014 / J-05 / J-06): PASSED

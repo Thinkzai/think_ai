@@ -190,6 +190,58 @@ test("POST /webhooks/stripe verifies the signature and ack'ed duplicates with 20
     });
 });
 
+test("verifyRazorpaySignature checks Razorpay's plain hex HMAC and rejects tampering", () => {
+    const raw = JSON.stringify(razorpayCapturedEvent());
+    const secret = "rzp_webhook_test_secret";
+    const crypto = require("node:crypto");
+    const expected = crypto.createHmac("sha256", secret).update(raw).digest("hex");
+
+    assert.equal(webhookService.signRazorpayPayload(raw, secret), expected);
+    assert.equal(webhookService.verifyRazorpaySignature(raw, expected, secret), true);
+    assert.equal(webhookService.verifyRazorpaySignature(raw, expected.toUpperCase(), secret), true);
+    assert.equal(webhookService.verifyRazorpaySignature(raw + " ", expected, secret), false);
+    assert.equal(webhookService.verifyRazorpaySignature(raw, expected, "wrong_secret"), false);
+    assert.equal(webhookService.verifyRazorpaySignature(raw, `v1=${expected}`, secret), false);
+    assert.equal(webhookService.verifyRazorpaySignature(raw, "", secret), false);
+    assert.equal(webhookService.verifyRazorpaySignature(raw, expected, null), false);
+});
+
+test("POST /webhooks/razorpay accepts a real Razorpay signature, unlocks once and acks duplicates", async () => {
+    const previous = process.env.RAZORPAY_WEBHOOK_SECRET;
+    process.env.RAZORPAY_WEBHOOK_SECRET = "rzp_webhook_test_secret";
+    webhookService.resetLedgerForTests();
+    try {
+        await withServer(async (base) => {
+            const raw = JSON.stringify(razorpayCapturedEvent({ eventId: "pay_RZP_SIG_1", orderId: "order_RZP_1", userId: "u9", courseId: "crs_9" }));
+            const post = (sig) =>
+                fetch(`${base}/api/v1/payments/webhooks/razorpay`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "x-razorpay-signature": sig },
+                    body: raw,
+                });
+
+            // Stripe-format signature with the shared secret must not pass for Razorpay.
+            const stripeStyle = await post(webhookService.signPayload(raw));
+            assert.equal(stripeStyle.status, 400);
+
+            const sig = webhookService.signRazorpayPayload(raw);
+            const res = await post(sig);
+            assert.equal(res.status, 200);
+            const body = await res.json();
+            assert.equal(body.received, true);
+            assert.equal(body.success, true);
+            assert.equal(webhookService.getEnrollment("u9", "crs_9").status, webhookService.ENROLLMENT_STATUS.UNLOCKED);
+
+            const dup = await post(sig);
+            assert.equal(dup.status, 200);
+            assert.equal((await dup.json()).duplicate, true);
+        });
+    } finally {
+        if (previous === undefined) delete process.env.RAZORPAY_WEBHOOK_SECRET;
+        else process.env.RAZORPAY_WEBHOOK_SECRET = previous;
+    }
+});
+
 test("POST /webhooks/* rejects unsigned events and refuses to run without a configured secret", async () => {
     await withServer(async (base) => {
         const raw = JSON.stringify(stripeCheckoutEvent({ orderId: "ord_UNSIGNED" }));
