@@ -176,4 +176,39 @@ function listHotThreads({ limit = HOT_THREAD_DEFAULT_LIMIT, currentUserId } = {}
     return result;
 }
 
-module.exports = { validateDiscussionInput, listDiscussions, listHotThreads, hotThreadScore, TITLE_MIN, BODY_MIN };
+
+async function listDiscussionsRedisCached(query = {}, currentUserId) {
+    const cacheQuery = {
+        search: query.search,
+        tag: query.tag,
+        author: query.author,
+        solved: query.solved,
+        categoryId: query.categoryId,
+        dateFrom: query.dateFrom,
+        dateTo: query.dateTo,
+        sort: query.sort,
+        page: query.page,
+        limit: query.limit
+    };
+
+    const key = perf.searchKey(cacheQuery, currentUserId);
+
+    // Do not read Redis until this process has finished its
+    // queued synchronous-model invalidations.
+    await perf.waitForPendingInvalidations();
+    const cached = await perf.getSearchResults(key);
+    if (cached) {
+        return { ...cached, cached: true, responseTimeMs: 0 };
+    }
+
+    const result = listDiscussions(query, currentUserId);
+
+    await perf.setSearchResults(key, {
+        ...result,
+        cachedAt: new Date().toISOString()
+    });
+
+    return result;
+}
+
+module.exports = { validateDiscussionInput, listDiscussions, listDiscussionsRedisCached, listHotThreads, hotThreadScore, TITLE_MIN, BODY_MIN };

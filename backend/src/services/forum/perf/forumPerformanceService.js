@@ -28,6 +28,19 @@ function createForumPerformanceService({ cache } = {}) {
     const store = cache || createForumCache();
     const tracer = new SearchPerformanceTracer();
 
+    // Preserve synchronous callers while serializing Redis invalidation.
+    let pendingInvalidation = Promise.resolve();
+
+    function queueRedisInvalidation(operation) {
+        if (store.mode !== "redis") return;
+        pendingInvalidation = pendingInvalidation
+            .catch(() => {})
+            .then(operation);
+        // Attach a rejection handler without hiding failures from waiters.
+        pendingInvalidation.catch(() => {});
+    }
+
+
     const hotThreadsKey = () => HOT_THREADS_KEY;
     const listKey = (query, userId) =>
         `${LIST_KEY_PREFIX}${userId || "anon"}:${JSON.stringify(query)}`;
@@ -84,10 +97,25 @@ function createForumPerformanceService({ cache } = {}) {
             store.delMatchingSync(`${LIST_KEY_PREFIX}*`);
             store.delMatchingSync(`forum:detail:${discussionId}*`);
             store.delMatchingSync(HOT_THREADS_KEY);
+
+            queueRedisInvalidation(async () => {
+                await store.delMatching(`${LIST_KEY_PREFIX}*`);
+                await store.delMatching(`forum:detail:${discussionId}*`);
+                await store.del(HOT_THREADS_KEY);
+            });
         },
         invalidateSearchesSync() {
             store.delMatchingSync(`${LIST_KEY_PREFIX}*`);
             store.delMatchingSync(HOT_THREADS_KEY);
+
+            queueRedisInvalidation(async () => {
+                await store.delMatching(`${LIST_KEY_PREFIX}*`);
+                await store.del(HOT_THREADS_KEY);
+            });
+        },
+
+        async waitForPendingInvalidations() {
+            await pendingInvalidation;
         },
         async flush() {
             await store.flush();

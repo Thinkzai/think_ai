@@ -2,7 +2,7 @@ const { collectQualitySignals, assessContextQuality } = require("./contextQualit
 
 const MAX_CONTEXT_BYTES = 3999;
 const TRUNCATED = "\n[...truncated]";
-const CACHE_TTL_MS = 10 * 60 * 1000;
+const CACHE_TTL_MS = 60 * 60 * 1000;
 const MAX_LOCAL_ENTRIES = 128;
 
 const keyFor = (id, updatedAt) => `copilot:lesson-context:v2:${id}:${new Date(updatedAt ?? 0).getTime()}`;
