@@ -1,10 +1,10 @@
 # Thinkz Copilot — Concurrent Load Performance Validation Report (`R-06` / `TC-016`)
 
-**Date:** 2026-12-02  
-**Engineer:** RK Reddy (DevOps Cloud Engineer)  
-**Environment:** Staging / Production App Server (`ThinkzAI-Prod-App`, `i-053c4692b74732e55`, `40.192.27.248`, `ap-south-2`)  
-**Active Container:** `thinkz_backend_blue` (`661609780373.dkr.ecr.ap-south-2.amazonaws.com/thinkz-prod-api:1dc43b9d2b215a57e166a1ee4aaaa9e174c08cd1-46800071113-1`, image size `403 MB`)  
-**Cache Node:** `thinkz_redis` (`redis:7-alpine`, `maxmemory-policy=allkeys-lru`, 1-hour TTL)  
+**Date:** 2026-12-02
+**Engineer:** RK Reddy (DevOps Cloud Engineer)
+**Environment:** Staging / Production App Server (`ThinkzAI-Prod-App`, `i-053c4692b74732e55`, `40.192.27.248`, `ap-south-2`)
+**Active Container:** `thinkz_backend_blue` (`661609780373.dkr.ecr.ap-south-2.amazonaws.com/thinkz-prod-api:1dc43b9d2b215a57e166a1ee4aaaa9e174c08cd1-46800071113-1`, image size `403 MB`)
+**Cache Node:** `thinkz_redis` (`redis:7-alpine`, `maxmemory-policy=allkeys-lru`, 1-hour TTL)
 **Test Profile:** **20 concurrent virtual users × 5 minutes (300 seconds)** hitting `/api/copilot/chat`, `/api/copilot/hint`, Redis `copilot-summarizer-cache`, and Dashboard API (`/api/courses`) simultaneously.
 
 ---
@@ -99,3 +99,128 @@ thinkz_postgres                       0.00%     2.07%     18.79MiB / 909.5MiB
 ## 5. Notes
 - During staging validation, Copilot ran in Mock LLM mode (`thinkz/prod/copilot-llm-key` retrieved from AWS Secrets Manager at runtime) per Team Lead direction, isolating infrastructure, RBAC, SSE streaming, Redis caching, and PostgreSQL overhead with zero external API billing.
 - Reusable k6 and Node load-test scripts are committed at `backend/scripts/copilot-load-test.js` and `backend/scripts/run-staging-perf.js`.
+
+
+---
+
+# R-07 Final Copilot Performance Revalidation
+
+**Date:** 2026-12-16
+**Engineer:** RK Reddy — Cloud and DevOps
+**Tested commit:** `2dde461b80f4588dd28dfb36983a0e6887988add`
+**Candidate image:** `sha256:eacdc51d5c4be0aa1deba1768a3c70cbeb54cec5a8c1e7f64f5737db44f5f577`
+**Result:** PASS — isolated mock-mode backend performance only.
+
+## Test configuration
+
+- Actual `POST /api/copilot/chat` route and authentication/authorization middleware, with synthetic Learner identities and test database substitutes.
+- 20 virtual users, 4-second request cycles, 300-second sustained workload; peak 20 in-flight requests, not continuously 20 in-flight requests.
+- Separate 20-user smoke test before sustained load.
+- Mock LLM with 15 ms token interval; measured first nonempty SSE token at the client. Successful streams require HTTP 200, token events, a done event and no SSE error.
+- Backend: 1 vCPU, 512 MB RAM. Separate load generator: 1 vCPU, 512 MB RAM. Internal Docker network; no published ports or external provider calls.
+- Backend CPU sampled using cgroup CPU usage counters and elapsed time, approximately once per second. Percentiles use the nearest-rank method.
+- In-memory analytics substitute validates required identifiers and hashes and counts writes; actual persistence is not tested.
+
+## Final acceptance results
+
+| Metric | Target | Measured | Result |
+|---|---|---|---|
+| Virtual users / peak in-flight requests | 20 / 20 | 20 / 20 | PASS |
+| Duration | >= 300 seconds | 300.42 seconds | PASS |
+| First-token P95 | < 2000 ms | 76.41 ms | PASS |
+| Chat request error rate | < 1% | 0.00% | PASS |
+| Peak sampled backend CPU | < 70% | 53.79% | PASS |
+| CPU samples | >= 290, no sampling errors | 300, no sampling errors | PASS |
+| User coverage | 20/20 | 20/20 | PASS |
+| Mock analytics writes | All successful interactions | 1521/1521 | PASS |
+
+## Detailed measurements
+
+| Metric | Result |
+|---|---:|
+| Smoke users passed | 20/20 |
+| Sustained requests | 1501 |
+| Successful requests | 1501 |
+| Failed requests | 0 |
+| Streamed tokens | 40527 |
+| First-token P50 | 28.65 ms |
+| First-token P95 | 76.41 ms |
+| First-token P99 | 121.55 ms |
+| Maximum first-token latency | 239.14 ms |
+| Full-response P95 | 489.35 ms |
+| Average backend CPU | 7.39% |
+| P95 backend CPU | 26.17% |
+| Peak sampled backend CPU | 53.79% |
+
+Analytics count includes 20 smoke requests and 1501 sustained requests. The 300-second progress checkpoint recorded 1500 requests; one additional in-flight request completed before final collection at 300.42 seconds.
+
+## Benchmark history
+
+| Run | Requests | Errors | First-token P95 | Average CPU | Peak CPU | Result |
+|---|---:|---:|---:|---:|---:|---|
+| Combined backend and client | 1501 | 0 | 83.27 ms | 10.81% | 79.27% | FAIL |
+| Combined, corrected analytics mock | 1500 | 0 | 84.33 ms | 10.46% | 95.92% | FAIL |
+| Independent backend CPU | 1501 | 0 | 76.41 ms | 7.39% | 53.79% | PASS |
+
+The initial harness lacked `copilotInteraction.create`, producing analytics warnings. A temporary in-memory substitute corrected the harness limitation, and the second run verified 1520/1520 mock writes but still exceeded the CPU threshold. Both initial CPU readings included the load generator. The final run isolated backend CPU accounting while retaining the same backend resource limit, workload and acceptance thresholds. These CPU measurements are not directly equivalent; the change does not establish a production application optimization or prove the sole cause of earlier spikes. Both failed runs remain part of the evidence.
+
+## Performance graphs
+
+### First-token latency distribution
+
+```mermaid
+xychart-beta
+    title "Final First-Token Latency"
+    x-axis ["P50", "P95", "P99", "Max"]
+    y-axis "Milliseconds" 0 --> 300
+    bar [28.65, 76.41, 121.55, 239.14]
+```
+
+### Peak CPU across measurement configurations
+
+```mermaid
+xychart-beta
+    title "Peak CPU vs 70 Percent Limit"
+    x-axis ["Combined", "Corrected Mock", "Backend Only"]
+    y-axis "CPU Percent" 0 --> 100
+    bar [79.27, 95.92, 53.79]
+    line [70, 70, 70]
+```
+
+### Sustained request completion (progress checkpoints)
+
+```mermaid
+xychart-beta
+    title "Completed Requests During Sustained Load"
+    x-axis ["0s", "30s", "60s", "90s", "120s", "150s", "180s", "210s", "240s", "270s", "300s"]
+    y-axis "Requests" 0 --> 1600
+    line [0, 160, 300, 460, 600, 760, 900, 1060, 1200, 1360, 1500]
+```
+
+### Final backend CPU distribution
+
+```mermaid
+xychart-beta
+    title "Independent Backend CPU Utilization"
+    x-axis ["Average", "P95", "Peak"]
+    y-axis "CPU Percent" 0 --> 100
+    bar [7.39, 26.17, 53.79]
+    line [70, 70, 70]
+```
+
+## Evidence and cleanup
+
+Local evidence directory: `Thinkz-R07-Isolated-20261216-045404`.
+
+- `r07-server.cjs` and `r07-client.js`: test scripts.
+- `r07-results.log`: summary JSON, raw CPU and request samples retained locally.
+- `r07-backend.log`: backend log.
+- Earlier runs retained in `Thinkz-R07-Evidence-20261216-041821` and `Thinkz-R07-Retest-20261216-043252`.
+
+Initial cleanup encountered an already auto-removed client container. Subsequent cleanup removed the backend and network, and final inspection found no remaining R-07 containers or networks. All eight final acceptance checks were reverified from saved summary JSON. No production resources were modified or new AWS resources provisioned.
+
+## Scope limitations and pending acceptance
+
+This benchmark validates local isolated mock-mode general-context Copilot chat on the candidate image, not the complete staging or production stack. It does not establish real external LLM latency, PostgreSQL analytics persistence, Redis lesson-cache performance, full production-server CPU utilization or live integration readiness. No production load was generated. The tested candidate is not asserted to be deployed or merged. Real-environment validation and formal TL acceptance (including acceptance of mock substitutions) remain pending. DNS is outside the assigned scope as communicated by the TL.
+
+**Final result: all eight local isolated mock-mode acceptance checks passed. Production acceptance remains pending.**
