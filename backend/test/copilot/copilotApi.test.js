@@ -630,26 +630,126 @@ test("secrets: Secrets Manager failure -> 502, missing SDK -> 503", async () => 
 
 test("staging mock key: a Secrets Manager key starting with \"mock-\" streams canned tokens and honours aborts", async () => {
     const { streamChat } = require("../../services/copilot/llmClient");
-    const saved = { key: process.env.OPENAI_API_KEY, provider: process.env.COPILOT_PROVIDER };
-    process.env.OPENAI_API_KEY = "mock-staging-placeholder";
+
+    const keys = [
+        "NODE_ENV",
+        "OPENAI_API_KEY",
+        "COPILOT_SECRET_ID",
+        "COPILOT_PROVIDER"
+    ];
+
+    const saved = Object.fromEntries(
+        keys.map(key => [key, process.env[key]])
+    );
+
+    process.env.NODE_ENV = "test";
+    process.env.COPILOT_SECRET_ID = "thinkz/copilot-test";
+    delete process.env.OPENAI_API_KEY;
     delete process.env.COPILOT_PROVIDER;
+
+    let secretReads = 0;
+
+    secrets.setSecretFetcherForTests(async (id) => {
+        assert.equal(id, "thinkz/copilot-test");
+        secretReads += 1;
+
+        return JSON.stringify({
+            OPENAI_API_KEY: "mock-staging-placeholder"
+        });
+    });
+
     try {
-        const messages = [{ role: "system", content: "rules" }, { role: "user", content: "What is recursion?" }];
+        const messages = [
+            { role: "system", content: "rules" },
+            { role: "user", content: "What is recursion?" }
+        ];
+
         const events = [];
-        for await (const event of streamChat({ messages })) events.push(event);
-        const tokens = events.filter((e) => e.type === "token");
-        assert.equal(tokens.length, 6);
-        assert.match(tokens.map((t) => t.text).join(""), /What is recursion\?/);
-        assert.deepEqual(events.at(-1), { type: "usage", promptTokens: 42, completionTokens: 36 });
+
+        for await (const event of streamChat({ messages })) {
+            events.push(event);
+        }
+
+        const tokens = events.filter(e => e.type === "token");
+
+        const expectedAnswer =
+            'Here is a short explanation for: "What is recursion?". ' +
+            "Start from the key idea, try a small example, and check each step against the lesson notes.";
+
+        assert.equal(
+            tokens.map(t => t.text).join(""),
+            expectedAnswer
+        );
+
+        assert.deepEqual(
+            tokens.map(t => t.text),
+            expectedAnswer.match(/\s*\S+/g)
+        );
+
+        assert.equal(tokens.length, 26);
+
+        assert.deepEqual(events.at(-1), {
+            type: "usage",
+            promptTokens: 6,
+            completionTokens: tokens.length
+        });
+
+        assert.equal(secretReads, 1);
+        assert.equal(h.fake.requests.length, 0);
 
         const controller = new AbortController();
         controller.abort();
+
         await assert.rejects(async () => {
-            for await (const _ of streamChat({ messages, signal: controller.signal })) { /* drain */ }
-        }, (err) => err.status === 499 && err.code === "CLIENT_CLOSED");
+            for await (const event of streamChat({
+                messages,
+                signal: controller.signal
+            })) {
+                assert.fail("Aborted stream emitted an event");
+            }
+        }, err =>
+            err.status === 499 &&
+            err.code === "CLIENT_CLOSED"
+        );
+
+        const midstream = new AbortController();
+
+        const stream = streamChat({
+            messages,
+            signal: midstream.signal
+        });
+
+        const first = await stream.next();
+
+        assert.equal(first.value.type, "token");
+
+        midstream.abort();
+
+        await assert.rejects(
+            stream.next(),
+            err => err.status === 499 &&
+                err.code === "CLIENT_CLOSED"
+        );
+
+        process.env.NODE_ENV = "production";
+
+        await assert.rejects(
+            streamChat({ messages }).next(),
+            err => err.status === 503 &&
+                err.code === "COPILOT_NOT_CONFIGURED"
+        );
+
+        assert.equal(h.fake.requests.length, 0);
+
     } finally {
-        process.env.OPENAI_API_KEY = saved.key;
-        if (saved.provider === undefined) delete process.env.COPILOT_PROVIDER;
-        else process.env.COPILOT_PROVIDER = saved.provider;
+        secrets.setSecretFetcherForTests(null);
+
+        for (const [key, value] of Object.entries(saved)) {
+            if (value === undefined) {
+                delete process.env[key];
+            } else {
+                process.env[key] = value;
+            }
+        }
     }
 });
