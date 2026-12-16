@@ -78,6 +78,20 @@ jobs:
   copilot-integration-test:
     name: Copilot Integration Tests
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: copilot_test
+          POSTGRES_PASSWORD: copilot_test
+          POSTGRES_DB: copilot_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U copilot_test -d copilot_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     needs:
       - backend-quality
 
@@ -96,8 +110,17 @@ jobs:
         working-directory: backend
         run: npm install --legacy-peer-deps
 
+      - name: Generate Prisma client
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql://copilot_test:copilot_test@localhost:5432/copilot_test
+        run: npx prisma generate --schema prisma/schema.prisma
+
       - name: Run Copilot integration & coverage suite
         working-directory: backend
+        env:
+          DATABASE_URL: postgresql://copilot_test:copilot_test@localhost:5432/copilot_test
+          COPILOT_PRISMA_CLIENT: ${{ github.workspace }}/backend/node_modules/@prisma/client
         run: npm run test:copilot
 
       - name: Staging Copilot health & endpoint check

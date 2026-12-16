@@ -95,6 +95,7 @@ export interface AssessmentResult {
   status: string;
   error?: string;
   score: number | null;
+  feedback?: string | null;
   totalMarks: number;
   percentage: number | null;
   passed: boolean;
@@ -153,7 +154,7 @@ export interface Profile {
     certificatesEarned: number;
     totalHours: number | null;
   };
-  activity: { type: string; text: string; at: string }[];
+  activity: { type: string; text: string; at: string; attemptId?: number; assessmentId?: number }[];
   certificates: Certificate[];
   activityAvailable?: boolean;
 }

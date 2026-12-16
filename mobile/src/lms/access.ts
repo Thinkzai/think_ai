@@ -48,6 +48,7 @@ export const routeAudience: Partial<
   Record<keyof RootStackParamList, AccessAudience>
 > = {
   AdminHome: "admin",
+  CopilotConfig: "admin",
   Analytics: "admin",
   Account: "account",
   StaffTools: "staff",

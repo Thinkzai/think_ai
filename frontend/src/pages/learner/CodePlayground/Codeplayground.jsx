@@ -3,6 +3,7 @@ import Editor from '@monaco-editor/react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTheme } from '../../../components/ThemeContext';
 import { runCode, submitSolution, practiceRun, resetExecution } from '../../../features/codeExecution/codeExecutionSlice';
+import CopilotHint from '../../../components/copilot/CopilotHint';
 
 const LANGUAGES = [
   { id: 'javascript', label: 'JavaScript', monacoId: 'javascript' },
@@ -128,6 +129,7 @@ export default function CodePlayground({ mode = 'practice', submissionId, questi
         </div>
       </div>
 
+      <CopilotHint code={code} language={language} errorOutput={runOutput} sessionId={questionId ? `question-${questionId}` : undefined} />
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="min-h-[320px] lg:min-h-0 overflow-hidden rounded-xl border border-[var(--border)]">
           <Editor

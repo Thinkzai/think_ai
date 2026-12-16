@@ -12,19 +12,20 @@ class RateLimiter {
     }
 
     /** Consumes one unit. Returns { allowed, remaining, retryAfterMs, limit }. */
-    hit(key) {
+    hit(key, limit = this.limit) {
+        if (!Number.isSafeInteger(limit) || limit < 1) throw new TypeError('Rate limit must be a positive integer.');
         const now = Date.now();
         let bucket = this.buckets.get(key);
         if (!bucket || bucket.resetAt <= now) {
             bucket = { count: 0, resetAt: now + this.windowMs };
             this.buckets.set(key, bucket);
         }
-        if (bucket.count >= this.limit) {
-            return { allowed: false, remaining: 0, retryAfterMs: bucket.resetAt - now, limit: this.limit };
+        if (bucket.count >= limit) {
+            return { allowed: false, remaining: 0, retryAfterMs: bucket.resetAt - now, limit };
         }
         bucket.count += 1;
         if (this.buckets.size > 10000) this.sweep(now);
-        return { allowed: true, remaining: this.limit - bucket.count, retryAfterMs: 0, limit: this.limit };
+        return { allowed: true, remaining: limit - bucket.count, retryAfterMs: 0, limit };
     }
 
     sweep(now = Date.now()) {

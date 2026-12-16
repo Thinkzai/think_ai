@@ -119,7 +119,8 @@ export const enqueueProgress = (userId: string, update: ProgressUpdate) =>
     // Preserve baseVersion of the first unsynced update; changes are compared to that server snapshot.
     return [
       ...rows.filter((r) => r !== old),
-      { ...update, baseVersion: old ? old.baseVersion : update.baseVersion },
+      { ...update, watchedSeconds: Math.max(old?.watchedSeconds ?? 0, update.watchedSeconds),
+        baseVersion: old ? old.baseVersion : update.baseVersion },
     ];
   });
 export const acknowledgeProgress = (

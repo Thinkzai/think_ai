@@ -49,7 +49,6 @@ export function useProgressSync(session: SessionState, online: boolean, role: st
         batches += 1;
         const beforeBatch = JSON.stringify(queue);
         const sent = queue.slice(0, 100);
-        batches++;
         const result = await lmsApi.sync(sent, token);
         if (getSession().userId !== userId || getSession().token !== token) break;
         conflicts += result.filter((r) => r.conflict).length;

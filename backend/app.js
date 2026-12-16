@@ -72,6 +72,9 @@ require("./config/db");
 // ============================================================
 
 const app = express();
+// Disabled unless explicitly configured with verified model bounds.
+const managedCopilot = require('./services/copilot/managedStartup').createManagedStartup({ env: process.env, db: require('./config/database') });
+app.locals.managedCopilot = managedCopilot;
 
 // ============================================================
 // GLOBAL MIDDLEWARE
@@ -237,6 +240,8 @@ app.use("/api/auth", authRoutes);
 app.use("/api/sessions", sessionRoutes);
 // RBAC matrix admin API (J-04). Mounted before the other /api/admin routers.
 app.use("/api/admin/rbac", require("./routes/adminRbacRoutes"));
+app.use("/api/admin/copilot-analytics", require("./routes/adminCopilotFeedbackRoutes"));
+if (managedCopilot) app.use("/api/admin/copilot-config", managedCopilot.adminConfigRouter);
 app.use("/api/admin", adminUsersRoutes);
 
 app.use("/api/admin", adminCodingQuestionRoutes);
@@ -290,7 +295,7 @@ app.use("/api/demo", demoRoutes);
 app.use("/api/voice", require("./routes/voiceRoutes"));
 
 // Thinkz Copilot (TC-003): chat (SSE), hint, generate. RBAC: copilot:access.
-app.use("/api/copilot", require("./routes/copilotRoutes"));
+app.use("/api/copilot", managedCopilot ? managedCopilot.copilotRouter : require("./routes/copilotRoutes"));
 
 // ============================================================
 // STATIC CERTIFICATE FILES

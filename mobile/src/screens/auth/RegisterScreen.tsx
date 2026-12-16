@@ -163,7 +163,7 @@ export function RegisterScreen({ navigation }: ScreenProps<'Register'>) {
           style={[styles.button, submitting && styles.buttonDisabled]}
           testID="register-submit">
           {submitting ? (
-            <ActivityIndicator color={palette.textInverse} />
+            <ActivityIndicator color={palette.textOnBrand} />
           ) : (
             <Text style={styles.buttonLabel}>Create account</Text>
           )}
@@ -216,7 +216,7 @@ const createStyles = (palette: Palette) => StyleSheet.create({
     justifyContent: 'center',
   },
   checkboxChecked: { backgroundColor: palette.brand, borderColor: palette.brand },
-  checkmark: { ...typography.caption, color: palette.textInverse, fontWeight: '700' },
+  checkmark: { ...typography.caption, color: palette.textOnBrand, fontWeight: '700' },
   termsLabel: { ...typography.caption, color: palette.textSecondary, flex: 1 },
   error: { ...typography.caption, color: '#F87171' },
   button: {
@@ -228,7 +228,7 @@ const createStyles = (palette: Palette) => StyleSheet.create({
     backgroundColor: palette.brand,
   },
   buttonDisabled: { opacity: 0.7 },
-  buttonLabel: { ...typography.label, color: palette.textInverse, fontWeight: '700' },
+  buttonLabel: { ...typography.label, color: palette.textOnBrand, fontWeight: '700' },
   loginLink: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   loginLabel: { ...typography.caption, color: palette.accent },
 });

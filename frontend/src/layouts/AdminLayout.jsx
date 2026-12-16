@@ -4,11 +4,13 @@ import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../features/auth/authSlice';
 import { useTheme } from '../components/ThemeContext';
 import Branding from '../components/auth/Branding';
+import CopilotChat from '../components/copilot/CopilotChat';
 import NotificationDropdown from '../components/preferenceNotification/PreferenceNotificationsDropDown';
 import { selectUnreadCount } from '../features/preferenceNotification/preferenceNotificationSlice';
 
 const NAV_ITEMS = [
   { to: '/admin/dashboard', label: 'Dashboard' },
+  { to: '/live-studio', label: 'Live Studio' },
   { to: '/admin/rbac', label: 'RBAC' },
   { to: '/admin/users', label: 'Users' },
   { to: '/admin/courses', label: 'Courses' },
@@ -48,7 +50,9 @@ export default function AdminLayout() {
 
       {/* Desktop Sidebar */}
       <aside className={`hidden md:flex w-64 flex-col border-r p-6 h-full shrink-0 transition-colors duration-300 ${isDarkMode ? 'border-[#262b38] bg-[#1a1e2b]' : 'border-slate-200 bg-white'}`}>
-        <Branding size="small" />
+        <Link to="/admin/dashboard" aria-label="Thinkz.ai admin dashboard home" className="block cursor-pointer rounded-lg transition-opacity hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-600">
+          <Branding size="small" />
+        </Link>
         <nav className="mt-10 flex flex-col gap-1 overflow-y-auto">
           {NAV_ITEMS.map((item) => (
             <NavLink
@@ -93,7 +97,7 @@ export default function AdminLayout() {
             </button>
 
             {/* Mobile-only brand mark */}
-            <Link to="/admin/dashboard" className="md:hidden flex items-center gap-2 font-bold tracking-tight">
+            <Link to="/admin/dashboard" aria-label="Thinkz.ai admin dashboard home" className="md:hidden flex items-center gap-2 font-bold tracking-tight cursor-pointer transition-opacity hover:opacity-80">
               <span className="w-7 h-7 rounded-lg bg-purple-600 text-white flex items-center justify-center font-mono text-[10px] font-bold shadow-[0_0_10px_rgba(147,51,235,0.4)]">tz</span>
               <span className={`text-base font-bold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>Thinkz<span className="text-purple-500">.ai</span></span>
             </Link>
@@ -229,6 +233,7 @@ export default function AdminLayout() {
           <Outlet />
         </main>
       </div>
+      <CopilotChat />
     </div>
   );
 }

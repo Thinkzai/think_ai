@@ -24,9 +24,30 @@ const TARGETS = [
     ["middleware/requirePermission.js", 90],
     ["routes/copilotRoutes.js", 90],
     ["routes/adminRbacRoutes.js", 90],
+    ["routes/adminCopilotConfigRoutes.js", 85],
+    ["routes/adminCopilotFeedbackRoutes.js", 85],
+    ["routes/copilotFeedbackRoutes.js", 85],
     ["services/permissionService.js", 90],
     ["services/copilot/aiAssistLog.js", 90],
     ["services/copilot/contextService.js", 85],
+    ["services/copilot/configHandlers.js", 85],
+    ["services/copilot/configRuntime.js", 85],
+    ["services/copilot/configStore.js", 85],
+    ["services/copilot/configValidation.js", 85],
+    ["services/copilot/databaseRateLimiter.js", 85],
+    ["services/copilot/dailyBudget.js", 85],
+    ["services/copilot/budgetedRequestPolicy.js", 85],
+    ["services/copilot/httpConfigGate.js", 85],
+    ["services/copilot/managedCopilotPolicy.js", 85],
+    ["services/copilot/managedCopilotEndpoints.js", 85],
+    ["services/copilot/managedStartup.js", 85],
+    ["services/copilot/requestPolicy.js", 85],
+    ["services/copilot/feedbackAnalytics.js", 85],
+    ["services/copilot/feedbackService.js", 85],
+    ["services/copilot/usageAnalytics.js", 85],
+    ["services/copilot/usageExport.js", 85],
+    ["services/copilot/analyticsRange.js", 85],
+    ["services/copilot/forumSummaryService.js", 85],
     ["services/copilot/copilotService.js", 90],
     ["services/copilot/llmClient.js", 90],
     ["services/copilot/mockLlm.js", 90],
@@ -36,7 +57,9 @@ const TARGETS = [
 ].map(([file, min]) => [file, OVERRIDE || min]);
 
 const files = fs.readdirSync(testDir).filter((f) => f.endsWith(".test.js")).map((f) => path.join("test", "copilot", f));
-const run = spawnSync(process.execPath, ["--test", "--experimental-test-coverage", "--test-concurrency=1", ...files], {
+// Explicit TAP keeps the summary/coverage parser stable across Node versions;
+// newer Node releases otherwise choose a different default reporter.
+const run = spawnSync(process.execPath, ["--test", "--test-reporter=tap", "--experimental-test-coverage", "--test-concurrency=1", ...files], {
     cwd: root,
     encoding: "utf8",
     maxBuffer: 64 * 1024 * 1024,
@@ -46,9 +69,11 @@ const output = `${run.stdout || ""}\n${run.stderr || ""}`;
 const count = (name) => Number((output.match(new RegExp(`^# ${name} (\\d+)`, "m")) || [])[1] || 0);
 const tests = count("tests");
 const failed = count("fail");
+const passed = count("pass");
+const skipped = count("skipped");
 
 let ok = run.status === 0 && failed === 0 && tests > 0;
-console.log(`copilot tests: ${tests} run, ${tests - failed} passed, ${failed} failed`);
+console.log(`copilot tests: ${tests} total, ${passed} passed, ${failed} failed, ${skipped} skipped`);
 
 console.log("\nline coverage:");
 const results = TARGETS.map(([target, min]) => {

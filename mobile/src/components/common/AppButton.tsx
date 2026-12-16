@@ -75,7 +75,7 @@ export function AppButton({
           style={styles.spinner}
         />
       ) : iconName ? (
-        <AppIcon name={iconName} size={16} color={variant === 'danger' ? palette.textInverse : palette.textPrimary} />
+        <AppIcon name={iconName} size={16} color={variant === 'primary' ? palette.textOnBrand : variant === 'danger' ? palette.textInverse : palette.textPrimary} />
       ) : null}
       <Text
         style={[

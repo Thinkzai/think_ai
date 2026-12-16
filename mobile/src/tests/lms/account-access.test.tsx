@@ -157,6 +157,29 @@ test("a cached Admin cannot establish offline access", async () => {
   hook.unmount();
 });
 
+test('manual retry can verify the account with the server when connectivity reports offline', async () => {
+  profileMock.mockResolvedValue(profileFor(7, 'Admin'));
+  const hook = renderAccess(sessionFor(), false);
+  await waitFor(() => expect(hook.result.current.accessStatus).toBe('error'));
+  expect(profileMock).not.toHaveBeenCalled();
+  await act(async () => { await hook.result.current.refreshAccess(true); });
+  expect(profileMock).toHaveBeenCalledWith('token-7');
+  expect(hook.result.current.account?.role).toBe('Admin');
+  expect(hook.result.current.accessStatus).toBe('ready');
+  hook.unmount();
+});
+
+test('manual retry still fails closed if the server rejects the account', async () => {
+  profileMock.mockRejectedValue(new LmsApiError('Login expired', 401, 'TOKEN_EXPIRED'));
+  const hook = renderAccess(sessionFor(), false);
+  await waitFor(() => expect(hook.result.current.accessStatus).toBe('error'));
+  await act(async () => { await hook.result.current.refreshAccess(true); });
+  expect(hook.result.current.account).toBeNull();
+  expect(hook.result.current.accessStatus).toBe('error');
+  expect(hook.result.current.accessError).toBe('Login expired');
+  hook.unmount();
+});
+
 test.each([
   ["different token", "old-token", 7],
   ["different user", "token-7", 8],

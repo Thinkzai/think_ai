@@ -113,3 +113,13 @@ test("switching lessons and unmounting still saves each lesson's unsaved positio
     expect.objectContaining({ lessonId: 2, watchedSeconds: 9 }),
   ]));
 });
+
+test("opening lesson Copilot keeps the video player mounted without pausing it", async () => {
+  const screen = render(view());
+  await flushAllPendingWork();
+  expect(screen.getByTestId("lesson-video")).toBeTruthy();
+  fireEvent.press(screen.getByText("Ask Copilot"));
+  expect(screen.getByLabelText("Question for Copilot")).toBeTruthy();
+  expect(screen.getByTestId("lesson-video")).toBeTruthy();
+  expect(mockVideoPlayer.pause).not.toHaveBeenCalled();
+});

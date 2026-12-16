@@ -368,7 +368,7 @@ const createStyles = (palette: Palette) => StyleSheet.create({
   },
   communityIconText: {
     ...typography.title,
-    color: palette.textInverse,
+    color: palette.textOnBrand,
     fontWeight: '700',
   },
   communityCopy: {

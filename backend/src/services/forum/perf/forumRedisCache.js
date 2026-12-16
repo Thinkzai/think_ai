@@ -27,7 +27,7 @@ class MemoryTtlCache {
     async get(key) {
         const entry = this.store.get(key);
         if (!entry) return null;
-        if (Date.now() > entry.expiresAt) {
+        if (Date.now() >= entry.expiresAt) {
             this.store.delete(key);
             return null;
         }
@@ -54,7 +54,7 @@ class MemoryTtlCache {
     getSync(key) {
         const entry = this.store.get(key);
         if (!entry) return null;
-        if (Date.now() > entry.expiresAt) {
+        if (Date.now() >= entry.expiresAt) {
             this.store.delete(key);
             return null;
         }
@@ -109,12 +109,12 @@ class MemoryTtlCache {
 // Real-client attempt helper
 // ------------------------------------------------------------
 
-function loadRedisClient() {
+function loadRedisClient({ disableOfflineQueue = false } = {}) {
     try {
         // Optional dependency — not installed in the demo backend.
         const { createClient } = require("redis");
         if (!process.env.REDIS_URL) return null;
-        const client = createClient({ url: process.env.REDIS_URL });
+        const client = createClient({ url: process.env.REDIS_URL, disableOfflineQueue });
         client.on("error", () => { /* fallback to memory --- never crash */ });
         client.connect?.().catch(() => {});
         return client;
@@ -127,8 +127,8 @@ function loadRedisClient() {
 // Factory
 // ------------------------------------------------------------
 
-function createForumCache({ ttlMs } = {}) {
-    const client = loadRedisClient();
+function createForumCache({ ttlMs, disableOfflineQueue = false } = {}) {
+    const client = loadRedisClient({ disableOfflineQueue });
 
     if (!client) {
         return { mode: "memory", ...createMemoryFacade(ttlMs) };
@@ -141,7 +141,8 @@ function createMemoryFacade(ttlMs) {
     const cache = new MemoryTtlCache({ ttlMs });
     return {
         get: (k) => cache.get(k),
-        set: (k, v) => cache.set(k, v),
+        // Match the Redis facade: optional per-entry TTL is in seconds.
+        set: (k, v, ttlSeconds) => cache.set(k, v, ttlSeconds === undefined ? undefined : ttlSeconds * 1000),
         del: (k) => cache.del(k),
         flush: () => cache.flush(),
         delMatching: (pattern) => cache.delMatching(pattern),

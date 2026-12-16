@@ -1,8 +1,9 @@
-import { render, fireEvent } from '@testing-library/react-native';
+import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { WelcomeCarouselScreen } from '@/screens/onboarding/WelcomeCarouselScreen';
 import { RoleSelectionScreen } from '@/screens/onboarding/RoleSelectionScreen';
+import { OnboardingFlowScreen } from '@/screens/onboarding/OnboardingFlowScreen';
 import { GuidedTourOverlay } from '@/features/onboarding/components/GuidedTourOverlay';
 import { isOnboardingCompleted, setOnboardingCompleted } from '@/features/onboarding/utils/onboardingStorage';
 
@@ -16,6 +17,18 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 describe('Onboarding Flow', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+  it('runs outside a navigation container and finishes after the tour', async () => {
+    (AsyncStorage.setItem as jest.Mock).mockResolvedValue(undefined);
+    const onFinish = jest.fn();
+    const { getByTestId } = render(<OnboardingFlowScreen onFinish={onFinish} />);
+    fireEvent.press(getByTestId('welcome-skip'));
+    fireEvent.press(getByTestId('role-card-learner'));
+    fireEvent.press(getByTestId('role-continue'));
+    fireEvent.press(getByTestId('tour-skip'));
+    await waitFor(() => expect(onFinish).toHaveBeenCalledTimes(1));
+    expect(AsyncStorage.setItem).toHaveBeenCalledWith('@thinkzai/onboarding_completed', 'true');
   });
 
   it('shows carousel with 3 slides and skip button', () => {

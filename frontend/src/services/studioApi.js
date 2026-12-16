@@ -13,8 +13,20 @@ export function fetchStudioSession(sessionId) {
   return forumGet(`/live-studio/sessions/${sessionId}`).then((payload) => payload.data);
 }
 
+export function listStudioSessions() {
+  return forumGet('/live-studio/sessions').then((payload) => payload.data);
+}
+
+export function createStudioSession(title) {
+  return forumPost('/live-studio/sessions', { title }).then((payload) => payload.data);
+}
+
 export function joinStudioSession(sessionId) {
   return forumPost(`/live-studio/sessions/${sessionId}/join`).then((payload) => payload.data);
+}
+
+export function getStudioJitsiCredentials(sessionId) {
+  return forumPost(`/live-studio/sessions/${encodeURIComponent(sessionId)}/jitsi-token`).then((payload) => payload.data);
 }
 
 export function updateStudioSessionStatus(sessionId, status, scheduledAt) {

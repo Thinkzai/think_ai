@@ -9,6 +9,7 @@ import api from '../../../api/axios';
 import { useTheme } from '../../../components/useTheme';
 import { runCode, submitSolution, resetExecution } from '../../../features/codeExecution/codeExecutionSlice';
 import { startCodingAttempt } from '../../../api/codingAttempt';
+import CopilotHint from '../../../components/copilot/CopilotHint';
 
 const LANGUAGES = [
   { id: 'javascript', label: 'JavaScript', monacoId: 'javascript' },
@@ -270,6 +271,7 @@ export default function CodeExecutionPage() {
         </div>
       </div>
 
+      <CopilotHint key={question?.id} code={code} language={language} errorOutput={[execution.run?.compileOutput, execution.run?.stderr].filter(Boolean).join('\n')} questionContext={[question?.questionText, question?.problemStatement].filter(Boolean).join('\n')} sessionId={question?.id ? `question-${question.id}` : undefined} />
       {/* Main Editor and Output Grid */}
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="min-h-[320px] lg:min-h-0 overflow-hidden rounded-2xl border border-slate-300 dark:border-slate-800 shadow-md">

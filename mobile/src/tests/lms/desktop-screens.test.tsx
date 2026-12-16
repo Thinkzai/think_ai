@@ -55,6 +55,19 @@ test("results render actual score, verdict, answer explanations, flags and condi
   fireEvent.press(view.getByText("View certificate"));
   expect(navigation.navigate).toHaveBeenCalledWith("LmsCertificate", { certificateId: 7 });
 });
+test("graded results show instructor feedback", async () => {
+  (lmsApi.result as jest.Mock).mockResolvedValue(result({ feedback: 'Review the addition operator.' }));
+  const view = render(<AssessmentResultsScreen {...props('AssessmentResults', { attemptId: 1 })} />);
+  await waitFor(() => expect(view.getByText('Review the addition operator.')).toBeTruthy());
+  expect(view.getByText('Instructor feedback')).toBeTruthy();
+});
+test("learner profile opens a recent assessment result", async () => {
+  (lmsApi.profile as jest.Mock).mockResolvedValue({ ...profile, activity: [{ type: 'assessment', text: 'Assessment 2: GRADED', at: '2026-10-27T12:00:00Z', attemptId: 7, assessmentId: 2 }] });
+  const view = render(<LearnerProfileScreen {...props('LearnerProfile')} />);
+  await waitFor(() => expect(view.getByText('View assessment result')).toBeTruthy());
+  fireEvent.press(view.getByText('View assessment result'));
+  expect(navigation.navigate).toHaveBeenCalledWith('AssessmentResults', { attemptId: 7, assessmentId: 2 });
+});
 test("failed scores hide forbidden retake and certificate actions and render the empty flagged section", async () => {
   (lmsApi.result as jest.Mock).mockResolvedValue(result({ score: 0, percentage: 0, passed: false,
     canRetake: false, certificateEligible: false, certificateId: null,

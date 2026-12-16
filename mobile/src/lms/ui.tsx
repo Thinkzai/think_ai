@@ -147,6 +147,7 @@ export function Screen({
   scrollRef,
 }: PropsWithChildren<{ title: string; scrollRef?: Ref<ScrollViewInstance> }>) {
   const styles = useLmsStyles();
+  const { palette: themePalette } = useTheme();
   const { session, ready, online, syncStatus, account } = useLms();
   const admin = isAdministrator(account?.role);
   return (
@@ -161,8 +162,8 @@ export function Screen({
           contentContainerStyle={styles.content}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            {session.token ? <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: '#30234F', alignItems: 'center', justifyContent: 'center' }}>
-              <AppIcon name={screenIcon(title)} color="#C4B5FD" size={19} />
+            {session.token ? <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: themePalette.surfaceMuted, alignItems: 'center', justifyContent: 'center' }}>
+              <AppIcon name={screenIcon(title)} color={themePalette.brand} size={19} />
             </View> : null}
             <Text accessibilityRole="header" style={[styles.title, { flexShrink: 1 }]}>{title}</Text>
           </View>

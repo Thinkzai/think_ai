@@ -173,7 +173,7 @@ const createStyles = (palette: Palette) => StyleSheet.create({
   },
   continueButtonText: {
     ...typography.label,
-    color: palette.textInverse,
+    color: palette.textOnBrand,
   },
 });
 

@@ -8,6 +8,9 @@ import { lmsApi } from "../api";
 import { useLms } from "../LmsProvider";
 import { roleHome } from "../access";
 import { Card, Field, Message, Screen, useLmsStyles } from "../ui";
+import { CopilotFeedbackDashboard } from '@/screens/staff/CopilotFeedbackDashboard';
+import { CopilotUsageDashboard } from '@/screens/staff/CopilotUsageDashboard';
+import { CopilotConfigEntry } from '@/screens/staff/CopilotConfigEntry';
 export function AdminHomeScreen({ navigation }: ScreenProps<"AdminHome">) {
   const styles = useLmsStyles();
   const { account } = useLms();
@@ -41,10 +44,12 @@ export function AdminHomeScreen({ navigation }: ScreenProps<"AdminHome">) {
         </Text>
         <AppButton
           title="Open teaching tools"
-          variant="secondary"
           onPress={() => navigation.navigate("StaffTools")}
         />
       </Card>
+      <CopilotFeedbackDashboard />
+      <CopilotUsageDashboard />
+      <CopilotConfigEntry onOpen={() => navigation.navigate('CopilotConfig')} />
       <ContextQualityPanel />
       <View style={styles.row}>
         <AppButton

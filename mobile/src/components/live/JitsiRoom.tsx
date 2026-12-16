@@ -52,22 +52,27 @@ export function JitsiRoom({ sessionId, title }: { sessionId: string; title: stri
   const [error, setError] = useState<string | null>(null);
   const [mediaNotice, setMediaNotice] = useState<string | null>(null);
   const mounted = useRef(true);
+  const requestVersion = useRef(0);
 
   const load = useCallback(async () => {
+    const version = ++requestVersion.current;
+    const isCurrent = () => mounted.current && requestVersion.current === version;
     setLoading(true);
     setError(null);
     setCredentials(null);
+    setMediaNotice(null);
     try {
       const granted = await requestMediaPermissions();
-      if (mounted.current && !granted) {
+      if (!isCurrent()) return;
+      if (!granted) {
         setMediaNotice(
           'Camera or microphone permission was not granted. You can still watch and listen, then allow access in Android settings to speak or share video.',
         );
       }
       const next = await getJitsiCredentials(sessionId);
-      if (mounted.current) setCredentials(next);
+      if (isCurrent()) setCredentials(next);
     } catch (caught) {
-      if (mounted.current) {
+      if (isCurrent()) {
         setError(
           caught instanceof ApiError
             ? caught.message
@@ -75,7 +80,7 @@ export function JitsiRoom({ sessionId, title }: { sessionId: string; title: stri
         );
       }
     } finally {
-      if (mounted.current) setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
   }, [sessionId]);
 
@@ -84,6 +89,7 @@ export function JitsiRoom({ sessionId, title }: { sessionId: string; title: stri
     void load();
     return () => {
       mounted.current = false;
+      requestVersion.current += 1;
     };
   }, [load]);
 

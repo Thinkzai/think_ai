@@ -41,7 +41,7 @@ export function AccessGate({
         </Text>
         <AppButton
           title="Retry account access"
-          onPress={() => void refreshAccess()}
+          onPress={() => void refreshAccess(true)}
         />
         <AppButton
           title="Sign out"

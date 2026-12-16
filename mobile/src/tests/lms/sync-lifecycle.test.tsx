@@ -35,7 +35,7 @@ test("NetInfo reconnect retains unsynced progress when an older server refuses m
   await enqueueProgress("1", update);
   expect(lmsApi.sync).not.toHaveBeenCalled();
   await act(async () => { mockNetwork({ isConnected: true }); });
-  await waitFor(() => expect(view.getByText("Progress saved on device; some updates are pending. Tap Sync progress to retry.")).toBeTruthy());
+  await waitFor(() => expect(view.getByText("Some progress could not be confirmed; sync will retry.")).toBeTruthy());
   expect(lmsApi.sync).toHaveBeenCalledWith([update], "token");
   expect(view.getByText("20")).toBeTruthy();
   expect((await loadQueue("1"))[0]?.watchedSeconds).toBe(90);
@@ -97,7 +97,7 @@ test("server conflicts cannot discard playback queued while a request was in fli
   await enqueueProgress("1", { ...update, watchedSeconds: 100, updatedAt: "2026-10-27T12:01:00Z" });
   await act(async () => { completeFirst([{ enrollmentId: 2, lessonId: 3, conflict: true,
     progress: { ...update, watchedSeconds: 20, updatedAt: "2026-10-27T13:00:00Z" } }]); });
-  await waitFor(() => expect(view.getByText("Progress saved on device; some updates are pending. Tap Sync progress to retry.")).toBeTruthy());
+  await waitFor(() => expect(view.getByText("Some progress could not be confirmed; sync will retry.")).toBeTruthy());
   expect(view.getByText("20")).toBeTruthy();
   expect((await loadQueue("1"))[0]?.watchedSeconds).toBe(100);
   expect(lmsApi.sync).toHaveBeenCalledTimes(2);
@@ -110,7 +110,7 @@ test("unchanged sync responses stop and retain pending updates", async () => {
   await waitFor(()=>expect(view.getByText("Offline - progress stays on this device")).toBeTruthy());
   await enqueueProgress("1",update);
   await act(async()=>{mockNetwork({isConnected:true});});
-  await waitFor(()=>expect(view.getByText("Progress saved on device; some updates are pending. Tap Sync progress to retry.")).toBeTruthy());
+  await waitFor(()=>expect(view.getByText("Some progress could not be confirmed; sync will retry.")).toBeTruthy());
   expect(lmsApi.sync).toHaveBeenCalledTimes(1);
   expect(await loadQueue("1")).toEqual([update]);
 });
@@ -120,6 +120,6 @@ test("one sync drain is capped and the remaining queue is retained", async () =>
   await waitFor(()=>expect(view.getByText("Offline - progress stays on this device")).toBeTruthy());
   await AsyncStorage.setItem(storageKey("1","progress"),JSON.stringify(Array.from({length:1500},(_,i)=>({...update,lessonId:i+1}))));
   await act(async()=>{mockNetwork({isConnected:true});});
-  await waitFor(()=>expect(view.getByText("Progress saved on device; some updates are pending. Tap Sync progress to retry.")).toBeTruthy());
+  await waitFor(()=>expect(view.getByText("Progress synced; remaining updates will send shortly.")).toBeTruthy());
   expect(lmsApi.sync).toHaveBeenCalledTimes(10);expect((await loadQueue("1")).length).toBe(500);
 });

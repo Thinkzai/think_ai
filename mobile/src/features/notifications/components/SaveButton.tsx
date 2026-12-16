@@ -1,13 +1,7 @@
-import { ActivityIndicator, Button, View } from 'react-native';
+import { AppButton } from '@/components/common/AppButton';
 
 export function SaveButton({ saving, onPress }: { saving: boolean; onPress: () => void }) {
   return (
-    <View>
-      {saving ? (
-        <ActivityIndicator />
-      ) : (
-        <Button title="Save Preferences" onPress={onPress} accessibilityLabel="save-preferences" />
-      )}
-    </View>
+    <AppButton title="Save Preferences" onPress={onPress} loading={saving} testID="save-preferences" />
   );
 }

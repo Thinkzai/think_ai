@@ -31,7 +31,7 @@ export function useAccountAccess(session: SessionState, online: boolean) {
     latest.current = value;
     setSnapshot(value);
   };
-  const refreshAccess = useCallback(async () => {
+  const refreshAccess = useCallback(async (forceOnline = false) => {
     const run = ++sequence.current;
     const current = () => run === sequence.current && active.current === actor;
     if (!session.token || !actor) {
@@ -57,7 +57,7 @@ export function useAccountAccess(session: SessionState, online: boolean) {
       }
     }
     try {
-      if (!online) {
+      if (!online && !forceOnline) {
         const account = previous || (await cachedLearner());
         if (!account)
           throw new Error(

@@ -86,6 +86,7 @@ function listDiscussions(query, currentUserId) {
 
     // Prebuilt relevance scorer (tsvector mirror; weight A for title).
     const scoreDiscussion = searchText ? matchScoreFor(searchText) : null;
+    const relevanceScores = scoreDiscussion ? new Map() : null;
 
     const filtered = [];
     const all = Discussion.listAll();
@@ -93,7 +94,6 @@ function listDiscussions(query, currentUserId) {
     for (let i = 0; i < all.length; i += 1) {
         const d = all[i];
         if (d.hidden) continue;
-        if (scoreDiscussion && !(scoreDiscussion(d) > 0)) continue;
         if (tagFilter && !d.tags.some((t) => t.toLowerCase() === tagFilter)) continue;
         if (categoryId && d.categoryId !== categoryId) continue;
         if (solvedFilter !== null && d.solved !== solvedFilter) continue;
@@ -103,6 +103,11 @@ function listDiscussions(query, currentUserId) {
             if (fromTime && created < fromTime) continue;
             if (toTime && created > toTime) continue;
         }
+        if (scoreDiscussion) {
+            const score = scoreDiscussion(d);
+            if (!(score > 0)) continue;
+            relevanceScores.set(d, score);
+        }
         filtered.push(d);
     }
 
@@ -111,8 +116,8 @@ function listDiscussions(query, currentUserId) {
     const sortKey = sort || "recent";
     items.sort((a, b) => {
         if (sortKey === "relevance" && scoreDiscussion) {
-            const aScore = scoreDiscussion(a);
-            const bScore = scoreDiscussion(b);
+            const aScore = relevanceScores.get(a);
+            const bScore = relevanceScores.get(b);
             if (bScore !== aScore) return bScore - aScore;
         }
         if (sortKey === "votes") return (b.upvotes - b.downvotes) - (a.upvotes - a.downvotes);

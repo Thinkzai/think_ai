@@ -7,11 +7,17 @@ import {
 } from "lucide-react";
 import { toast } from "react-toastify";
 import { useStudioSocket } from "../../hooks/useStudioSocket";
+import LiveSessionDirectory from "./LiveSessionDirectory";
+import LiveJitsiMeeting from "./LiveJitsiMeeting";
 
 const FONT_IMPORT = `@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap');`;
 
 export default function LiveClassStudio() {
-  const { sessionId = "room-java-101" } = useParams();
+  const { sessionId } = useParams();
+  return sessionId ? <LiveJitsiMeeting sessionId={sessionId} /> : <LiveSessionDirectory />;
+}
+
+export function LiveClassSession({ sessionId }) {
   const navigate = useNavigate();
 
   const user = { 
@@ -35,7 +41,28 @@ export default function LiveClassStudio() {
 
   // Media Streams Ref
   const userVideoRef = useRef(null);
+  const cameraStreamRef = useRef(null);
   const screenStreamRef = useRef(null);
+  const mediaActiveRef = useRef(true);
+  const cameraRequestRef = useRef(false);
+  const screenRequestRef = useRef(false);
+
+  useEffect(() => {
+    mediaActiveRef.current = true;
+    return () => {
+      mediaActiveRef.current = false;
+      cameraStreamRef.current?.getTracks().forEach((track) => track.stop());
+      screenStreamRef.current?.getTracks().forEach((track) => track.stop());
+      cameraStreamRef.current = null;
+      screenStreamRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (userVideoRef.current) {
+      userVideoRef.current.srcObject = (isScreenSharing ? screenStreamRef.current : cameraStreamRef.current) || null;
+    }
+  }, [isCameraOn, isScreenSharing]);
 
   // Studio Data States
   const [attendees, setAttendees] = useState([
@@ -132,21 +159,19 @@ export default function LiveClassStudio() {
   };
 
   const toggleCamera = async () => {
+    if (cameraRequestRef.current) return;
+    cameraRequestRef.current = true;
     try {
       if (!isCameraOn) {
         const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-        if (userVideoRef.current) {
-          userVideoRef.current.srcObject = stream;
-        }
+        if (!mediaActiveRef.current) { stream.getTracks().forEach(track => track.stop()); return; }
+        cameraStreamRef.current = stream;
         setIsCameraOn(true);
         emit(events.USER_ACTIVITY, { roomName: sessionId, action: "media:cameraOn:true" });
         toast.success("Camera Enabled", { theme: "dark" });
       } else {
-        const stream = userVideoRef.current?.srcObject;
-        if (stream) {
-          stream.getTracks().forEach(track => track.stop());
-        }
-        if (userVideoRef.current) userVideoRef.current.srcObject = null;
+        cameraStreamRef.current?.getTracks().forEach(track => track.stop());
+        cameraStreamRef.current = null;
         setIsCameraOn(false);
         emit(events.USER_ACTIVITY, { roomName: sessionId, action: "media:cameraOn:false" });
         toast.info("Camera Disabled", { theme: "dark" });
@@ -154,6 +179,8 @@ export default function LiveClassStudio() {
     } catch (err) {
       console.error("Camera access error:", err);
       toast.error("Unable to access camera device.", { theme: "dark" });
+    } finally {
+      cameraRequestRef.current = false;
     }
   };
 
@@ -163,13 +190,13 @@ export default function LiveClassStudio() {
   };
 
   const toggleScreenShare = async () => {
+    if (screenRequestRef.current) return;
+    screenRequestRef.current = true;
     try {
       if (!isScreenSharing) {
         const stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+        if (!mediaActiveRef.current) { stream.getTracks().forEach(track => track.stop()); return; }
         screenStreamRef.current = stream;
-        if (userVideoRef.current) {
-          userVideoRef.current.srcObject = stream;
-        }
         setIsScreenSharing(true);
         toast.success("Screen Sharing Started", { theme: "dark" });
 
@@ -182,6 +209,8 @@ export default function LiveClassStudio() {
     } catch (err) {
       console.error("Screen share error:", err);
       toast.error("Screen sharing cancelled or unavailable.", { theme: "dark" });
+    } finally {
+      screenRequestRef.current = false;
     }
   };
 
@@ -191,13 +220,6 @@ export default function LiveClassStudio() {
       screenStreamRef.current = null;
     }
     setIsScreenSharing(false);
-    if (userVideoRef.current && isCameraOn) {
-      navigator.mediaDevices.getUserMedia({ video: true }).then(s => {
-        userVideoRef.current.srcObject = s;
-      });
-    } else if (userVideoRef.current) {
-      userVideoRef.current.srcObject = null;
-    }
     toast.info("Screen Sharing Stopped", { theme: "dark" });
   };
 

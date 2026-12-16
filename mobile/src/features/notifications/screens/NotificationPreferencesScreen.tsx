@@ -7,8 +7,12 @@ import { PreferenceGroup } from '../components/PreferenceGroup';
 import { SaveButton } from '../components/SaveButton';
 import { UnsavedWarningModal } from '../components/UnsavedWarningModal';
 import { EventGroup } from '../types';
+import { registerPushNotificationsWithStatus } from '../pushRegistration';
+import { AppButton } from '@/components/common/AppButton';
+import { useTheme } from '@/theme/ThemeProvider';
 
 export function NotificationPreferencesScreen() {
+  const { palette } = useTheme();
   const nav = useNavigation<any>();
   const {
     prefs,
@@ -19,6 +23,8 @@ export function NotificationPreferencesScreen() {
     save,
   } = useNotificationPreferences();
   const [showWarning, setShowWarning] = useState(false);
+  const [registering, setRegistering] = useState(false);
+  const [pushStatus, setPushStatus] = useState('');
   const pendingNav = useRef<any>(null);
 
   useFocusEffect(() => {
@@ -36,6 +42,22 @@ export function NotificationPreferencesScreen() {
     if (ok) Alert.alert('Saved', 'Notification preferences saved.');
   };
 
+  const enableDeviceNotifications = async () => {
+    setRegistering(true);
+    try {
+      const result = await registerPushNotificationsWithStatus();
+      setPushStatus(result.status === 'registered'
+        ? 'This device is registered. A test notification is still needed to confirm delivery.'
+        : result.status === 'unsupported'
+          ? 'Remote notifications need a development or standalone build on a physical device.'
+          : result.status === 'permission-denied'
+            ? 'Notifications are off. Allow them in your device settings and try again.'
+            : 'Could not register this device. Check your connection and push setup, then try again.');
+    } finally {
+      setRegistering(false);
+    }
+  };
+
   const discard = () => {
     setShowWarning(false);
     const action = pendingNav.current;
@@ -50,14 +72,21 @@ export function NotificationPreferencesScreen() {
   const groups: EventGroup[] = ['replies', 'mentions', 'sessions', 'payments'];
   return (
     <ScrollView
+      style={{ backgroundColor: palette.background }}
       contentContainerStyle={styles.container}
       testID="notification-preferences-screen">
       {loading ? (
         <View style={styles.loading}>
           <ActivityIndicator testID="prefs-loading" />
-          <Text>Loading preferences...</Text>
+          <Text style={{ color: palette.textSecondary }}>Loading preferences...</Text>
         </View>
       ) : null}
+      <View style={[styles.deviceCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+        <Text style={[styles.deviceTitle, { color: palette.textPrimary }]}>Notifications on this device</Text>
+        <Text style={{ color: palette.textSecondary }}>Register this device to receive push notifications.</Text>
+        <AppButton title="Enable device notifications" onPress={() => void enableDeviceNotifications()} loading={registering} />
+        {pushStatus ? <Text accessibilityLiveRegion="polite" style={{ color: palette.textSecondary }}>{pushStatus}</Text> : null}
+      </View>
       {groups.map((g) => (
         <PreferenceGroup
           key={g}
@@ -86,4 +115,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
+  deviceCard: { borderWidth: 1, borderRadius: 16, padding: 16, gap: 12 },
+  deviceTitle: { fontSize: 18, fontWeight: '600' },
 });

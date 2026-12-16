@@ -251,6 +251,15 @@ function createRouter({
     next();
   };
   router.get(
+    '/analytics/dashboard-counts',
+    staff,
+    adminOnly,
+    wrap(async (_req, res) => {
+      const { dashboardCounts } = require('./dashboardCounts');
+      ok(res, await dashboardCounts(db));
+    }),
+  );
+  router.get(
     "/analytics/export",
     staff,
     adminOnly,

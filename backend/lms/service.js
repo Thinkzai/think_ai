@@ -597,6 +597,7 @@ function createService({
       status: attempt.status,
       error: attempt.gradingError,
       score: attempt.score,
+      feedback: attempt.status === "GRADED" ? attempt.feedback : null,
       totalMarks: attempt.totalMarks,
       percentage: attempt.percentage,
       passed:
@@ -663,6 +664,7 @@ function createService({
           enrollmentId: { in: ids },
           status: { in: ["GRADED", "FAILED"] },
         },
+        include: { assessment: { select: { title: true } } },
         orderBy: { submittedAt: "desc" },
         take: 10,
       }),
@@ -679,8 +681,10 @@ function createService({
       })),
       ...attempts.map((a) => ({
         type: "assessment",
-        text: `Assessment ${a.assessmentId}: ${a.status}`,
+        text: `Assessment ${a.assessment?.title || a.assessmentId}: ${a.status}`,
         at: a.submittedAt,
+        attemptId: a.id,
+        assessmentId: a.assessmentId,
       })),
       ...progress.map((p) => ({
         type: "lesson",

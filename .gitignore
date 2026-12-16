@@ -71,6 +71,7 @@ desktop.ini
 *.swp
 *.swo
 # Temporary files
+/tmp/
 *.tmp
 *.temp
 *.bak
@@ -79,6 +80,7 @@ backups/
 **/backups/
 *.dump
 *.sql
+!backend/prisma/migrations/**/migration.sql
 *.sha256
 # Local safety copies
 *.before-*

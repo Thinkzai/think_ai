@@ -286,7 +286,7 @@ const createStyles = (palette: Palette) => StyleSheet.create({
     color: palette.textSecondary,
   },
   tabLabelSelected: {
-    color: palette.textInverse,
+    color: palette.textOnBrand,
     fontWeight: '700',
   },
   banner: {

@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { apiData, apiRequest } from '@/api/http';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -17,6 +18,7 @@ import type { ScreenProps } from '@/navigation/types';
 import {radii, spacing, typography} from '@/theme/tokens';
 import type { Palette } from '@/theme/tokens';
 import { useThemedStyles } from '@/theme/useThemedStyles';
+import { CopilotFeedback } from '@/screens/staff/CopilotFeedback';
 
 /**
  * Page 6 — Forum Thread Detail (`/forum/threads/:id`).
@@ -58,6 +60,35 @@ export function ForumThreadDetailScreen({ route }: ScreenProps<'ForumThread'>) {
   const [bookmarkBusy, setBookmarkBusy] = useState(false);
   const [isSavedOverride, setIsSavedOverride] = useState<boolean | null>(null);
   const [communityActionError, setCommunityActionError] = useState<string | null>(null);
+  const [summary, setSummary] = useState<string | null>(null);
+  const [summaryResponseId, setSummaryResponseId] = useState<string | null>(null);
+  const [summaryLoading, setSummaryLoading] = useState(false);
+  const summaryRequest = useRef(0);
+  const summaryBusy = useRef(false);
+
+  useEffect(() => {
+    summaryRequest.current += 1;
+    summaryBusy.current = false;
+    setSummary(null); setSummaryResponseId(null); setSummaryLoading(false);
+    return () => { summaryRequest.current += 1; };
+  }, [threadId]);
+
+  const summarize = async () => {
+    if (summaryBusy.current) return;
+    summaryBusy.current = true;
+    const requestId = ++summaryRequest.current;
+    setSummaryLoading(true);
+    setCommunityActionError(null);
+    try {
+      const result = await apiData<{ summary: string; responseId?: string }>(`/copilot/forum/${encodeURIComponent(threadId)}/summary`, { method: 'POST', body: {} });
+      if (requestId !== summaryRequest.current) return;
+      if (typeof result.summary !== 'string' || !result.summary.trim()) throw new Error('The summary was empty. Please try again.');
+      setSummary(result.summary);
+      setSummaryResponseId(result.responseId ?? null);
+    } catch (cause) {
+      if (requestId === summaryRequest.current) setCommunityActionError(cause instanceof Error ? cause.message : 'Could not summarize this thread.');
+    } finally { if (requestId === summaryRequest.current) { summaryBusy.current = false; setSummaryLoading(false); } }
+  };
 
   const activeReply = replies.find((reply) => reply.id === activeReplyId) ?? null;
 
@@ -69,6 +100,9 @@ export function ForumThreadDetailScreen({ route }: ScreenProps<'ForumThread'>) {
     setReplyError(null);
     try {
       await submitReply(body, activeReplyId);
+      summaryRequest.current += 1;
+      summaryBusy.current = false;
+      setSummary(null); setSummaryResponseId(null); setSummaryLoading(false);
       setReplyBody('');
       setActiveReplyId(null);
     } catch (cause) {
@@ -235,6 +269,12 @@ export function ForumThreadDetailScreen({ route }: ScreenProps<'ForumThread'>) {
                     <Text style={styles.reportActionLabel}>Report</Text>
                   </Pressable>
                 </View>
+                {thread.replyCount > 10 ? (
+                  <AppButton title="Summarize thread" loading={summaryLoading} loadingLabel="Summarizing…" onPress={() => void summarize()} testID="summarize-thread" />
+                ) : null}
+                {summary ? <Text style={styles.repliesTitle} accessibilityLiveRegion="polite">AI-generated summary: {summary}</Text> : null}
+                {summary ? <Text style={styles.repliesTitle}>AI summaries can be inaccurate. Check the original discussion.</Text> : null}
+                {summary && summaryResponseId ? <CopilotFeedback responseId={summaryResponseId} onSubmit={async (feedback) => { await apiRequest('/copilot/feedback', { method: 'POST', body: feedback }); }} /> : null}
               </>
             ) : null}
 

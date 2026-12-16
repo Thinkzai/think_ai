@@ -1,44 +1,38 @@
-import React, { useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import KPICard from '../../components/admin/KPICard';
-import {
-  fetchCourses,
-  selectCourses,
-  selectCoursesLoading,
-  selectCoursesPagination
-} from '../../features/courses/courseSlice';
+import api from '../../api/axios';
 
 export default function AdminDashboardHome() {
-  const dispatch = useDispatch();
   const navigate = useNavigate();
-  const courses = useSelector(selectCourses) ?? [];
-  const coursesLoading = useSelector(selectCoursesLoading);
-  const pagination = useSelector(selectCoursesPagination);
-
-  const totalCourses = pagination?.total ? pagination.total : courses.length;
+  const [completionRate, setCompletionRate] = useState(null);
+  const [completionLoading, setCompletionLoading] = useState(true);
+  const [counts, setCounts] = useState(null);
+  const [countsLoading, setCountsLoading] = useState(true);
 
   useEffect(() => {
-    dispatch(fetchCourses({ page: 1, limit: 1000 }));
-  }, [dispatch]);
+    let active = true;
+    api.get('/lms/analytics').then((response) => {
+      const value = response.data?.data?.kpis?.completionRate;
+      if (active && typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100) setCompletionRate(value);
+    }).catch(() => {}).finally(() => { if (active) setCompletionLoading(false); });
+    return () => { active = false; };
+  }, []);
 
-  const addedThisMonth = courses.filter((c) => {
-    if (!c.createdAt) return false;
-    const created = new Date(c.createdAt);
-    const now = new Date();
-    return created.getMonth() === now.getMonth() && created.getFullYear() === now.getFullYear();
-  }).length;
+  useEffect(() => {
+    let active = true;
+    api.get('/lms/analytics/dashboard-counts').then((response) => {
+      const value = response.data?.data;
+      if (active && Number.isSafeInteger(value?.totalUsers) && value.totalUsers >= 0 && Number.isSafeInteger(value?.activeSessions) && value.activeSessions >= 0) setCounts(value);
+    }).catch(() => {}).finally(() => { if (active) setCountsLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   const kpis = [
-    {
-      label: 'Total Courses',
-      value: coursesLoading ? '...' : String(totalCourses),
-      change: coursesLoading ? 'Loading metrics...' : `${addedThisMonth} added this month`,
-      positive: true,
-    },
-    { label: 'Revenue (MTD)', value: '\u2014', change: 'Awaiting backend endpoint', positive: false },
-    { label: 'Active Learners', value: '\u2014', change: 'Awaiting backend endpoint', positive: false },
-    { label: 'Pending Approvals', value: '\u2014', change: 'Awaiting backend endpoint', positive: false },
+    { label: 'Total Users', value: countsLoading ? '...' : counts ? String(counts.totalUsers) : 'Unavailable', change: null },
+    { label: 'Revenue (MTD)', value: 'Unavailable', change: null },
+    { label: 'Active Sessions', value: countsLoading ? '...' : counts ? String(counts.activeSessions) : 'Unavailable', change: null },
+    { label: 'Completion Rate', value: completionLoading ? '...' : completionRate === null ? 'Unavailable' : `${completionRate.toFixed(1)}%`, change: null },
   ];
 
   return (
@@ -71,20 +65,11 @@ export default function AdminDashboardHome() {
       <div className="pb-6 space-y-4 sm:space-y-6">
         {/* KPI Section with Loading Skeletons */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 relative z-10">
-          {coursesLoading ? (
-            Array.from({ length: 4 }).map((_, index) => (
-              <div key={index} className="h-28 rounded-2xl bg-white dark:bg-[#2b2b2b]/40 border border-gray-200 dark:border-[#3f3f3f] animate-pulse p-5 flex flex-col justify-between shadow-sm">
-                <div className="h-4 bg-purple-500/20 rounded w-1/2"></div>
-                <div className="h-6 bg-purple-500/20 rounded w-1/4"></div>
-              </div>
-            ))
-          ) : (
-            kpis.map((kpi) => (
+          {kpis.map((kpi) => (
               <div key={kpi.label} className="transform hover:-translate-y-1 transition-transform duration-300">
                 <KPICard {...kpi} />
               </div>
-            ))
-          )}
+            ))}
         </div>
 
         {/* Charts / Activity Section */}

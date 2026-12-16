@@ -228,7 +228,7 @@ const createStyles = (palette: Palette) => StyleSheet.create({
   error: { ...typography.caption, color: palette.danger },
   formActions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   primaryButton: { alignItems: 'center', backgroundColor: palette.brand, borderRadius: radii.md, justifyContent: 'center', minHeight: 46, paddingHorizontal: spacing.md },
-  primaryLabel: { ...typography.label, color: palette.textInverse },
+  primaryLabel: { ...typography.label, color: palette.textOnBrand },
   cancelButton: { alignItems: 'center', justifyContent: 'center', minHeight: 46, paddingHorizontal: spacing.md },
   cancelLabel: { ...typography.label, color: palette.textSecondary },
   muted: { ...typography.body, color: palette.textMuted, paddingVertical: spacing.md },

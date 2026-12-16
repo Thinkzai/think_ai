@@ -97,6 +97,38 @@ test("role without copilot:access is rejected with PERMISSION_DENIED", async () 
 });
 
 // ---------------------------------------------------------------- streaming
+test("feedback storage failure does not discard a completed socket answer", async () => {
+    h.db.copilotResponseRecord = { create: async () => { throw new Error('database unavailable'); } };
+    process.env.COPILOT_FEEDBACK_ENABLED = 'true';
+    try {
+        const socket = await connected(client(2));
+        const done = collect(socket);
+        await ask(socket, { question: 'Explain closures', contextType: 'general', sessionId: 'feedback-outage' });
+        const events = await done; const final = events.at(-1);
+        assert.equal(final.isComplete, true);
+        assert.equal(final.responseId, undefined);
+        assert.equal(events.filter(e => !e.isComplete).map(e => e.token).join(''), 'Hello world');
+    } finally { delete process.env.COPILOT_FEEDBACK_ENABLED; }
+});
+
+test("enabled socket feedback returns an owned response ID and replays it", async () => {
+    const responses = new Map();
+    h.db.copilotResponseRecord = { create: async ({ data }) => { responses.set(data.id, data); return { id: data.id }; } };
+    process.env.COPILOT_FEEDBACK_ENABLED = 'true';
+    try {
+        const socket = await connected(client(2));
+        const done = collect(socket);
+        await ask(socket, { question: 'Explain closures', contextType: 'general', sessionId: 'feedback-socket' });
+        const final = (await done).at(-1);
+        assert.equal(responses.get(final.responseId).ownerId, 2);
+        assert.equal(responses.get(final.responseId).feature, 'chat');
+        assert.ok(Number.isSafeInteger(responses.get(final.responseId).latencyMs));
+        const replay = collect(socket);
+        socket.emit('copilot:resume', { sessionId: 'feedback-socket', lastSeq: 0 });
+        assert.equal((await replay).at(-1).responseId, final.responseId);
+    } finally { delete process.env.COPILOT_FEEDBACK_ENABLED; }
+});
+
 test("copilot:ask streams copilot:stream {sessionId, token, isComplete} in order", async () => {
     const socket = await connected(client(2));
     const done = collect(socket);
@@ -128,6 +160,23 @@ test("a sessionId is generated when the client does not send one", async () => {
     assert.equal(ack.ok, true);
     assert.match(ack.sessionId, /^[0-9a-f-]{36}$/);
     assert.equal((await done).at(-1).sessionId, ack.sessionId);
+});
+
+test("lesson socket includes the current playback position in model context", async () => {
+    const socket = await connected(client(2));
+    const done = collect(socket);
+    const ack = await ask(socket, { question: "Explain this part", contextType: "lesson", lessonId: 10, videoTimestamp: 43.9, sessionId: "lesson-position" });
+    assert.equal(ack.ok, true);
+    assert.equal((await done).at(-1).isComplete, true);
+    const messages = h.fake.requests.at(-1).body.messages;
+    assert.ok(messages.some((message) => message.content.includes("Playback position when asked: 43 seconds")));
+});
+
+test("lesson socket rejects an invalid playback position", async () => {
+    const socket = await connected(client(2));
+    const ack = await ask(socket, { question: "Explain", contextType: "lesson", lessonId: 10, videoTimestamp: -1 });
+    assert.equal(ack.ok, false);
+    assert.equal(ack.code, "VALIDATION_ERROR");
 });
 
 // ---------------------------------------------------------------- reconnection replay

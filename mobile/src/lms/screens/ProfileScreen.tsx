@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 import { AppButton } from "@/components/common/AppButton";
 import { signOut } from "@/api/session";
+import { useTheme } from "@/theme/ThemeProvider";
 import type { ScreenProps } from "@/navigation/types";
 import { lmsApi } from "../api";
 import { Card, Field, LoadState, Message, Screen, useLmsStyles } from "../ui";
@@ -10,6 +11,7 @@ export function LearnerProfileScreen({
   navigation,
 }: ScreenProps<"LearnerProfile">) {
   const styles = useLmsStyles();
+  const { palette } = useTheme();
   const resource = useLearnerProfile();
   const profile = resource.data;
   return (
@@ -24,12 +26,12 @@ export function LearnerProfileScreen({
                 width: 64,
                 height: 64,
                 borderRadius: 32,
-                backgroundColor: "#443388",
+                backgroundColor: palette.brand,
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <Text style={[styles.title, { color: "#fff" }]}>
+              <Text style={[styles.title, { color: palette.textOnBrand }]}>
                 {(profile.user.name || profile.user.email)
                   .slice(0, 1)
                   .toUpperCase()}
@@ -80,6 +82,9 @@ export function LearnerProfileScreen({
               <Text style={styles.muted}>
                 {new Date(item.at).toLocaleString()}
               </Text>
+              {item.type === 'assessment' && item.attemptId != null && item.assessmentId != null ? (
+                <AppButton title="View assessment result" variant="secondary" onPress={() => navigation.navigate('AssessmentResults', { attemptId: item.attemptId!, assessmentId: item.assessmentId! })} />
+              ) : null}
             </Card>
           ))}
         </>

@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react-native';
+import { act, render, waitFor } from '@testing-library/react-native';
 
 import { ApiError } from '@/api/http';
 import { getJitsiCredentials } from '@/api/liveStudioApi';
@@ -6,6 +6,9 @@ import { flushAllPendingWork } from '@/tests/helpers';
 import { buildJitsiUrl, JitsiRoom } from '@/components/live/JitsiRoom';
 
 jest.mock('@/api/liveStudioApi', () => ({ getJitsiCredentials: jest.fn() }));
+jest.mock('react-native-webview', () => ({
+  WebView: (props: object) => require('react').createElement('MockWebView', props),
+}));
 
 const credentialsMock = getJitsiCredentials as jest.MockedFunction<typeof getJitsiCredentials>;
 
@@ -50,4 +53,16 @@ test('an unconfigured Jitsi deployment shows the backend error instead of a blan
   expect(view.getByText('Jitsi is not configured for this environment')).toBeTruthy();
   expect(view.queryByTestId('jitsi-room-webview')).toBeNull();
   expect(view.getByText('Try again')).toBeTruthy();
+});
+
+test('an older room response cannot replace the newly selected session', async () => {
+  let resolveOld!: (value: typeof credentials) => void;
+  const oldResponse = new Promise<typeof credentials>((resolve) => { resolveOld = resolve; });
+  credentialsMock.mockReturnValueOnce(oldResponse).mockResolvedValueOnce({ ...credentials, room: 'new-session' });
+  const view = render(<JitsiRoom sessionId="old" title="Class" />);
+  await waitFor(() => expect(credentialsMock).toHaveBeenCalledWith('old'));
+  view.rerender(<JitsiRoom sessionId="new" title="Class" />);
+  await waitFor(() => expect(view.getByTestId('jitsi-room-webview').props.source.uri).toContain('/new-session?'));
+  await act(async () => { resolveOld(credentials); });
+  expect(view.getByTestId('jitsi-room-webview').props.source.uri).toContain('/new-session?');
 });

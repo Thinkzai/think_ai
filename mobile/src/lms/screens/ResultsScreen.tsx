@@ -65,6 +65,7 @@ export function AssessmentResultsScreen({
               {result.percentage?.toFixed(1)}% ·{" "}
               {result.passed ? "Passed" : "Not passed"}
             </Text>
+            {result.feedback ? <><Text style={styles.heading}>Instructor feedback</Text><Text selectable style={styles.text}>{result.feedback}</Text></> : null}
             <Message
               text={
                 result.certificateEligible

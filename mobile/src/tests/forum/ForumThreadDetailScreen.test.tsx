@@ -1,4 +1,5 @@
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import * as http from '@/api/http';
 
 import { REPLY_INDENT } from '@/components/forum/ReplyRow';
 import { SEARCH_DEBOUNCE_MS } from '@/theme/tokens';
@@ -81,6 +82,89 @@ function flattenStyle(style: unknown): Record<string, number> {
 }
 
 describe('ForumThreadDetailScreen', () => {
+  it('ignores rapid duplicate summary requests', async () => {
+    const client = buildClient(); let finish!: (value: { summary: string }) => void;
+    (client.fetchThreadDetail as jest.Mock).mockResolvedValue(buildThreadDetail({ replyCount: 11 }));
+    const summary = jest.spyOn(http, 'apiData').mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+    try {
+      await loadThread(client);
+      const button = screen.getByTestId('summarize-thread');
+      act(() => { fireEvent.press(button); fireEvent.press(button); });
+      expect(summary).toHaveBeenCalledTimes(1);
+      await act(async () => { finish({ summary: 'One summary' }); });
+      expect(screen.getByText('AI-generated summary: One summary')).toBeTruthy();
+    } finally { summary.mockRestore(); }
+  });
+
+  it('clears the displayed summary after a reply is posted', async () => {
+    const client = buildClient();
+    (client.fetchThreadDetail as jest.Mock).mockResolvedValue(buildThreadDetail({ replyCount: 11 }));
+    const summary = jest.spyOn(http, 'apiData').mockResolvedValue({ summary: 'Older summary' });
+    try {
+      await loadThread(client);
+      await act(async () => { fireEvent.press(screen.getByTestId('summarize-thread')); });
+      expect(screen.getByText('AI-generated summary: Older summary')).toBeTruthy();
+      fireEvent.changeText(screen.getByTestId('reply-editor-input'), 'A new reply');
+      await act(async () => { fireEvent.press(screen.getByTestId('submit-reply')); });
+      await flushAllPendingWork();
+      expect(screen.queryByText('AI-generated summary: Older summary')).toBeNull();
+    } finally { summary.mockRestore(); }
+  });
+
+  it('does not show a summary that finishes after a new reply is posted', async () => {
+    const client = buildClient(); let finish!: (value: { summary: string }) => void;
+    (client.fetchThreadDetail as jest.Mock).mockResolvedValue(buildThreadDetail({ replyCount: 11 }));
+    const summary = jest.spyOn(http, 'apiData').mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+    try {
+      await loadThread(client);
+      fireEvent.press(screen.getByTestId('summarize-thread'));
+      fireEvent.changeText(screen.getByTestId('reply-editor-input'), 'A new reply');
+      await act(async () => { fireEvent.press(screen.getByTestId('submit-reply')); });
+      await flushAllPendingWork();
+      await act(async () => { finish({ summary: 'Outdated summary' }); });
+      expect(screen.queryByText('AI-generated summary: Outdated summary')).toBeNull();
+    } finally { summary.mockRestore(); }
+  });
+
+  it('shows an error for an empty summary response', async () => {
+    const client = buildClient();
+    (client.fetchThreadDetail as jest.Mock).mockResolvedValue(buildThreadDetail({ replyCount: 11 }));
+    const summary = jest.spyOn(http, 'apiData').mockResolvedValue({ summary: ' ' });
+    try {
+      await loadThread(client);
+      await act(async () => { fireEvent.press(screen.getByTestId('summarize-thread')); });
+      expect(screen.getByText('The summary was empty. Please try again.')).toBeTruthy();
+    } finally { summary.mockRestore(); }
+  });
+  it('submits feedback for an identified AI summary', async () => {
+    const client = buildClient();
+    (client.fetchThreadDetail as jest.Mock).mockResolvedValue(buildThreadDetail({ replyCount: 11 }));
+    const summary = jest.spyOn(http, 'apiData').mockResolvedValue({ summary: 'Summary', responseId: 'response-1' });
+    const feedback = jest.spyOn(http, 'apiRequest').mockResolvedValue({ success: true, data: null });
+    try {
+      await loadThread(client);
+      await act(async () => { fireEvent.press(screen.getByTestId('summarize-thread')); });
+      await flushAllPendingWork();
+      await act(async () => { fireEvent.press(screen.getByText('Thumbs up')); });
+      await flushAllPendingWork();
+      expect(feedback).toHaveBeenCalledWith('/copilot/feedback', { method: 'POST', body: { responseId: 'response-1', rating: 'up' } });
+      expect(screen.getByText('Thank you for your feedback.')).toBeTruthy();
+    } finally { summary.mockRestore(); feedback.mockRestore(); }
+  });
+  it('offers an AI-labelled summary only for threads with more than ten replies', async () => {
+    const client = buildClient();
+    (client.fetchThreadDetail as jest.Mock).mockResolvedValue(buildThreadDetail({ replyCount: 11 }));
+    const summary = jest.spyOn(http, 'apiData').mockResolvedValue({ summary: 'A concise discussion summary.' });
+    try {
+      await loadThread(client);
+      await act(async () => { fireEvent.press(screen.getByTestId('summarize-thread')); });
+      await flushAllPendingWork();
+      expect(summary).toHaveBeenCalledWith('/copilot/forum/t-1/summary', { method: 'POST', body: {} });
+      expect(screen.getByText('AI-generated summary: A concise discussion summary.')).toBeTruthy();
+      expect(screen.getByText('AI summaries can be inaccurate. Check the original discussion.')).toBeTruthy();
+    } finally { summary.mockRestore(); }
+  });
+
   it('shows the skeleton first and then the thread with its replies', async () => {
     const client = buildClient();
     renderThread(client);
@@ -96,6 +180,7 @@ describe('ForumThreadDetailScreen', () => {
     );
     expect(screen.getByTestId('replies-title')).toHaveTextContent('2 replies');
     expect(screen.getByTestId('reply-list')).toBeTruthy();
+    expect(screen.queryByTestId('summarize-thread')).toBeNull();
   });
 
   it('indents a nested reply by one level', async () => {

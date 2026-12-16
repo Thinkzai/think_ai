@@ -71,6 +71,10 @@ export function LoginScreen({ navigation }: ScreenProps<'Login' | 'SignIn'>) {
 
   return (
     <SafeAreaView style={styles.safeArea} testID="login-screen">
+      <View style={styles.brandRow} accessibilityLabel="Thinkz AI">
+        <View style={styles.brandMark}><Text style={styles.brandMarkText}>tz</Text></View>
+        <Text style={styles.brandName}>Thinkz<Text style={styles.brandAccent}>.ai</Text></Text>
+      </View>
       <View style={styles.card}>
         <Text style={styles.title}>Welcome back</Text>
         <Text style={styles.subtitle}>Sign in to continue learning.</Text>
@@ -112,7 +116,7 @@ export function LoginScreen({ navigation }: ScreenProps<'Login' | 'SignIn'>) {
           style={[styles.button, submitting && styles.buttonDisabled]}
           testID="login-submit">
           {submitting ? (
-            <ActivityIndicator color={palette.textInverse} />
+            <ActivityIndicator color={palette.textOnBrand} />
           ) : (
             <Text style={styles.buttonLabel}>Sign in</Text>
           )}
@@ -144,6 +148,11 @@ const createStyles = (palette: Palette) => StyleSheet.create({
     borderWidth: 1,
     borderColor: palette.border,
   },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.lg },
+  brandMark: { width: 44, height: 44, borderRadius: radii.md, backgroundColor: palette.brand, alignItems: 'center', justifyContent: 'center' },
+  brandMarkText: { ...typography.subtitle, color: palette.textOnBrand },
+  brandName: { ...typography.title, color: palette.textPrimary },
+  brandAccent: { color: palette.brand },
   title: { ...typography.title, color: palette.textPrimary },
   subtitle: { ...typography.body, color: palette.textSecondary },
   input: {
@@ -164,7 +173,7 @@ const createStyles = (palette: Palette) => StyleSheet.create({
   buttonDisabled: { opacity: 0.7 },
   buttonLabel: {
     ...typography.label,
-    color: palette.textInverse,
+    color: palette.textOnBrand,
     fontWeight: '700',
   },
   registerLink: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },

@@ -1,4 +1,6 @@
-import { Modal, StyleSheet, Text, Button, View } from 'react-native';
+import { Modal, StyleSheet, Text, View } from 'react-native';
+import { AppButton } from '@/components/common/AppButton';
+import { useTheme } from '@/theme/ThemeProvider';
 
 export function UnsavedWarningModal({
   visible,
@@ -9,15 +11,16 @@ export function UnsavedWarningModal({
   onDiscard: () => void;
   onCancel: () => void;
 }) {
+  const { palette } = useTheme();
   return (
-    <Modal visible={visible} transparent animationType="fade" testID="unsaved-warning-modal">
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel} testID="unsaved-warning-modal">
       <View style={styles.backdrop}>
-        <View style={styles.card}>
-          <Text style={styles.title}>Unsaved changes</Text>
-          <Text>You have unsaved changes. Discard them?</Text>
+        <View style={[styles.card, { backgroundColor: palette.surface }]}>
+          <Text style={[styles.title, { color: palette.textPrimary }]}>Unsaved changes</Text>
+          <Text style={{ color: palette.textSecondary }}>You have unsaved changes. Discard them?</Text>
           <View style={styles.actions}>
-            <Button title="Cancel" onPress={onCancel} testID="unsaved-cancel" />
-            <Button title="Discard" color="red" onPress={onDiscard} testID="unsaved-discard" />
+            <AppButton title="Cancel" variant="secondary" onPress={onCancel} testID="unsaved-cancel" />
+            <AppButton title="Discard" variant="danger" onPress={onDiscard} testID="unsaved-discard" />
           </View>
         </View>
       </View>
@@ -33,7 +36,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   card: {
-    backgroundColor: '#fff',
     padding: 20,
     borderRadius: 12,
     width: '80%',

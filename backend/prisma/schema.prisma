@@ -2,6 +2,81 @@ generator client {
   provider = "prisma-client-js"
 }
 
+model CopilotPrivateDraft {
+  id          Int      @id @default(autoincrement())
+  ownerId     Int
+  topic       String
+  contentType String
+  content     String
+  aiDrafted   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([ownerId, updatedAt])
+}
+
+model GradingAuditEvent {
+  id           Int      @id @default(autoincrement())
+  submissionId Int
+  actor        String
+  aiAssisted   Boolean
+  createdAt    DateTime @default(now())
+
+  @@index([submissionId, createdAt])
+}
+
+model CopilotConfig {
+  id        Int      @id
+  settings  Json
+  updatedAt DateTime @updatedAt
+}
+
+model CopilotConfigAudit {
+  id        Int      @id @default(autoincrement())
+  actorId   Int
+  before    Json?
+  after     Json
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model CopilotRateBucket {
+  userId      Int    @id
+  windowStart BigInt
+  count       Int
+}
+
+model CopilotDailyBudget {
+  utcDay         BigInt @id
+  reservedTokens BigInt
+}
+
+model CopilotResponseRecord {
+  id        String           @id
+  ownerId   Int
+  feature   String
+  latencyMs Int?
+  promptTokens Int?
+  completionTokens Int?
+  createdAt DateTime         @default(now())
+  feedback  CopilotFeedback?
+
+  @@index([ownerId, createdAt])
+}
+
+model CopilotFeedback {
+  id         Int                   @id @default(autoincrement())
+  responseId String                @unique
+  response   CopilotResponseRecord @relation(fields: [responseId], references: [id], onDelete: Cascade)
+  userId     Int
+  rating     String
+  comment    String?
+  createdAt  DateTime              @default(now())
+
+  @@index([createdAt])
+}
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
@@ -698,6 +773,7 @@ model AssessmentSubmission {
   status String @default("SUBMITTED")
 
   feedback String?
+  feedbackAiAssisted Boolean @default(false)
   gradedBy String?
   gradedAt DateTime?
   startedAt DateTime @default(now())

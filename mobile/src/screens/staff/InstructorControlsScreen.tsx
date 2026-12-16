@@ -12,6 +12,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 
 import { checklistItems } from './staffStorage';
+import { CopilotDraftModal } from './CopilotDraftModal';
 
 const initialControls: InstructorControls = {
   muted: false,
@@ -107,6 +108,7 @@ export function InstructorControlsScreen({ route }: ScreenProps<'InstructorContr
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe}>
         <ScrollView contentContainerStyle={styles.content}>
           <Text style={styles.title}>Instructor controls</Text>
+          <CopilotDraftModal />
           <Text style={styles.note}>
             Choose the live class you want to prepare and manage. Controls are saved on the server for
             everyone in that session.
@@ -159,6 +161,7 @@ export function InstructorControlsScreen({ route }: ScreenProps<'InstructorContr
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.title}>Instructor controls</Text>
+        <CopilotDraftModal />
         <Text style={styles.note}>{saving ? 'Saving…' : notice}</Text>
         <View style={styles.sessionRow}>
           <Text style={styles.progress}>{selected ? selected.title : sessionId}</Text>
@@ -245,7 +248,7 @@ const createStyles = (palette: Palette) =>
       backgroundColor: palette.surface,
       borderColor: palette.border,
       borderWidth: 1,
-      borderRadius: radii.sm,
+      borderRadius: radii.lg,
       padding: spacing.md,
     },
     itemText: { ...typography.body, color: palette.textPrimary },
@@ -273,7 +276,7 @@ const createStyles = (palette: Palette) =>
       backgroundColor: palette.surface,
       borderColor: palette.border,
       borderWidth: 1,
-      borderRadius: radii.md,
+      borderRadius: radii.lg,
       padding: spacing.md,
       gap: spacing.xs,
     },

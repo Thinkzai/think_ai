@@ -421,7 +421,7 @@ const createStyles = (palette: Palette) => StyleSheet.create({
   stageType: {
     ...typography.caption,
     letterSpacing: 2,
-    color: palette.textMuted,
+    color: '#CBD5E1',
   },
   playButton: {
     width: 64,
@@ -433,11 +433,11 @@ const createStyles = (palette: Palette) => StyleSheet.create({
   },
   playIcon: {
     fontSize: 22,
-    color: palette.textInverse,
+    color: palette.textOnBrand,
   },
   stageMeta: {
     ...typography.caption,
-    color: palette.textSecondary,
+    color: '#E2E8F0',
   },
   lessonProgressWrap: {
     width: '100%',
@@ -484,7 +484,7 @@ const createStyles = (palette: Palette) => StyleSheet.create({
   },
   completeLabel: {
     ...typography.label,
-    color: palette.textInverse,
+    color: palette.textOnBrand,
   },
   completeLabelDone: {
     color: palette.success,
@@ -580,7 +580,7 @@ const createStyles = (palette: Palette) => StyleSheet.create({
   },
   actionLabel: {
     ...typography.label,
-    color: palette.textInverse,
+    color: palette.textOnBrand,
     fontWeight: '700',
   },
   actionLabelSecondary: {

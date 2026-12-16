@@ -6,6 +6,7 @@ import DiscussionDetails from "../../components/forum/DiscussionDetails";
 import CommentList from "../../components/forum/CommentList";
 import CommentForm from "../../components/forum/CommentForm";
 import NotificationToast from "../../components/forum/NotificationToast";
+import ForumSummary from "../../components/copilot/ForumSummary";
 import { fetchDiscussionById, flagDiscussion, setDiscussionSolved, fetchComments, postComment } from "../../services/forumApi";
 import { useVoting } from "../../hooks/useVoting";
 import { useBookmarks } from "../../hooks/useBookmarks";
@@ -144,6 +145,7 @@ export default function DiscussionDetailsPage() {
           onFlag={handleFlag}
           commentsSection={
             <>
+              <ForumSummary key={`${discussion.id}-${discussion.replyCount}`} threadId={discussion.id} replyCount={discussion.replyCount} />
               <h2 className="section-heading">💬 Comments ({comments.length})</h2>
               <CommentList comments={comments} />
               <CommentForm onSubmit={handleCommentSubmit} />

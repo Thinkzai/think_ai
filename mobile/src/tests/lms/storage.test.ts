@@ -125,6 +125,15 @@ test("concurrent updates to different lessons are not lost", async () => {
   );
   expect(await loadQueue("learner")).toHaveLength(3);
 });
+test("rewinding offline does not discard the furthest unsynced progress", async () => {
+  const first = { lessonId: 1, enrollmentId: 2, watchedSeconds: 90,
+    updatedAt: "2026-10-22T00:00:00Z", baseVersion: null };
+  await enqueueProgress("learner", first);
+  await enqueueProgress("learner", { ...first, watchedSeconds: 20,
+    updatedAt: "2026-10-22T00:01:00Z" });
+  expect((await loadQueue("learner"))[0]).toMatchObject({ watchedSeconds: 90,
+    updatedAt: "2026-10-22T00:01:00Z", baseVersion: null });
+});
 test("queue corruption is removed and source code cannot escape the editor document", async () => {
   await AsyncStorage.setItem(storageKey("learner", "progress"), "bad json");
   expect(await loadQueue("learner")).toEqual([]);

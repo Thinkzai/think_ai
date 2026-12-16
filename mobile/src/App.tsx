@@ -61,6 +61,7 @@ import { PaymentSuccessScreen } from '@/features/payments/screens/PaymentSuccess
 import { NotificationPreferencesScreen } from '@/features/notifications/screens/NotificationPreferencesScreen';
 import { OnboardingFlowScreen } from '@/screens/onboarding/OnboardingFlowScreen';
 import { StaffToolsScreen } from '@/screens/staff/StaffToolsScreen';
+import { CopilotConfigScreen } from '@/screens/staff/CopilotConfigScreen';
 import { AttendanceRegisterScreen } from '@/screens/staff/AttendanceRegisterScreen';
 import { AttendanceReportScreen } from '@/screens/staff/AttendanceReportScreen';
 import { GradingQueueScreen } from '@/screens/staff/GradingQueueScreen';
@@ -167,6 +168,7 @@ function RootNavigator() {
         <Stack.Screen name="SignIn" component={LoginScreen} options={{ title: 'Sign in', headerShown: false }} />
         <Stack.Screen name="Register" component={RegisterScreen} options={{ title: 'Create account', headerShown: false }} />
         <Stack.Screen name="AdminHome" component={protect(AdminHomeScreen, 'admin')} options={{ title: 'Admin workspace' }} />
+        <Stack.Screen name="CopilotConfig" component={protect(CopilotConfigScreen, 'admin')} options={{ title: 'Copilot settings' }} />
         <Stack.Screen name="Account" component={protect(AccountScreen, 'account')} options={{ title: 'My account' }} />
         <Stack.Screen name="LearnerDashboard" component={protect(LearnerDashboardScreen, 'learner')} options={{ title: 'Dashboard' }} />
         <Stack.Screen name="LmsHome" component={protect(LmsHomeScreen, 'learner')} options={{ title: 'Learning workspace' }} />

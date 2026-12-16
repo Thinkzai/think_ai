@@ -30,7 +30,7 @@ interface Context {
   account: Profile["user"] | null;
   accessStatus: "signed-out" | "checking" | "ready" | "error";
   accessError: string | null;
-  refreshAccess: () => Promise<void>;
+  refreshAccess: (forceOnline?: boolean) => Promise<void>;
   ready: boolean;
   online: boolean;
   syncStatus: string;

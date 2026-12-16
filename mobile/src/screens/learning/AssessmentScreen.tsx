@@ -100,7 +100,7 @@ const createStyles = (palette: Palette) => StyleSheet.create({
   submitDisabled: { opacity: 0.5 },
   submitLabel: {
     ...typography.label,
-    color: palette.textInverse,
+    color: palette.textOnBrand,
     fontWeight: '700',
   },
 });

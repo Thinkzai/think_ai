@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { logout, selectUser } from '../features/auth/authSlice';
 import { useTheme } from '../components/ThemeContext';
 import GlobalSearch from '../pages/search/GlobalSearch';
+import CopilotChat from '../components/copilot/CopilotChat';
 import NotificationContainer from '../components/preferenceNotification/PreferenceNotificationContainer';
 import NotificationDropdown from '../components/preferenceNotification/PreferenceNotificationsDropDown';
 import LiveSessionNotificationListener from '../components/preferenceNotification/LiveSessionNotificationListener';
@@ -361,6 +362,7 @@ export default function LearnerLayout() {
       <main className="min-h-0 flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 overflow-y-auto overflow-x-hidden">
         <Outlet />
       </main>
+      <CopilotChat />
     </div>
   );
 }

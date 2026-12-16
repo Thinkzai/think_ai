@@ -15,6 +15,7 @@ import {
 } from '../../features/lessonProgress/lessonProgressSlice';
 
 import api from '../../api/axios';
+import CopilotChat from '../../components/copilot/CopilotChat';
 
 function ModuleLessons({ moduleId, currentLessonId, onSelectLesson }) {
   const dispatch = useDispatch();
@@ -269,6 +270,7 @@ export default function CoursePlayer() {
                 <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">
                   {currentLesson?.title || 'No lesson selected'}
                 </h1>
+                {currentLesson?.id && <CopilotChat key={currentLesson.id} lessonId={currentLesson.id} getVideoPosition={() => videoRef.current?.currentTime} inline />}
               </div>
               <button
                 onClick={handleMarkComplete}

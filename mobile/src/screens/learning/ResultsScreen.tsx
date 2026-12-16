@@ -71,7 +71,7 @@ const createStyles = (palette: Palette) => StyleSheet.create({
   },
   primaryLabel: {
     ...typography.label,
-    color: palette.textInverse,
+    color: palette.textOnBrand,
     fontWeight: '700',
   },
   secondary: { alignItems: 'center', paddingVertical: spacing.sm },

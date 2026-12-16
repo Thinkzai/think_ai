@@ -8,6 +8,7 @@ export type RootStackParamList = {
   Login: undefined;
   Register: undefined;
   AdminHome: undefined;
+  CopilotConfig: undefined;
   Account: undefined;
   LmsHome: undefined;
   CoursePlayer: { courseId: number; lessonId?: number };

@@ -14,6 +14,7 @@ import LearnerRoutes from "./routes/LearnerRoutes";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import AdminRoutes from "./routes/AdminRoutes";
 import InstructorRoutes from "./routes/InstructorRoutes";
+import GradingQueue from "./pages/ta/GradingQueue";
 import ForumModuleRoutes from "./routes/ForumModuleRoutes";
 
 import { fetchCurrentUser } from "./features/auth/authSlice";
@@ -155,7 +156,7 @@ function App() {
             <ProtectedRoute
               allowedRoles={["TA", "Admin"]}
             >
-              <RolePlaceholder label="TA" />
+              <GradingQueue />
             </ProtectedRoute>
           }
         />
