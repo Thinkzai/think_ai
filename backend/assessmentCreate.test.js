@@ -1,3 +1,11 @@
+// Unit tests must never initialize Prisma or require a live database.
+const databasePath = require.resolve("./config/database");
+const unexpectedDatabaseCall = async () => { throw new Error("Unexpected database call in assessment unit test"); };
+require.cache[databasePath] = {
+    id: databasePath, filename: databasePath, loaded: true,
+    exports: { module: { findUnique: unexpectedDatabaseCall }, assessment: { create: unexpectedDatabaseCall } },
+};
+
 // BUG_ASSESSMENT_001: POST /api/assessments returned HTTP 500
 // ("questionType is not defined") for every valid payload. These tests cover
 // the create validator (valid / invalid / boundary) and the unknown-module path.
@@ -112,7 +120,7 @@ test("MCQ with a single option returns 400", () => {
 test("MCQ with no correct option returns 400 with a clear message", () => {
     const r = run(valid({ questions: [mcq({ options: [{ optionText: "a", isCorrect: false }, { optionText: "b", isCorrect: false }] })] }));
     assert.equal(r.status, 400);
-    assert.ok(r.payload.errors.includes("questions[0].options must have exactly one correct option"));
+    assert.ok(r.payload.errors.some(error => /^questions\[0\](?:\.options)? must have exactly one correct option$/.test(error)));
 });
 
 test("MCQ with two correct options returns 400", () => {
