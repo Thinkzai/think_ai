@@ -388,6 +388,7 @@ const createStyles = (palette: Palette) => StyleSheet.create({
     backgroundColor: palette.background === '#0B1020' ? '#1C1D1F' : '#FFFFFF',
   },
   content: {
+    paddingTop: 116,
     paddingBottom: spacing.xxl,
     width: '100%',
     maxWidth: 1100,
@@ -450,5 +451,6 @@ const createStyles = (palette: Palette) => StyleSheet.create({
     marginTop: spacing.xl,
     paddingHorizontal: spacing.lg,
   },
- });
+});
+
 export default LearnerDashboardScreen;

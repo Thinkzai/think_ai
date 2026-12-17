@@ -19,6 +19,7 @@ const {
   validateCourseId,
   validateCourseParamId
 } = require("../validations/courseValidation");
+
 /**
  * @swagger
  * tags:

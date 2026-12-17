@@ -389,12 +389,6 @@ router.post(
  *       500:
  *         description: Internal server error
  */
-router.get(
-    "/:id/submissions",
-    ...adminOnly,
-    validateAssessmentId,
-    getAssessmentSubmissions
-);
 
 /**
  * @swagger
@@ -489,10 +483,6 @@ router.post(
 // GENERAL ASSESSMENT CRUD & STATUS ROUTES
 // ============================================================
 
-router.get("/", ...adminOnly, getAllAssessments);
-router.put("/:id", ...adminOnly, validateAssessmentId, updateAssessment);
-router.delete("/:id", ...adminOnly, validateAssessmentId, deleteAssessment);
-router.get("/enrollment/:enrollmentId/status", ...learnerOnly, requireOwnedEnrollment, redactLearnerAnswers, getEnrollmentAssessmentStatus);
 
 // ============================================================
 // ADMIN - CREATE CODING QUESTION

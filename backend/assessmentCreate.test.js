@@ -112,7 +112,7 @@ test("MCQ with a single option returns 400", () => {
 test("MCQ with no correct option returns 400 with a clear message", () => {
     const r = run(valid({ questions: [mcq({ options: [{ optionText: "a", isCorrect: false }, { optionText: "b", isCorrect: false }] })] }));
     assert.equal(r.status, 400);
-    assert.ok(r.payload.errors.includes("questions[0].options must have exactly one correct option"));
+    assert.ok(r.payload.errors.includes("questions[0] must have exactly one correct option"));
 });
 
 test("MCQ with two correct options returns 400", () => {

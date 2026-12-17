@@ -12,7 +12,6 @@ const {
     getBatchEnrollments,
     autoAllocateStudent
 } = require("../controllers/batchController");
-
 const {
     validateBatchCreate,
     validateBatchUpdate,

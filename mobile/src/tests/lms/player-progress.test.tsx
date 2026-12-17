@@ -1,4 +1,4 @@
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { CoursePlayerScreen } from "@/lms/screens/CoursePlayerScreen";
 import { lmsApi } from "@/lms/api";
@@ -8,13 +8,13 @@ import { AppState } from "react-native";
 const mockSync = jest.fn(async () => {});
 let mockVersions = {};
 let mockOnline = true;
+let mockPlayback: (status: any) => void;
 let mockTimeUpdate: ((event: { currentTime: number }) => void) | undefined;
 let mockPlayToEnd: (() => void) | undefined;
 const mockVideoPlayer = {
-  currentTime: 0,
-  timeUpdateEventInterval: 0,
+  playing: false,
   pause: jest.fn(),
-  addListener: jest.fn((event: string, listener: (payload?: any) => void) => {
+  addListener: jest.fn((event: string, listener: (payload?: { currentTime: number }) => void) => {
     if (event === "timeUpdate") mockTimeUpdate = listener;
     if (event === "playToEnd") mockPlayToEnd = listener as () => void;
     return { remove: jest.fn() };
@@ -31,11 +31,11 @@ jest.mock("expo-video", () => {
   const React = require("react");
   const { View } = require("react-native");
   return {
-    useVideoPlayer: (_source: string, setup: (player: typeof mockVideoPlayer) => void) => {
+    useVideoPlayer: (_source: unknown, setup: (player: typeof mockVideoPlayer) => void) => {
       setup(mockVideoPlayer);
       return mockVideoPlayer;
     },
-    VideoView: (props: any) => React.createElement(View, props),
+    VideoView: (props: Record<string, unknown>) => React.createElement(View, { testID: "lesson-video", ...props }),
   };
 });
 const navigation = { navigate: jest.fn() };
@@ -46,18 +46,28 @@ const player = { enrollmentId: 2, course: { id: 4, title: "Current course", desc
 const view = () => <CoursePlayerScreen {...({ route: { params: { courseId: 4 } }, navigation } as any)} />;
 beforeEach(async () => {
   await AsyncStorage.clear(); jest.clearAllMocks(); mockOnline = true; mockVersions = {};
-  mockTimeUpdate = undefined; mockPlayToEnd = undefined;
+  mockVideoPlayer.playing = false;
+  mockTimeUpdate = undefined;
+  mockPlayToEnd = undefined;
+  mockPlayback = (status) => {
+    mockVideoPlayer.playing = Boolean(status.isPlaying);
+    if (status.didJustFinish) mockPlayToEnd?.();
+    else mockTimeUpdate?.({ currentTime: status.positionMillis / 1000 });
+  };
   (lmsApi.player as jest.Mock).mockResolvedValue(player);
   (lmsApi.note as jest.Mock).mockResolvedValue({ text: "" });
 });
 test("video completion updates the visible progress bar and persists the watched position", async () => {
   const screen = render(view());
-  await flushAllPendingWork();
-  expect(screen.getByTestId("lesson-video")).toBeTruthy();
+  await waitFor(() => expect(screen.getByTestId("lesson-video")).toBeTruthy());
+  await waitFor(() => expect(mockPlayToEnd).toEqual(expect.any(Function)));
   expect(screen.getByLabelText("Course completion").props.accessibilityValue.now).toBe(0);
-  await act(async () => { mockTimeUpdate?.({ currentTime: 100 }); mockPlayToEnd?.(); });
-  await flushAllPendingWork();
-  expect(screen.getByText("1/2 lessons completed")).toBeTruthy();
+  await act(async () => {
+    mockPlayback({ isLoaded: true, positionMillis: 100000, didJustFinish: true, isPlaying: false });
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+  await waitFor(() => expect(screen.getByText("1/2 lessons completed")).toBeTruthy());
   expect(screen.getByLabelText("Course completion").props.accessibilityValue.now).toBe(50);
   expect(JSON.parse((await AsyncStorage.getItem(storageKey("1", "position:1")))!)).toBe(100);
   expect((await loadQueue("1"))[0]?.watchedSeconds).toBe(100);
@@ -66,11 +76,10 @@ test("video completion updates the visible progress bar and persists the watched
 test("offline completion stays queued and lesson selection highlights the next lesson", async () => {
   mockOnline = false;
   const screen = render(view());
-  await flushAllPendingWork();
-  expect(screen.getByTestId("lesson-video")).toBeTruthy();
-  await act(async () => { mockTimeUpdate?.({ currentTime: 100 }); mockPlayToEnd?.(); });
-  await flushAllPendingWork();
-  expect(screen.getByText("1/2 lessons completed")).toBeTruthy();
+  await waitFor(() => expect(screen.getByTestId("lesson-video")).toBeTruthy());
+  await waitFor(() => expect(mockPlayToEnd).toEqual(expect.any(Function)));
+  await act(async () => { mockPlayback({ isLoaded: true, positionMillis: 100000, didJustFinish: true, isPlaying: false }); });
+  await waitFor(() => expect(screen.getByText("1/2 lessons completed")).toBeTruthy());
   expect(mockSync).not.toHaveBeenCalled();
   expect(await loadQueue("1")).toHaveLength(1);
   fireEvent.press(screen.getByText("Second"));
@@ -80,9 +89,9 @@ test("offline completion stays queued and lesson selection highlights the next l
 
 test("a sync response does not enqueue another save and backgrounding uses the latest version", async () => {
   const screen = render(view());
-  await flushAllPendingWork();
-  expect(screen.getByTestId("lesson-video")).toBeTruthy();
-  await act(async () => { mockTimeUpdate?.({ currentTime: 15 }); });
+  await waitFor(() => expect(screen.getByTestId("lesson-video")).toBeTruthy());
+  await waitFor(() => expect(mockTimeUpdate).toEqual(expect.any(Function)));
+  await act(async () => { mockPlayback({ isLoaded: true, positionMillis: 15000, isPlaying: true }); });
   await acknowledgeProgress("1", await loadQueue("1"));
   expect(await loadQueue("1")).toEqual([]);
   const version = "2026-10-27T13:00:00Z";
@@ -98,9 +107,9 @@ test("a sync response does not enqueue another save and backgrounding uses the l
 test("switching lessons and unmounting still saves each lesson's unsaved position", async () => {
   mockOnline = false;
   const screen = render(view());
-  await flushAllPendingWork();
-  expect(screen.getByTestId("lesson-video")).toBeTruthy();
-  await act(async () => { mockTimeUpdate?.({ currentTime: 7 }); });
+  await waitFor(() => expect(screen.getByTestId("lesson-video")).toBeTruthy());
+  await waitFor(() => expect(mockTimeUpdate).toEqual(expect.any(Function)));
+  await act(async () => { mockPlayback({ isLoaded: true, positionMillis: 7000, isPlaying: true }); });
   expect(await loadQueue("1")).toEqual([]);
   fireEvent.press(screen.getByText("Second"));
   await flushAllPendingWork();

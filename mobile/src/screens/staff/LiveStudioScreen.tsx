@@ -634,13 +634,13 @@ const createStyles = (palette: Palette) =>
       ...typography.body,
     },
     button: {
-      minHeight: 44,
-      borderRadius: radii.md,
+      minHeight: 48,
+      borderRadius: radii.pill,
       paddingHorizontal: spacing.md,
       justifyContent: 'center',
       backgroundColor: palette.brand,
     },
-    buttonText: { ...typography.label, color: palette.textPrimary },
+    buttonText: { ...typography.label, color: palette.textOnBrand },
     subcard: { gap: spacing.xs, borderTopWidth: 1, borderColor: palette.border, paddingTop: spacing.sm },
     cardTitle: { ...typography.label, color: palette.textPrimary },
     option: {

@@ -149,12 +149,13 @@ export function useCoursePlayer(courseId: number, requestedLessonId?: number) {
         void saveOnLeave.current(position.current).catch(() => undefined);
     };
   }, [lesson?.id, resource.data?.enrollmentId, session.userId]);
-  const playback = useCallback((currentTimeSeconds: number, didJustFinish = false) => {
+  const playback = useCallback((currentTimeSeconds: number, didJustFinish = false, isPlaying = true) => {
     if (!Number.isFinite(currentTimeSeconds) || currentTimeSeconds < 0) return;
     position.current = currentTimeSeconds;
     if (
       didJustFinish ||
-      Math.abs(position.current - lastSaved.current) >= 15
+      Math.abs(position.current - lastSaved.current) >= 15 ||
+      (!isPlaying && position.current > 0 && position.current !== lastSaved.current)
     ) {
       lastSaved.current = position.current;
       void saveProgress(

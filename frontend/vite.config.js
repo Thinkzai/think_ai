@@ -6,7 +6,7 @@ export default defineConfig(({ mode }) => {
   // Dev-only: forward relative /api and Socket.IO calls to the backend so code
   // using fetch('/api/...') works on any Vite port. Production builds call the
   // absolute VITE_API_BASE_URL instead.
-  const backend = env.VITE_DEV_BACKEND_URL || "http://localhost:5000";
+  const backend = env.VITE_DEV_BACKEND_URL || env.VITE_PROXY_TARGET || "http://localhost:5000";
 
   return {
     plugins: [react()],

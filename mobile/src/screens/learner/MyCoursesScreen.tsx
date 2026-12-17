@@ -195,8 +195,8 @@ export function MyCoursesScreen({
                 onSelect={(course) =>
                   navigation.navigate('CourseDetail', { courseId: course.id })
                 }
-                onToggleSave={(course) => toggleWishlist(course.id)}
                 savedCourseIds={savedCourseIds}
+                onToggleSave={(course) => toggleWishlist(course.id)}
                 width={contentWidth}
               />
             </View>
@@ -217,6 +217,7 @@ const createStyles = (palette: Palette) => StyleSheet.create({
     backgroundColor: palette.background,
   },
   content: {
+    paddingTop: 116,
     paddingBottom: spacing.xxl,
   },
   tabsWrap: {

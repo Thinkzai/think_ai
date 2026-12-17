@@ -24,10 +24,8 @@
     },
     "plugins": [
       "expo-notifications",
-      "./plugins/withDownloads",
-      "./plugins/withUsbPreview",
-      "expo-secure-store",
-      "./plugins/withAwsReview",
+      "./plugins/withPatanDownloads",
+      "expo-video",
       "@react-native-community/datetimepicker",
       "expo-sharing"
     ],

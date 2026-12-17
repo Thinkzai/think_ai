@@ -136,7 +136,8 @@ function initSockets(app) {
     require("./src/live/liveSocket")(io);
     step("src/live/liveSocket ready");
 
-    require("./sockets/copilotSocket")(io);
+    if (app.locals.managedCopilot) app.locals.managedCopilot.initSocket(io);
+    else require("./sockets/copilotSocket")(io);
     step("copilot socket namespace ready (/copilot)");
 
     bootState.set("sockets", "ready");

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -6,7 +6,6 @@ import {
   Text,
   TextInput,
   View,
-  type TextInputInstance,
   type TextInputSelectionChangeEvent,
 } from 'react-native';
 
@@ -70,7 +69,7 @@ export function RichTextEditor({
   testID = 'rich-text-editor',
 }: RichTextEditorProps) {
   const client = useApiClient();
-  const inputRef = useRef<TextInputInstance>(null);
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const [selection, setSelection] = useState({ start: 0, end: 0 });
   const [isPreview, setIsPreview] = useState(false);
   const [suggestions, setSuggestions] = useState<MentionUser[]>([]);

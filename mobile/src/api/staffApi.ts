@@ -28,6 +28,8 @@ export type GradingSubmission = {
   feedback: string | null;
   submittedAt: string;
   status: string;
+  codingAnswers?: Array<{ code: string; language: string; question: string }>;
+  aiAssisted?: boolean;
 };
 
 export function getAttendanceRegister(sessionDate: string, sessionTitle: string) {
@@ -74,14 +76,14 @@ export function getGradingQueue() {
   return apiData<GradingSubmission[]>('/ta/grading-queue');
 }
 
-export function gradeSubmission(submissionId: number, score: number, feedback: string) {
+export function gradeSubmission(submissionId: number, score: number, feedback: string, aiAssisted = false) {
   return apiData<GradingSubmission>(`/ta/submissions/${submissionId}/grade`, {
     method: 'PATCH',
-    body: { score, feedback },
+    body: { score, feedback, aiAssisted },
   });
 }
 
-export function bulkGradeSubmissions(submissions: Array<{ id: number; score: number; feedback: string }>) {
+export function bulkGradeSubmissions(submissions: Array<{ id: number; score: number; feedback: string; aiAssisted?: boolean }>) {
   return apiData<GradingSubmission[]>('/ta/submissions/bulk-grade', { method: 'POST', body: { submissions } });
 }
 

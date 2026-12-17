@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, Link } from "react-router-dom";
 
 import { ThemeProvider } from "./components/ThemeContext";
 
@@ -20,6 +20,7 @@ import { fetchCurrentUser } from "./features/auth/authSlice";
 import useSessionTimeout from "./hooks/useSessionTimeout";
 
 import LiveClassStudio from "./pages/liveStudio/LiveClassStudio";
+import TADashboard from "./pages/ta/TADashboard";
 
 function RolePlaceholder({ label }) {
   return (
@@ -155,7 +156,7 @@ function App() {
             <ProtectedRoute
               allowedRoles={["TA", "Admin"]}
             >
-              <RolePlaceholder label="TA" />
+              <TADashboard />
             </ProtectedRoute>
           }
         />
@@ -174,6 +175,8 @@ function App() {
             </ProtectedRoute>
           }
         />
+
+        <Route path="/unauthorized" element={<main><h1>Access not available</h1><p>Your account does not have access to this page.</p><Link to="/login">Return to sign in</Link></main>} />
 
         {/* =========================
             404

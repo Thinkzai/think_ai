@@ -57,6 +57,7 @@ test("React Native Share cancellation resolves normally", async () => {
     .mockResolvedValue({ action: Share.dismissedAction, activityType: undefined });
   await expect(shareCertificateLink(cert)).resolves.toEqual({
     action: Share.dismissedAction,
+    activityType: undefined,
   });
 });
 test("PNG preview uses image share type", async () => {
@@ -79,6 +80,7 @@ test("iOS PDF sharing uses React Native Share and preserves cancellation", async
     .mockResolvedValue({ action: Share.dismissedAction, activityType: undefined });
   await expect(shareCertificatePdf(cert)).resolves.toEqual({
     action: Share.dismissedAction,
+    activityType: undefined,
   });
   expect(Share.share).toHaveBeenCalledWith(
     { url: "file:///cache/certificate-1.pdf", title: "Course certificate" },

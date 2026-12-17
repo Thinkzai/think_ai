@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { EventGroup, GroupPrefs, Channel } from '../types';
 import { ChannelToggles } from './ChannelToggles';
+import { palette, radii, spacing, typography } from '@/theme/tokens';
 
 const TITLES: Record<EventGroup, string> = {
   replies: 'Replies',
@@ -29,15 +30,15 @@ export function PreferenceGroup({
 
 const styles = StyleSheet.create({
   card: {
-    padding: 16,
-    borderRadius: 12,
+    padding: spacing.md,
+    borderRadius: radii.xl,
     borderWidth: 1,
-    borderColor: '#eee',
-    backgroundColor: '#fff',
-    gap: 12,
+    borderColor: palette.borderStrong,
+    backgroundColor: palette.surface,
+    gap: spacing.sm,
   },
   title: {
-    fontSize: 16,
-    fontWeight: '600',
+    ...typography.subtitle,
+    color: palette.textPrimary,
   },
 });

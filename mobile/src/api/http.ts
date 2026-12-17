@@ -51,6 +51,10 @@ export function resolveApiBaseUrl(
   return 'http://localhost:5000/api';
 }
 
+export function normalizeApiBaseUrl(value: string | undefined): string {
+  return resolveApiBaseUrl('web', value);
+}
+
 export const API_BASE_URL = resolveApiBaseUrl(
   Platform.OS,
   process.env.EXPO_PUBLIC_API_URL,

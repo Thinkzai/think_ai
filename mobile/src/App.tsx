@@ -34,7 +34,6 @@ import { CodePlaygroundScreen, PlaygroundHistoryScreen } from '@/lms/screens/Pla
 import { LearnerProfileScreen, LmsSettingsScreen } from '@/lms/screens/ProfileScreen';
 import type { RootStackParamList, ScreenProps } from '@/navigation/types';
 import { useDeepLinks } from '@/navigation/useDeepLinks';
-import { withErrorBoundary } from '@/navigation/withErrorBoundary';
 import { CheckoutScreen } from '@/screens/checkout/CheckoutScreen';
 import { CourseDetailScreen } from '@/screens/course/CourseDetailScreen';
 import { BookmarksScreen } from '@/screens/forum/BookmarksScreen';
@@ -61,6 +60,7 @@ import { PaymentSuccessScreen } from '@/features/payments/screens/PaymentSuccess
 import { NotificationPreferencesScreen } from '@/features/notifications/screens/NotificationPreferencesScreen';
 import { OnboardingFlowScreen } from '@/screens/onboarding/OnboardingFlowScreen';
 import { StaffToolsScreen } from '@/screens/staff/StaffToolsScreen';
+import { withErrorBoundary } from '@/navigation/withErrorBoundary';
 import { AttendanceRegisterScreen } from '@/screens/staff/AttendanceRegisterScreen';
 import { AttendanceReportScreen } from '@/screens/staff/AttendanceReportScreen';
 import { GradingQueueScreen } from '@/screens/staff/GradingQueueScreen';

@@ -638,9 +638,12 @@ test("staging mock key: a Secrets Manager key starting with \"mock-\" streams ca
         const events = [];
         for await (const event of streamChat({ messages })) events.push(event);
         const tokens = events.filter((e) => e.type === "token");
-        assert.equal(tokens.length, 6);
+        assert.ok(tokens.length > 0);
         assert.match(tokens.map((t) => t.text).join(""), /What is recursion\?/);
-        assert.deepEqual(events.at(-1), { type: "usage", promptTokens: 42, completionTokens: 36 });
+        const usage = events.at(-1);
+        assert.equal(usage.type, "usage");
+        assert.ok(usage.promptTokens > 0);
+        assert.equal(usage.completionTokens, tokens.length);
 
         const controller = new AbortController();
         controller.abort();

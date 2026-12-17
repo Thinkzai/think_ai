@@ -91,3 +91,13 @@ compose.yml.before-*
 # Local mobile design verification output
 mobile/.build-temp/
 mobile/dist-home-brand/
+
+# Local integration and test artifacts
+mobile/.expo-validation/
+output/
+tmp/
+PROJECT_REVIEW_RAVI_TEJA.md
+backend/DAY3_RAVI_TEJA_*.md
+mobile/DAY4_RAVI_TEJA_*.md
+mobile/DAY6_RAVI_TEJA_*.md
+mobile/DAY4_INTEGRATION_HANDOFF.md

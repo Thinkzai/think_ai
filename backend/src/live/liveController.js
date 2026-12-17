@@ -108,6 +108,7 @@ function createJitsiToken(req, res) {
     const secret = process.env.JITSI_JWT_SECRET;
     const appId = process.env.JITSI_APP_ID;
     const domain = process.env.JITSI_DOMAIN;
+    const audience = process.env.JITSI_JWT_AUDIENCE?.trim() || 'jitsi';
     if (!secret || !appId || !domain) {
         return res.status(503).json({ success: false, message: "Jitsi is not configured for this environment" });
     }
@@ -118,9 +119,15 @@ function createJitsiToken(req, res) {
                 return res.status(404).json({ success: false, message: "Live session not found" });
             }
             const room = `thinkz-${String(req.params.id).replace(/[^a-z0-9_-]/gi, "-")}`;
+            const userContext = { id: String(req.user.id), name: req.user.name || "Participant" };
+            // Prosody must enforce token affiliation before this claim can grant
+            // or restrict host privileges. Keep it opt-in until staging is verified.
+            if (process.env.JITSI_JWT_MODERATOR_CLAIMS === 'true') {
+                userContext.moderator = session.hostId != null && req.user.id != null && String(session.hostId) === String(req.user.id);
+            }
             const token = jwt.sign({
-                aud: "jitsi", iss: appId, sub: domain, room,
-                context: { user: { id: String(req.user.id), name: req.user.name || "Participant" } },
+                aud: audience, iss: appId, sub: domain, room,
+                context: { user: userContext },
             }, secret, { expiresIn: "10m" });
             return res.status(200).json({
                 success: true,

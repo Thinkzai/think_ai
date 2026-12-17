@@ -23,8 +23,7 @@ const { internalCallbackAuth } = require("../middleware/internalCallbackAuth");
 const { requireOwnedCodingAssessment } = require("../middleware/lmsLegacyOwnership");
 const { getCodingAssessment } = require("../controllers/codeExecutionController");
 const learnerOnly = [authenticateToken, authorizeRoles("Learner")];
-router.get("/assessments/:assessmentId", ...learnerOnly, requireOwnedCodingAssessment, getCodingAssessment);
-router.post("/practice-run", ...learnerOnly, practiceRun);
+router.post("/practice-run", ...learnerOnly, executeCode);
 
 
 // ----------------------------------------------------
@@ -177,7 +176,7 @@ router.post(
     ...learnerOnly,
     requireOwnedCodeAttempt(),
     redactLearnerAnswers,
-    submitCode
+    executeCode
 );
 
 
