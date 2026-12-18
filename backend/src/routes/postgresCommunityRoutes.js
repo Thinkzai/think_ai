@@ -4,7 +4,7 @@
  * in-memory router remains available for isolated local fixtures.
  */
 const express = require('express');
-const { attachUser, resolveUserId } = require('../middleware/authMiddleware');
+const requireStudioJwt = require('../middleware/requireStudioJwt');
 const requireCommunityModerator = require('../middleware/requireCommunityModerator');
 const community = require('../services/postgresCommunityService');
 const payments = require('./paymentRoutes');
@@ -33,7 +33,7 @@ function validContentType(type) {
   return type === 'discussion' || type === 'comment';
 }
 
-router.use(attachUser);
+router.use(requireStudioJwt);
 router.use(asyncRoute(async (req, res, next) => {
   try {
     req.communityUser = await community.ensureCommunityUser(req.user);
