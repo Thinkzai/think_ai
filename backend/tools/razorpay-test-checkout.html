@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Razorpay Test Checkout</title>
+<!--
+  Developer tool: Razorpay Test Mode end-to-end check against the local backend.
+  Serve this folder over http (Razorpay Checkout does not run from file://):
+      cd backend\tools && python -m http.server 8095
+  then open http://localhost:8095/razorpay-test-checkout.html
+  Only the public key id reaches this page; the key secret stays on the backend.
+-->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<style>
+  :root { --bg:#f5f6fb; --card:#fff; --text:#111827; --muted:#6b7280; --brand:#6d28d9; --ok:#15803d; --err:#b91c1c; --line:#e5e7eb; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0b1020; --card:#151b2e; --text:#e5e7eb; --muted:#9ca3af; --line:#273049; } }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 'Segoe UI',Arial,sans-serif; }
+  main { max-width:640px; margin:24px auto; padding:0 16px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .muted { color:var(--muted); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin:14px 0; }
+  label { display:block; font-size:13px; color:var(--muted); margin:8px 0 3px; }
+  input, select { width:100%; box-sizing:border-box; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:transparent; color:inherit; font:inherit; }
+  button { margin-top:12px; padding:10px 16px; border:0; border-radius:8px; background:var(--brand); color:#fff; font:600 15px inherit; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:600; background:#ede9fe; color:#5b21b6; }
+  .ok { color:var(--ok); font-weight:600; } .err { color:var(--err); font-weight:600; }
+  pre { white-space:pre-wrap; word-break:break-all; font:12px Consolas,monospace; background:rgba(0,0,0,.04); padding:8px; border-radius:6px; margin:6px 0 0; }
+  ol.steps { padding-left:18px; margin:0; } ol.steps li { margin:4px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Razorpay Test Checkout</h1>
+  <div class="muted">Thinkz AI backend · <span id="mode" class="badge">checking…</span></div>
+
+  <div class="card">
+    <strong>1. Sign in as a learner</strong>
+    <label for="api">Backend API</label>
+    <input id="api" value="http://localhost:5000/api">
+    <label for="email">Email</label>
+    <input id="email" value="learner@example.com">
+    <label for="pw">Password</label>
+    <input id="pw" type="password">
+    <button id="login">Sign in</button>
+    <div id="loginOut" class="muted"></div>
+  </div>
+
+  <div class="card">
+    <strong>2. Pick a paid course and pay</strong>
+    <label for="course">Course</label>
+    <select id="course" disabled><option>Sign in first</option></select>
+    <button id="pay" disabled>Pay with Razorpay (Test Mode)</button>
+    <div class="muted" style="margin-top:8px">Test payment: UPI <code>success@razorpay</code>, or a test card from Razorpay's docs. No real money moves.</div>
+  </div>
+
+  <div class="card">
+    <strong>3. Result</strong>
+    <ol class="steps" id="log"><li class="muted">Waiting…</li></ol>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let token = null;
+const api = () => $('api').value.replace(/\/$/, '');
+const log = (html, cls) => {
+  const ol = $('log');
+  if (ol.firstElementChild?.classList.contains('muted')) ol.innerHTML = '';
+  const li = document.createElement('li'); li.innerHTML = html; if (cls) li.className = cls; ol.appendChild(li);
+};
+const show = (obj) => `<pre>${JSON.stringify(obj, null, 2).replace(/</g, '&lt;')}</pre>`;
+
+async function loadConfig() {
+  try {
+    const r = await fetch(`${api()}/v1/payments/razorpay/config`);
+    const d = (await r.json()).data;
+    $('mode').textContent = d.configured ? `Razorpay ${d.mode.toUpperCase()} mode · ${d.keyId}` : 'Razorpay keys not configured';
+  } catch { $('mode').textContent = 'backend not reachable'; }
+}
+
+$('login').onclick = async () => {
+  $('loginOut').textContent = 'Signing in…';
+  const r = await fetch(`${api()}/auth/login`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email:$('email').value, password:$('pw').value }) });
+  const b = await r.json();
+  if (!r.ok) { $('loginOut').innerHTML = `<span class="err">${b.message || 'Sign-in failed'}</span>`; return; }
+  token = b.token;
+  $('loginOut').innerHTML = `<span class="ok">Signed in as ${b.user?.email} (${b.user?.role})</span>`;
+  const courses = (await (await fetch(`${api()}/courses?page=1&limit=100`)).json()).data.courses;
+  $('course').innerHTML = courses.map((c) => `<option value="${c.id}" ${c.price > 0 ? '' : 'disabled'}>${c.title} — ₹${c.price}${c.price > 0 ? '' : ' (free)'}</option>`).join('');
+  const paid = courses.find((c) => c.price > 0); if (paid) $('course').value = paid.id;
+  $('course').disabled = false; $('pay').disabled = false;
+};
+
+$('pay').onclick = async () => {
+  const auth = { 'Content-Type':'application/json', Authorization:`Bearer ${token}` };
+  const o = await fetch(`${api()}/v1/payments/razorpay/order`, { method:'POST', headers:auth, body: JSON.stringify({ courseId: Number($('course').value) }) });
+  const ob = await o.json();
+  if (!o.ok) { log(`Order failed (${o.status}) ${show(ob)}`, 'err'); return; }
+  const order = ob.data;
+  log(`Order created: <b>${order.orderId}</b>, ₹${order.amount / 100} ${order.currency}, ${order.mode.toUpperCase()} mode`, 'ok');
+
+  const rzp = new Razorpay({
+    key: order.keyId, order_id: order.orderId, amount: order.amount, currency: order.currency,
+    name: 'Thinkz AI', description: order.course.title,
+    prefill: { name: order.prefill.name, email: order.prefill.email },
+    theme: { color: '#6d28d9' },
+    handler: async (resp) => {
+      log(`Razorpay payment done: <b>${resp.razorpay_payment_id}</b>`, 'ok');
+      const v = await fetch(`${api()}/v1/payments/razorpay/verify`, { method:'POST', headers:auth, body: JSON.stringify(resp) });
+      const vb = await v.json();
+      log(v.ok ? `Backend verified signature: <b>${vb.message}</b> ${show(vb.data)}` : `Verify failed (${v.status}) ${show(vb)}`, v.ok ? 'ok' : 'err');
+      const e = await (await fetch(`${api()}/learner/enrollments`, { headers:auth })).json();
+      const titles = (e.data || []).map((x) => x.course?.title);
+      log(`Learner's enrolled courses now: ${titles.join(', ') || '(none)'}`, titles.includes(order.course.title) ? 'ok' : 'err');
+    },
+    modal: { ondismiss: () => log('Checkout closed without paying.', 'err') },
+  });
+  rzp.on('payment.failed', (r) => log(`Payment failed: ${r.error?.description || 'unknown'}`, 'err'));
+  rzp.open();
+};
+
+loadConfig();
+$('api').onchange = loadConfig;
+</script>
+</body>
+</html>

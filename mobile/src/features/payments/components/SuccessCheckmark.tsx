@@ -18,7 +18,7 @@ export function SuccessCheckmark() {
         accessibilityLabel="success-checkmark"
         style={[styles.circle, { transform: [{ scale }], opacity }]}
       >
-        <Text style={styles.check}>?</Text>
+        <Text style={styles.check}>{'✓'}</Text>
       </Animated.View>
     </View>
   );

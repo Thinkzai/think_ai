@@ -68,9 +68,13 @@ export function useCheckout(
         if (current !== '' && nextPlans.some((plan) => plan.id === current)) {
           return current;
         }
-        const byCourse = initialCourseId
-          ? nextPlans.find((plan) => plan.courseId === initialCourseId)
-          : undefined;
+        // Course ids arrive as numbers from course screens and as strings from
+        // the plans API; compare as strings so the course the learner chose
+        // is preselected instead of the default (free) plan.
+        const byCourse =
+          initialCourseId != null && initialCourseId !== ''
+            ? nextPlans.find((plan) => String(plan.courseId) === String(initialCourseId))
+            : undefined;
         return (byCourse ?? { id: defaultPlanId(nextPlans) }).id;
       });
     } catch (cause) {

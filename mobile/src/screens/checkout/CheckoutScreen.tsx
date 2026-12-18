@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -32,6 +32,7 @@ import { formatINR } from '@/utils/pricing';
 import type { CardDetails, PaymentConfirmation } from '@/types/community';
 import type { PaymentDetails } from '@/features/payments/types';
 import { failureReasonFromCode } from '@/features/payments/failure';
+import { fetchRazorpayConfig, type RazorpayConfig } from '@/features/payments/razorpay';
 import type { Palette } from '@/theme/tokens';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 
@@ -88,6 +89,18 @@ export function CheckoutScreen({ navigation, route }: ScreenProps<'Checkout'>) {
   const [costCenterError, setCostCenterError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [razorpay, setRazorpay] = useState<RazorpayConfig | null>(null);
+
+  // Razorpay is offered when the backend has keys configured (Test or Live).
+  useEffect(() => {
+    let active = true;
+    fetchRazorpayConfig()
+      .then((config) => active && setRazorpay(config))
+      .catch(() => active && setRazorpay(null));
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const lastFour = card.number.replace(/\D/g, '').slice(-4);
 
@@ -240,6 +253,34 @@ export function CheckoutScreen({ navigation, route }: ScreenProps<'Checkout'>) {
                 />
               </View>
 
+              {razorpay?.configured && selectedPlan ? (
+                <View style={styles.razorpayCard} testID="checkout-razorpay">
+                  <Text style={styles.sectionTitle}>
+                    Pay with Razorpay{razorpay.mode === 'test' ? ' · TEST mode' : ''}
+                  </Text>
+                  <Text style={styles.razorpayNote} testID="checkout-razorpay-note">
+                    {selectedPlan.price > 0
+                      ? 'UPI, cards, netbanking and wallets. Charged at the course price.'
+                      : 'This course is free, so no payment is needed. Choose a paid course above to pay with Razorpay.'}
+                  </Text>
+                  <AppButton
+                    disabled={!(selectedPlan.price > 0)}
+                    onPress={() =>
+                      navigation.navigate('RazorpayCheckout', {
+                        courseId: selectedPlan.courseId,
+                        courseTitle: selectedPlan.title,
+                      })
+                    }
+                    testID="checkout-razorpay-pay"
+                    title={
+                      selectedPlan.price > 0
+                        ? `Pay ${formatINR(selectedPlan.price)} with Razorpay`
+                        : 'Free course: no payment needed'
+                    }
+                  />
+                </View>
+              ) : null}
+
               <View>
                 <Text style={styles.sectionTitle}>2 · Payment method</Text>
                 <CardForm
@@ -367,6 +408,18 @@ const createStyles = (palette: Palette) => StyleSheet.create({
     color: palette.accent,
     textTransform: 'uppercase',
     marginBottom: spacing.sm,
+  },
+  razorpayCard: {
+    borderColor: palette.accent,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    gap: spacing.xs,
+    padding: spacing.md,
+  },
+  razorpayNote: {
+    ...typography.caption,
+    color: palette.textSecondary,
+    marginBottom: spacing.xs,
   },
   formError: {
     ...typography.label,

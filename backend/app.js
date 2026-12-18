@@ -164,7 +164,9 @@ const swaggerOptions = {
     },
 
     apis: [
-        "./routes/*.js"
+        "./routes/*.js",
+        // Payment routes live under src/ (Razorpay checkout + webhooks).
+        "./src/routes/paymentRoutes.js"
     ]
 };
 

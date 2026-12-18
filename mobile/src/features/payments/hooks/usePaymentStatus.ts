@@ -1,7 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { buildRequestUrl } from '@/api/http';
+
 import { PaymentStatusResponse } from '../types';
 
+/**
+ * Polls `GET /api/payments/:id/status` until the payment is confirmed or failed.
+ *
+ * Uses the configured API base URL (a relative `/api/...` URL only resolves in
+ * a browser, so on Android/iOS every poll failed and a successful payment timed
+ * out into the failure screen). The endpoint answers `{ success, data: {...} }`;
+ * a bare `{ status, payment }` body is accepted too.
+ */
 export function usePaymentStatus(
   paymentId: string | null,
   opts = { intervalMs: 2000, maxAttempts: 30 }
@@ -36,11 +46,12 @@ export function usePaymentStatus(
         return;
       }
       try {
-        const res = await fetch(`/api/payments/${paymentId}/status`);
-        const json: PaymentStatusResponse = await res.json();
+        const res = await fetch(buildRequestUrl(`/payments/${encodeURIComponent(paymentId)}/status`));
+        const json = (await res.json()) as { data?: PaymentStatusResponse } & Partial<PaymentStatusResponse>;
         if (cancelled) return;
-        setData(json);
-        const s = json.status;
+        const body = (json.data ?? json) as PaymentStatusResponse;
+        if (res.ok && body?.status) setData(body);
+        const s = res.ok ? body?.status : undefined;
         if (s === 'confirmed' || s === 'succeeded' || s === 'completed') {
           setStatus('success');
           return;
