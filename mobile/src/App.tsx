@@ -58,6 +58,7 @@ import { WishlistScreen } from '@/screens/learner/WishlistScreen';
 import { GlobalSearchScreen } from '@/screens/search/GlobalSearchScreen';
 import { PaymentFailedScreen } from '@/features/payments/screens/PaymentFailedScreen';
 import { PaymentSuccessScreen } from '@/features/payments/screens/PaymentSuccessScreen';
+import { RazorpayCheckoutScreen } from '@/features/payments/screens/RazorpayCheckoutScreen';
 import { NotificationPreferencesScreen } from '@/features/notifications/screens/NotificationPreferencesScreen';
 import { OnboardingFlowScreen } from '@/screens/onboarding/OnboardingFlowScreen';
 import { StaffToolsScreen } from '@/screens/staff/StaffToolsScreen';
@@ -184,6 +185,7 @@ function RootNavigator() {
         <Stack.Screen name="Bookmarks" component={protect(BookmarksScreen, 'account')} options={{ title: 'Bookmarks' }} />
         <Stack.Screen name="Moderation" component={protect(ModerationScreen, 'moderation')} options={{ title: 'Moderation' }} />
         <Stack.Screen name="Checkout" component={protect(CheckoutScreen, 'learner')} options={{ title: 'Checkout' }} />
+        <Stack.Screen name="RazorpayCheckout" component={protect(RazorpayCheckoutScreen, 'learner')} options={{ title: 'Razorpay' }} />
         <Stack.Screen name="PaymentSuccess" component={protect(PaymentSuccessScreen, 'learner')} options={{ title: 'Payment Successful' }} />
         <Stack.Screen name="PaymentFailed" component={protect(PaymentFailedScreen, 'learner')} options={{ title: 'Payment Failed' }} />
         <Stack.Screen name="NotificationPreferences" component={protect(NotificationPreferencesScreen, 'account')} options={{ title: 'Notification Preferences' }} />

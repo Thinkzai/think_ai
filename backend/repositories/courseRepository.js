@@ -38,7 +38,8 @@ const courseSelect = {
 const getAllCourses = async (
     skip = 0,
     take = 10,
-    search = ""
+    search = "",
+    onlyPublished = false
 ) => {
 
     const safeSkip =
@@ -61,14 +62,18 @@ const getAllCourses = async (
             : "";
 
 
-    const where = searchText
-        ? {
-            title: {
-                contains: searchText,
-                mode: "insensitive"
+    const where = {
+        ...(searchText
+            ? {
+                title: {
+                    contains: searchText,
+                    mode: "insensitive"
+                }
             }
-        }
-        : {};
+            : {}),
+        // J9: learners and visitors only see published (ACTIVE) courses.
+        ...(onlyPublished ? { status: "ACTIVE" } : {})
+    };
 
 
     /*

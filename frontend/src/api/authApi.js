@@ -16,8 +16,14 @@ export const updateProfileApi = async (userId, updates) => {
   return res.data;
 };
 
-export const logoutApi = async () => {
-  return { success: true, message: "Logged out" };
+// J7: revokes the access token and the refresh-token session on the server.
+export const logoutApi = async ({ token, refreshToken } = {}) => {
+  const res = await api.post(
+    "/auth/logout",
+    refreshToken ? { refreshToken } : {},
+    token ? { headers: { Authorization: `Bearer ${token}` } } : undefined
+  );
+  return res.data;
 };
 
 export const getCurrentUserApi = async () => {

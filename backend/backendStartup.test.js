@@ -37,16 +37,28 @@ test("the full backend mounts its routes and answers the deployment health check
 });
 
 test("session broadcasts forward supported events for an existing session", async () => {
+  // J8: sessions live in the database; give the stubbed client a tiny table.
+  const db = require("./config/database");
+  const rows = new Map();
+  db.liveSession = {
+    create: async ({ data }) => {
+      const row = { ...data, startedAt: new Date(), createdAt: new Date(), updatedAt: new Date() };
+      rows.set(row.id, row);
+      return row;
+    },
+    findUnique: async ({ where }) => (rows.has(where.id) ? { ...rows.get(where.id), _count: { attendees: 0 } } : null),
+  };
   const express = require("express");
   const controller = require("./controllers/sessionController");
   const app = express();
   app.use(express.json());
+  app.use((req, _res, next) => { req.user = { id: 1, role: "Admin" }; next(); });
   app.post("/sessions", controller.createSession);
   app.post("/broadcast", controller.broadcastSessionEvent);
   const created = await request(app).post("/sessions").send({
     title: "Practice", instructorId: 1, startTime: "2026-11-23T10:00:00Z"
   }).expect(201);
-  const sessionId = created.body.id;
+  const sessionId = created.body.data.id;
   const post = (event, id = sessionId) => request(app).post("/broadcast").send({ sessionId: id, event });
   await post("unknown").expect(400);
   await post("session:started", "missing").expect(404);

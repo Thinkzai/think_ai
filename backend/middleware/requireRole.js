@@ -1,7 +1,6 @@
-const jwt = require('jsonwebtoken');
 const { roleSatisfies } = require("../config/roleHierarchy"); // Ensure this file exists, or handle role matching directly
 const { logAccessDenied } = require("../services/auditLogService");
-const { TOKEN_ALGORITHM, getTokenSecret, isDemoAuthEnabled } = require("../config/authConfig");
+const { getTokenSecret, isDemoAuthEnabled, verifyAccessToken } = require("../config/authConfig");
 
 function requireRole(allowedRoles) {
   return (req, res, next) => {
@@ -26,7 +25,7 @@ function requireRole(allowedRoles) {
         return res.status(503).json({ success: false, code: "AUTH_NOT_CONFIGURED", message: "Authentication is not configured on this server." });
       }
       try {
-        const decoded = jwt.verify(token, secret, { algorithms: [TOKEN_ALGORITHM] });
+        const decoded = verifyAccessToken(token, secret);
         req.user = decoded; // Attach decoded user info (id, email, role)
         req.thinkzAuthenticatedUser = decoded;
         userRole = req.user.role;

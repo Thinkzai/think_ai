@@ -18,6 +18,7 @@ module.exports = function requireStudioJwt(req, res, next) {
         req.user = {
             id: String(decoded.id || decoded.userId || decoded.sub),
             name: decoded.name || decoded.email || "Participant",
+            email: decoded.email,
             role: decoded.role || "Learner",
         };
         return next();

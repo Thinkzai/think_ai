@@ -74,6 +74,7 @@ async function* streamChat({ messages, maxTokens = 600, temperature = 0.3, signa
     const key = await resolveKey();
 
     if (key.startsWith("mock-")) {
+        // A placeholder key must never answer in production.
         if (process.env.NODE_ENV === "production") {
             throw new CopilotError(503, "COPILOT_NOT_CONFIGURED", "Configure a real Copilot provider before using this feature in production.");
         }

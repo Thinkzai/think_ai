@@ -17,8 +17,10 @@ const adminUsersRoutes = require("./routes/adminUsers");
 const roleRoutes = require("./routes/roleMatrix");
 
 const courseRoutes = require("./routes/courseRoutes");
+const courseCatalogRoutes = require("./routes/courseCatalogRoutes");
 const batchRoutes = require("./routes/batchRoutes");
 const enrollmentRoutes = require("./routes/enrollmentRoutes");
+const enrollmentApiRoutes = require("./routes/enrollmentApiRoutes");
 
 const moduleRoutes = require("./routes/moduleRoutes");
 const lessonRoutes = require("./routes/lessonRoutes");
@@ -26,6 +28,7 @@ const lessonProgressRoutes = require("./routes/lessonProgressRoutes");
 
 const certificateRoutes = require("./routes/certificateRoutes");
 const assessmentRoutes = require("./routes/assessmentRoutes");
+const assessmentApiRoutes = require("./routes/assessmentApiRoutes");
 const codeExecutionRoutes = require("./routes/codeExecutionRoutes");
 const attendanceRoutes = require("./routes/attendanceRoutes");
 const taRoutes = require("./routes/taRoutes");
@@ -85,7 +88,7 @@ app.use(
         // Payment webhook signatures are computed over the exact raw bytes,
         // so keep them for webhook routes only.
         verify: (req, res, buf) => {
-            if (req.originalUrl.includes("/payments/webhooks/")) {
+            if (req.originalUrl.includes("/payments/webhooks/") || req.originalUrl.startsWith("/api/webhooks/")) {
                 req.rawBody = Buffer.from(buf);
             }
         }
@@ -100,7 +103,8 @@ app.use(
 
 app.use(morgan("dev", {
     // Local signed PDF capabilities must not be recorded in URL logs.
-    skip: req => /^\/api\/lms\/certificates\/\d+\/pdf(?:\?|$)/.test(req.originalUrl)
+    // J23: load balancer health polls (/health/live, /health/ready) would flood the log.
+    skip: req => /^\/api\/lms\/certificates\/\d+\/pdf(?:\?|$)/.test(req.originalUrl) || /^\/health\/(?:live|ready)(?:\?|$)/.test(req.originalUrl)
 }));
 
 // ============================================================
@@ -164,7 +168,10 @@ const swaggerOptions = {
     },
 
     apis: [
-        "./routes/*.js"
+        "./routes/*.js",
+        // Payment routes live under src/ (Razorpay checkout + webhooks).
+        "./src/routes/paymentRoutes.js",
+        "./src/routes/paymentApiRoutes.js"
     ]
 };
 
@@ -207,12 +214,8 @@ app.get("/", (req, res) => {
     });
 });
 
-app.get("/health", (req, res) => {
-    return res.status(200).json({
-        status: "ok",
-        service: "think-ai-backend"
-    });
-});
+// J23: /health (dependency report), /health/live and /health/ready (ALB).
+app.use(require("./routes/healthRoutes"));
 
 // Same payload server.js serves while starting; "healthy" once the app is up.
 // When the app is used without server.js (tests), the boot steps never run,
@@ -234,7 +237,11 @@ app.get("/api/health", (req, res) => {
 require("./lms").installLms(app);
 
 app.use("/api/auth", authRoutes);
-app.use("/api/sessions", sessionRoutes);
+// J8: session routes declare "/sessions/..." paths, so mount at /api/v1 and /api
+// (served as /api/v1/sessions/... and /api/sessions/...). Previously this was
+// mounted at /api/sessions, which produced /api/sessions/sessions/... URLs.
+app.use("/api/v1", sessionRoutes);
+app.use("/api", sessionRoutes);
 // RBAC matrix admin API (J-04). Mounted before the other /api/admin routers.
 app.use("/api/admin/rbac", require("./routes/adminRbacRoutes"));
 app.use("/api/admin", adminUsersRoutes);
@@ -243,14 +250,24 @@ app.use("/api/admin", adminCodingQuestionRoutes);
 
 app.use("/api/roles", roleRoutes);
 
+// J9 catalog routes first, so /api/courses/search is not read as /:id.
+app.use("/api/courses", courseCatalogRoutes);
 app.use("/api/courses", courseRoutes);
 
 // Authenticated, account-scoped learner endpoints for the Android client.
+// J12 checkout (intent, status, discount, refund) before the older payment router.
+const paymentApi = require("./src/routes/paymentApiRoutes");
+app.use("/api/payments", paymentApi.router);
+app.use("/api/v1/payments", paymentApi.router);
+app.use("/api/webhooks", paymentApi.webhookRouter);
+
 app.use("/api/learner", require("./src/routes/learnerRoutes"));
 app.use("/api/search", require("./src/routes/searchRoutes"));
 
 app.use("/api/batches", batchRoutes);
 
+// J10 enrollment API first; the legacy router keeps PUT /:id and its aliases.
+app.use("/api/enrollments", enrollmentApiRoutes);
 app.use("/api/enrollments", enrollmentRoutes);
 
 app.use("/api/modules", moduleRoutes);
@@ -265,6 +282,8 @@ app.use("/api/certificates", certificateRoutes);
 // Prisma schema has no CertificateTemplate model, so every call would 500.
 // Mount it at /api/certificate-templates once that model + migration exist.
 
+// J11 questions/results/analytics first; CRUD stays in assessmentRoutes.
+app.use("/api/assessments", assessmentApiRoutes);
 app.use("/api/assessments", assessmentRoutes);
 
 app.use("/api/attendance", attendanceRoutes);
@@ -274,15 +293,43 @@ app.use("/api/instructor-controls", instructorControlRoutes);
 
 app.use("/api/code", codeExecutionRoutes);
 
-app.use("/api/sessions", sessionRoutes);
-
 app.use("/api/studio", studioRoutes);
 
 app.use("/api/audit-logs", auditLogRoutes);
 
+// J20 analytics first (dashboard, course-performance, enrollment-trends,
+// student-engagement, copilot-usage); the older router keeps its own paths.
+const analyticsApiRoutes = require("./routes/analyticsApiRoutes");
+app.use("/api/v1/analytics", analyticsApiRoutes);
+app.use("/api/analytics", analyticsApiRoutes);
 app.use("/api/analytics", analyticsRoutes);
 
+// J4: admin dashboard metrics (revenue, active learners, approvals, trend, activity).
+app.use("/api/dashboard", require("./routes/dashboardRoutes"));
+
+// J13 notification APIs. /api/v1 always needs a signed-in user; on /api the
+// J13 router only takes signed-in LMS callers and numeric ids, everything else
+// falls through to the older preference/forum routers unchanged.
+const notificationApi = require("./routes/notificationApiRoutes");
+app.use("/api/v1/notifications", notificationApi.v1Router);
+app.use("/api/notifications", notificationApi.sharedRouter);
+app.use("/api/v1/users", notificationApi.usersRouter);
+app.use("/api/users", notificationApi.usersRouter);
+// J17 user management (Admin; role from the database). On /api/users the older
+// forum mention search still answers callers who are not admins.
+const userManagementApi = require("./routes/userManagementRoutes");
+app.use("/api/v1/users", userManagementApi.v1Router);
+app.use("/api/users", userManagementApi.sharedRouter);
 app.use("/api/notifications", notificationPreferenceRoutes);
+
+// J14 forum APIs on the Postgres community tables. /api/forum is shared with the
+// community router, which in local mock mode serves an in-memory demo forum, so
+// J14 takes /api/forum only when the community itself runs on Postgres.
+const forumApi = require("./routes/forumApiRoutes");
+app.use("/api/v1/forum", forumApi.v1Router);
+if (process.env.NODE_ENV === "production" || process.env.COMMUNITY_STORAGE === "postgres") {
+    app.use("/api/forum", forumApi.sharedRouter);
+}
 
 app.use("/api/demo", demoRoutes);
 

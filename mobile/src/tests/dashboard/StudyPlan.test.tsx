@@ -40,7 +40,7 @@ test('a failure preserves the specific error and supports retry', async () => {
   mockRequest.mockRejectedValueOnce(new Error('Copilot is not available on this server yet.'));
   const view = render(<StudyPlan {...props} />);
   await view.findByText('Copilot is not available on this server yet.');
-  fireEvent.press(view.getByText('Retry study plan'));
+  fireEvent.press(view.getByText('Refresh study plan'));
   await waitFor(() => expect(view.getByText('1. Before assessment')).toBeTruthy());
 });
 

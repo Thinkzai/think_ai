@@ -35,7 +35,7 @@ export function StudyPlan({ userId, token, active = true, onSelect }: Props) {
     <AppButton title="Refresh study plan" variant="secondary" disabled={steps === undefined && !error} onPress={() => setRetry((count) => count + 1)} />
     {error ? <>
       <Message error text={error} />
-      <AppButton title="Retry study plan" onPress={() => setRetry((count) => count + 1)} />
+      
     </> : steps === undefined ? <Message text="Loading your study plan..." />
       : steps.length === 0 ? <Message text="Enroll in a course to get a study plan." /> : null}
     {steps?.map((step) => <View key={step.lessonId}>

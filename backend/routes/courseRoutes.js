@@ -1,6 +1,7 @@
 const express = require("express");
 
 const router = express.Router();
+const { optionalAuth } = require("../middleware/optionalAuth");
 const { authenticateToken, authorizeRoles } = require("../middleware/lmsLegacyAccess");
 
 
@@ -36,7 +37,7 @@ const {
  *       200:
  *         description: List of courses
  */
-router.get("/", getCourses);
+router.get("/", optionalAuth, getCourses);
 
 /**
  * @swagger
@@ -58,7 +59,7 @@ router.get("/", getCourses);
  *         description: Course not found
  */
 router.get("/:courseId/content", validateCourseParamId, getCourseContent);
-router.get("/:id", validateCourseId, getCourseById);
+router.get("/:id", optionalAuth, validateCourseId, getCourseById);
 
 /**
  * @swagger

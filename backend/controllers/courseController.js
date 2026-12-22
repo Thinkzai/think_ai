@@ -1,6 +1,11 @@
 const service =
     require("../services/courseService");
 
+// J9: staff see unpublished (INACTIVE) courses; learners and visitors do not.
+const STAFF_ROLES = new Set(["admin", "superadmin", "instructor", "ta"]);
+const canSeeUnpublished = (user) =>
+    STAFF_ROLES.has(String(user?.role || "").toLowerCase());
+
 
 /*
  * ----------------------------------------------------
@@ -101,7 +106,8 @@ const getCourses = async (
             await service.getAllCourses(
                 req.query.page,
                 req.query.limit,
-                req.query.search
+                req.query.search,
+                !canSeeUnpublished(req.user)
             );
 
 
@@ -149,7 +155,10 @@ const getCourseById = async (
             );
 
 
-        if (!course) {
+        if (
+            !course ||
+            (course.status !== "ACTIVE" && !canSeeUnpublished(req.user))
+        ) {
 
             return res.status(404).json({
 

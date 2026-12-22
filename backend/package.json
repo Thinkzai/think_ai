@@ -13,7 +13,7 @@
     "lint": "node --check server.js && node --check app.js",
     "build": "node --check server.js && node --check app.js",
     "test": "node --test auditLogService.test.js authFlow.test.js communityModeration.test.js discountCheckout.test.js discussionPerformance.test.js emailIntegration.test.js notificationPreferenceService.test.js realForumSeeding.test.js roleHierarchy.test.js roleMatrix.test.js",
-    "test:ci": "node --test assessmentCreate.test.js backendStartup.test.js auditLogService.test.js emailIntegration.test.js notificationPreferenceService.test.js roleHierarchy.test.js roleMatrix.test.js paymentEdgeCases.test.js",
+    "test:ci": "node --test backendStartup.test.js databaseInitialization.test.js bootPreload.test.js auditLogService.test.js emailIntegration.test.js notificationPreferenceService.test.js roleHierarchy.test.js roleMatrix.test.js paymentEdgeCases.test.js voiceRoutes.test.js assessmentCreate.test.js razorpayCheckout.test.js dashboard.test.js authJ7.test.js requireRole.test.js sessionsJ8.test.js coursesJ9.test.js enrollmentsJ10.test.js assessmentsJ11.test.js paymentsJ12.test.js notificationsJ13.test.js forumJ14.test.js usersJ17.test.js analyticsJ20.test.js healthJ23.test.js && npm run test:copilot",
     "test:lms": "node --test lms/tests/*.test.js",
     "test:lms:db": "node --test lms/tests/database.integration.js lms/tests/desktop-database.integration.js",
     "stress:lms": "node lms/scripts/stress.js",
@@ -73,7 +73,8 @@
     "swagger-ui-express": "^5.0.1",
     "twilio": "^6.3.0",
     "uuid": "^14.0.2",
-    "zod": "^3.24.2"
+    "zod": "^3.24.2",
+    "redis-forum-client": "npm:@redis/client@6.4.0"
   },
   "devDependencies": {
     "@apidevtools/swagger-parser": "^12.1.0",

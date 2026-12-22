@@ -14,7 +14,7 @@ const prisma = require("../../config/database");
 const { CopilotError } = require("./llmClient");
 
 const { createLessonContextPipeline, MAX_CONTEXT_BYTES } = require("./lessonContextPipeline");
-const CACHE_TTL_MS = Number(process.env.COPILOT_CONTEXT_TTL_MS) || 10 * 60 * 1000;
+const CACHE_TTL_MS = Number(process.env.COPILOT_CONTEXT_TTL_MS) || 60 * 60 * 1000;
 const { accessibleEnrollmentStatuses } = require("../../lms/enrollmentAccess");
 const STAFF = new Set(["ADMIN", "SUPERADMIN", "INSTRUCTOR", "TA"]);
 

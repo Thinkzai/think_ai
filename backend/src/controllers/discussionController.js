@@ -6,9 +6,20 @@ const forumSocket = require("../websocket/forumSocket");
 const moderationPolicy = require("../services/forum/moderationPolicy");
 const contentFilter = require("../services/forum/contentFilter");
 
-function list(req, res) {
-    const result = discussionService.listDiscussions(req.query, req.user ? req.user.id : null);
-    res.status(200).json({ success: true, data: result });
+function list(req, res, next) {
+    if (process.env.FORUM_REDIS_ENABLED !== "true") {
+        const result = discussionService.listDiscussions(req.query, req.user ? req.user.id : null);
+        return res.status(200).json({ success: true, data: result });
+    }
+    discussionService.listDiscussionsRedisCached(
+        req.query,
+        req.user ? req.user.id : null
+    )
+        .then(result => res.status(200).json({
+            success: true,
+            data: result
+        }))
+        .catch(next);
 }
 
 function getOne(req, res) {

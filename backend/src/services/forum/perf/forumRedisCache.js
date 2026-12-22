@@ -8,7 +8,7 @@
 // is the same — point REDIS_URL at a server to switch to the real client.
 // ============================================================
 
-const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
 const MAX_ENTRIES = 500;
 
 const HOT_THREADS_KEY = "forum:hot-threads";
@@ -110,11 +110,20 @@ class MemoryTtlCache {
 // ------------------------------------------------------------
 
 function loadRedisClient() {
+    // Shared Forum caching is opt-in for isolated QA.
+    if (process.env.FORUM_REDIS_ENABLED !== "true") return null;
     try {
         // Optional dependency — not installed in the demo backend.
-        const { createClient } = require("redis");
+        const { createClient } = require("redis-forum-client");
         if (!process.env.REDIS_URL) return null;
-        const client = createClient({ url: process.env.REDIS_URL });
+        const client = createClient({
+            url: process.env.REDIS_URL,
+            disableOfflineQueue: true,
+            socket: {
+                connectTimeout: 1000,
+                reconnectStrategy: false,
+            },
+        });
         client.on("error", () => { /* fallback to memory --- never crash */ });
         client.connect?.().catch(() => {});
         return client;
@@ -155,40 +164,105 @@ function createMemoryFacade(ttlMs) {
 // connection the sync CUD path is intentionally unavailable (use the async
 // API), so sync reads miss and sync writes are a no-op.
 function createRedisFacade(client, ttlMs) {
+    const fallback = createMemoryFacade(ttlMs);
+
+    async function removeMatching(pattern) {
+        let removed = 0;
+
+        for await (const batch of client.scanIterator({
+            MATCH: pattern,
+            COUNT: 100
+        })) {
+            const keys = Array.isArray(batch)
+                ? batch
+                : [batch];
+
+            if (keys.length) {
+                removed += await client.del(keys);
+            }
+        }
+
+        return removed;
+    }
+
+    async function safe(redisOperation, memoryOperation) {
+        if (!client.isReady) {
+            return memoryOperation();
+        }
+
+        try {
+            return await redisOperation();
+        } catch (error) {
+            console.warn("[forum-cache] Redis unavailable; using memory fallback");
+            return memoryOperation();
+        }
+    }
+
     return {
         mode: "redis",
-        async get(key) {
-            const raw = await client.get(key);
-            return raw === null || raw === undefined ? null : JSON.parse(raw);
+
+        get(key) {
+            return safe(
+                async () => {
+                    const raw = await client.get(key);
+                    return raw == null ? null : JSON.parse(raw);
+                },
+                () => fallback.get(key)
+            );
         },
-        async set(key, value, ttlSeconds) {
+
+        set(key, value, ttlSeconds) {
             const ttl = ttlSeconds || Math.ceil((ttlMs || CACHE_TTL_MS) / 1000);
-            await client.set(key, JSON.stringify(value), { EX: ttl });
-            return true;
+            return safe(
+                async () => {
+                    await client.set(key, JSON.stringify(value), { EX: ttl });
+                    return true;
+                },
+                () => fallback.set(key, value, ttl * 1000)
+            );
         },
+
         async del(key) {
-            await client.del(key);
-            return true;
+            await fallback.del(key);
+
+            return safe(
+                () => client.del(key).then(() => true),
+                () => true
+            );
         },
+
         async flush() {
-            await client.flushAll();
-            return true;
+            await fallback.flush();
+
+            return safe(
+                async () => {
+                    await removeMatching("forum:*");
+                    return true;
+                },
+                () => true
+            );
         },
+
         async delMatching(pattern) {
-            const keys = await client.keys(pattern);
-            if (keys.length > 0) {
-                await client.del(keys);
-            }
-            return keys.length;
+            const localRemoved =
+                await fallback.delMatching(pattern);
+
+            return safe(
+                () => removeMatching(pattern),
+                () => localRemoved
+            );
         },
-        getSync() {
-            return null; // sync CUD path unavailable over real Redis
+
+        getSync(key) {
+            return fallback.getSync(key);
         },
-        setSync() {
-            return false;
+
+        setSync(key, value) {
+            return fallback.setSync(key, value);
         },
-        delMatchingSync() {
-            return 0;
+
+        delMatchingSync(pattern) {
+            return fallback.delMatchingSync(pattern);
         },
     };
 }

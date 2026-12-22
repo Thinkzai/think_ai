@@ -13,6 +13,7 @@ const receiptService = require("../services/payments/receiptService");
 const paymentWebhookService = require("../services/payments/paymentWebhookService");
 const paymentConfirmationService = require("../services/payments/paymentConfirmationService");
 const paymentStatusStore = require("../services/payments/paymentStatusStore");
+const razorpayService = require("../services/payments/razorpayService");
 
 // ---------------------------------------------------------------------------
 // Payment webhooks (Stripe / Razorpay) + confirmation retry
@@ -64,7 +65,7 @@ function handleStripeWebhook(req, res) {
     return res.status(200).json({ received: true, ...result });
 }
 
-function handleRazorpayWebhook(req, res) {
+async function handleRazorpayWebhook(req, res) {
     const signature = req.headers["x-razorpay-signature"] || "";
 
     // Razorpay signs with a plain hex HMAC of the raw body, not Stripe's v1= format.
@@ -74,7 +75,123 @@ function handleRazorpayWebhook(req, res) {
     })) return;
 
     const result = paymentWebhookService.processRazorpayWebhook(req.body);
-    return res.status(200).json({ received: true, ...result });
+
+    // A first-time successful payment also enrolls the learner in the database
+    // (idempotent). Failures are reported but still acknowledged with 200 so
+    // Razorpay does not retry forever; the checkout verify call enrolls too.
+    let enrollment;
+    if (result.success && !result.duplicate) {
+        try {
+            enrollment = await razorpayService.enrollPaidLearner({
+                userId: result.normalized?.userId,
+                courseId: result.normalized?.courseId,
+            });
+        } catch (error) {
+            console.error("Razorpay webhook enrollment error:", error.message);
+            enrollment = { error: error.code || "ENROLLMENT_FAILED", message: error.message };
+        }
+    }
+    return res.status(200).json({ received: true, ...result, ...(enrollment ? { enrollment } : {}) });
+}
+
+/**
+ * Records a verified Razorpay payment so `GET /payments/:id/status` (polled by
+ * the mobile success screen) reports it as confirmed, by payment and order id.
+ */
+function recordRazorpayStatus(r) {
+    paymentStatusStore.recordConfirmation(
+        {
+            orderId: r.orderId,
+            courseId: String(r.courseId),
+            courseTitle: r.courseTitle,
+            amount: Number(r.amount || 0) / 100,
+            currency: r.currency || "INR",
+            email: r.email,
+        },
+        // The payment id is the transaction id shown on the receipt.
+        { success: true, confirmationId: r.paymentId }
+    );
+}
+
+function sendRazorpayError(res, error) {
+    if (error instanceof razorpayService.RazorpayError) {
+        return res.status(error.status).json({ success: false, code: error.code, message: error.message });
+    }
+    console.error("Razorpay checkout error:", error);
+    return res.status(500).json({ success: false, message: "Internal server error" });
+}
+
+/** POST /api/v1/payments/razorpay/order — Razorpay order for one course. */
+async function createRazorpayOrder(req, res) {
+    try {
+        const data = await razorpayService.createOrder({ userId: req.user?.id, courseId: req.body?.courseId });
+        return res.status(201).json({ success: true, data });
+    } catch (error) {
+        return sendRazorpayError(res, error);
+    }
+}
+
+/** POST /api/v1/payments/razorpay/verify — verify checkout and enroll. */
+async function verifyRazorpayPayment(req, res) {
+    try {
+        const body = req.body || {};
+        const data = await razorpayService.verifyPayment({
+            userId: req.user?.id,
+            orderId: body.razorpay_order_id,
+            paymentId: body.razorpay_payment_id,
+            signature: body.razorpay_signature,
+        });
+        recordRazorpayStatus(data);
+        return res.status(200).json({
+            success: true,
+            message: data.alreadyEnrolled ? "Payment verified; already enrolled" : "Payment verified; course unlocked",
+            data,
+        });
+    } catch (error) {
+        return sendRazorpayError(res, error);
+    }
+}
+
+/**
+ * POST /api/v1/payments/razorpay/callback — Razorpay redirect-mode result
+ * (form POST from the checkout page). Verifies, enrolls, then redirects to
+ * /razorpay/done?status=... which the mobile WebView watches for.
+ */
+async function razorpayCallback(req, res) {
+    const done = `${req.baseUrl}/razorpay/done`;
+    try {
+        const r = await razorpayService.handleCallback(req.body || {});
+        if (r.status === "success") recordRazorpayStatus(r);
+        const q = new URLSearchParams(
+            r.status === "success"
+                ? { status: "success", orderId: r.orderId, paymentId: r.paymentId, courseId: String(r.courseId), amount: String(r.amount), alreadyEnrolled: String(Boolean(r.alreadyEnrolled)) }
+                : { status: "failed", code: r.code, reason: r.reason, orderId: r.orderId }
+        );
+        return res.redirect(303, `${done}?${q}`);
+    } catch (error) {
+        console.error("Razorpay callback error:", error.message);
+        const q = new URLSearchParams({ status: "failed", code: error.code || "CALLBACK_ERROR", reason: error.message || "Payment could not be verified." });
+        return res.redirect(303, `${done}?${q}`);
+    }
+}
+
+/** GET /api/v1/payments/razorpay/done — plain result page after redirect mode. */
+function razorpayDone(req, res) {
+    const ok = req.query.status === "success";
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    res.status(200).type("html").send(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<body style="font-family:sans-serif;text-align:center;padding:40px 16px">
+<h2 style="color:${ok ? "#15803d" : "#b91c1c"}">${ok ? "Payment successful" : "Payment failed"}</h2>
+<p>${ok ? "Your course is unlocked. You can return to the app." : esc(req.query.reason)}</p></body>`);
+}
+
+/** GET /api/v1/payments/razorpay/config — public checkout settings (no secret). */
+function getRazorpayConfig(req, res) {
+    const config = razorpayService.getConfig();
+    return res.status(200).json({
+        success: true,
+        data: config ? { configured: true, keyId: config.keyId, mode: config.mode } : { configured: false },
+    });
 }
 
 /**
@@ -247,6 +364,9 @@ module.exports = {
     handleStripeWebhook,
     handleRazorpayWebhook,
     confirmPayment,
-    createIntent,
-    handleWebhook,
+    createRazorpayOrder,
+    verifyRazorpayPayment,
+    getRazorpayConfig,
+    razorpayCallback,
+    razorpayDone,
 };

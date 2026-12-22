@@ -1,5 +1,4 @@
-const jwt = require("jsonwebtoken");
-const { TOKEN_ALGORITHM, getTokenSecret, isDemoAuthEnabled } = require("../config/authConfig");
+const { getTokenSecret, isDemoAuthEnabled, verifyAccessToken } = require("../config/authConfig");
 
 function authenticateToken(req, res, next) {
   const authHeader = req.headers["authorization"];
@@ -14,11 +13,14 @@ function authenticateToken(req, res, next) {
     if (!secret) {
       return res.status(503).json({ success: false, code: "AUTH_NOT_CONFIGURED", message: "Authentication is not configured on this server." });
     }
-    jwt.verify(token, secret, { algorithms: [TOKEN_ALGORITHM] }, (err, user) => {
-      if (err) return res.status(401).json({ success: false, message: "Invalid or expired token" });
-      req.user = user;
-      next();
-    });
+    let user;
+    try {
+      user = verifyAccessToken(token, secret);
+    } catch {
+      return res.status(401).json({ success: false, message: "Invalid or expired token" });
+    }
+    req.user = user;
+    next();
   } else if (demoRole) {
     req.user = {
       id: demoUserId || "demo-user-1",

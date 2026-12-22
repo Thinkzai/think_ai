@@ -199,7 +199,8 @@ const buildUpdateData = (data) => {
 const getAllCourses = async (
     page = 1,
     limit = 10,
-    search = ""
+    search = "",
+    onlyPublished = false
 ) => {
 
     const parsedPage =
@@ -237,7 +238,8 @@ const getAllCourses = async (
     return repository.getAllCourses(
         skip,
         safeLimit,
-        normalizedSearch
+        normalizedSearch,
+        onlyPublished
     );
 };
 

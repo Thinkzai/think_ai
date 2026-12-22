@@ -1,7 +1,58 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import KPICard from '../../components/admin/KPICard';
+import {
+  getActiveLearners,
+  getEnrollmentTrend,
+  getPendingApprovals,
+  getRecentActivity,
+  getRevenueMtd,
+} from '../../api/dashboardApi';
+
+const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+
+/** Loads the 5 J4 dashboard metrics; each one fails independently. */
+function useDashboardMetrics() {
+  const [state, setState] = useState({ loading: true });
+
+  useEffect(() => {
+    let alive = true;
+    Promise.allSettled([
+      getRevenueMtd(),
+      getActiveLearners({ days: 30 }),
+      getPendingApprovals(),
+      getEnrollmentTrend({ days: 14 }),
+      getRecentActivity({ limit: 8 }),
+    ]).then((results) => {
+      if (!alive) return;
+      const [revenue, learners, pending, trend, activity] = results.map((r) =>
+        r.status === 'fulfilled' ? r.value?.data?.data ?? null : null
+      );
+      setState({ loading: false, revenue, learners, pending, trend, activity });
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  return state;
+}
+
+/** Builds a KPI card for one metric, with loading and unavailable states. */
+function metricKpi(label, metrics, data, toCard) {
+  if (metrics.loading) return { label, value: '...', change: 'Loading metrics...', positive: true };
+  if (!data) return { label, value: '\u2014', change: 'Could not load', positive: false };
+  return { label, ...toCard(data) };
+}
+
+function timeAgo(iso) {
+  const seconds = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (seconds < 60) return 'just now';
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+  return `${Math.floor(seconds / 86400)}d ago`;
+}
 import {
   fetchCourses,
   selectCourses,
@@ -15,6 +66,7 @@ export default function AdminDashboardHome() {
   const courses = useSelector(selectCourses) ?? [];
   const coursesLoading = useSelector(selectCoursesLoading);
   const pagination = useSelector(selectCoursesPagination);
+  const metrics = useDashboardMetrics();
 
   const totalCourses = pagination?.total ? pagination.total : courses.length;
 
@@ -36,10 +88,29 @@ export default function AdminDashboardHome() {
       change: coursesLoading ? 'Loading metrics...' : `${addedThisMonth} added this month`,
       positive: true,
     },
-    { label: 'Revenue (MTD)', value: '\u2014', change: 'Awaiting backend endpoint', positive: false },
-    { label: 'Active Learners', value: '\u2014', change: 'Awaiting backend endpoint', positive: false },
-    { label: 'Pending Approvals', value: '\u2014', change: 'Awaiting backend endpoint', positive: false },
+    metricKpi('Revenue (MTD)', metrics, metrics.revenue, (r) => ({
+      value: inr.format(r.amount),
+      change:
+        r.changePercent == null
+          ? `${r.payments} payment${r.payments === 1 ? '' : 's'} this month`
+          : `${r.changePercent >= 0 ? '+' : ''}${r.changePercent}% vs last month`,
+      positive: r.changePercent == null || r.changePercent >= 0,
+    })),
+    metricKpi('Active Learners', metrics, metrics.learners, (l) => ({
+      value: String(l.count),
+      change: `of ${l.totalLearners} learners, last ${l.windowDays} days`,
+      positive: true,
+    })),
+    metricKpi('Pending Approvals', metrics, metrics.pending, (p) => ({
+      value: String(p.count),
+      change: `${p.enrollments} enrollment${p.enrollments === 1 ? '' : 's'}, ${p.submissions} to grade`,
+      positive: p.count === 0,
+    })),
   ];
+
+  const trendPoints = metrics.trend?.points ?? [];
+  const trendMax = Math.max(1, ...trendPoints.map((p) => p.count));
+  const activity = metrics.activity ?? [];
 
   return (
     // Added pt-20 or pt-24 here to push the component down below the fixed header
@@ -92,26 +163,61 @@ export default function AdminDashboardHome() {
           <div className="lg:col-span-2 flex flex-col bg-white dark:bg-gradient-to-b dark:from-[#2b2b2b]/60 dark:to-[#212121]/80 backdrop-blur-2xl rounded-2xl p-5 md:p-6 border border-gray-200 dark:border-[#3f3f3f] shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.5)] min-h-[220px]">
             <div className="flex justify-between items-center mb-4 shrink-0">
               <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-purple-100">Enrollment Trend</h2>
-              <span className="px-2.5 py-1 rounded-md text-[10px] font-bold tracking-widest uppercase bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">Coming Soon</span>
+              <span className="px-2.5 py-1 rounded-md text-[10px] font-bold tracking-widest uppercase bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+                {metrics.trend ? `${metrics.trend.total} in ${metrics.trend.days} days` : 'Last 14 days'}
+              </span>
             </div>
-            <div className="flex-1 flex flex-col items-center justify-center text-gray-500 dark:text-purple-300/40 text-sm border-2 border-dashed border-gray-200 dark:border-purple-500/20 rounded-xl bg-gray-50 dark:bg-black/20 group hover:border-purple-500/40 transition-colors min-h-[140px]">
-              <svg className="w-8 h-8 sm:w-10 sm:h-10 mb-2 sm:mb-3 opacity-50 group-hover:opacity-85 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
-              </svg>
-              <p className="tracking-widest uppercase text-[10px] sm:text-xs font-semibold">Awaiting Telemetry Data</p>
-            </div>
+            {metrics.loading ? (
+              <div className="flex-1 min-h-[140px] rounded-xl bg-gray-100 dark:bg-black/20 animate-pulse" />
+            ) : !metrics.trend ? (
+              <div className="flex-1 flex items-center justify-center text-sm text-gray-500 dark:text-purple-300/50 min-h-[140px]">
+                Could not load the enrollment trend.
+              </div>
+            ) : (
+              <div className="flex-1 flex flex-col min-h-[140px]" data-testid="enrollment-trend">
+                <div className="flex-1 flex items-end gap-1 sm:gap-1.5">
+                  {trendPoints.map((p) => (
+                    <div key={p.date} className="flex-1 flex flex-col items-center justify-end h-full" title={`${p.date}: ${p.count}`}>
+                      <span className="text-[10px] text-gray-500 dark:text-purple-300/60 mb-1">{p.count || ''}</span>
+                      <div
+                        className="w-full rounded-t bg-purple-500/70 dark:bg-purple-400/70"
+                        style={{ height: `${Math.max(2, (p.count / trendMax) * 100)}%` }}
+                      />
+                    </div>
+                  ))}
+                </div>
+                <div className="flex justify-between mt-2 text-[10px] text-gray-500 dark:text-purple-300/50">
+                  <span>{trendPoints[0]?.date}</span>
+                  <span>{trendPoints[trendPoints.length - 1]?.date}</span>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-col bg-white dark:bg-gradient-to-b dark:from-[#2b2b2b]/60 dark:to-[#212121]/80 backdrop-blur-2xl rounded-2xl p-5 md:p-6 border border-gray-200 dark:border-[#3f3f3f] shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.5)] min-h-[220px]">
             <div className="flex justify-between items-center mb-4 shrink-0">
               <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-purple-100">Recent Activity</h2>
             </div>
-            <div className="flex-1 flex flex-col items-center justify-center text-gray-500 dark:text-purple-300/40 text-sm border-2 border-dashed border-gray-200 dark:border-purple-500/20 rounded-xl bg-gray-50 dark:bg-black/20 group hover:border-purple-500/40 transition-colors px-4 text-center min-h-[140px]">
-              <svg className="w-8 h-8 sm:w-10 sm:h-10 mb-2 sm:mb-3 opacity-50 group-hover:opacity-85 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <p className="tracking-widest uppercase text-[10px] sm:text-xs font-semibold">Activity Feed Offline</p>
-            </div>
+            {metrics.loading ? (
+              <div className="flex-1 min-h-[140px] rounded-xl bg-gray-100 dark:bg-black/20 animate-pulse" />
+            ) : !metrics.activity ? (
+              <div className="flex-1 flex items-center justify-center text-sm text-gray-500 dark:text-purple-300/50 min-h-[140px]">
+                Could not load recent activity.
+              </div>
+            ) : activity.length === 0 ? (
+              <div className="flex-1 flex items-center justify-center text-sm text-gray-500 dark:text-purple-300/50 min-h-[140px]">
+                No activity yet.
+              </div>
+            ) : (
+              <ul className="flex-1 space-y-3" data-testid="recent-activity">
+                {activity.map((item) => (
+                  <li key={item.id} className="flex items-start justify-between gap-3 text-sm">
+                    <span className="text-gray-800 dark:text-purple-100/90">{item.message}</span>
+                    <span className="shrink-0 text-xs text-gray-500 dark:text-purple-300/50">{timeAgo(item.at)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
       </div>

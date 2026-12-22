@@ -101,7 +101,7 @@ const adminRoutes = [
   ["get", "/api/assessments/admin/coding-questions/41"], ["put", "/api/assessments/admin/coding-questions/41"], ["delete", "/api/assessments/admin/coding-questions/41"],
   ["post", "/api/assessments/admin/coding-questions/41/test-cases"], ["get", "/api/assessments/admin/coding-questions/41/test-cases"],
   ["put", "/api/assessments/admin/coding-test-cases/51"], ["delete", "/api/assessments/admin/coding-test-cases/51"],
-  ["post", "/api/v1/sessions"], ["post", "/api/v1/sessions/1/start"],
+  ["post", "/api/v1/sessions/broadcast"],
 ];
 for (const [method, url] of adminRoutes) {
   test(`${method.toUpperCase()} ${url}: rejects anonymous and non-admin database roles before handler`, async () => {
@@ -114,6 +114,27 @@ for (const [method, url] of adminRoutes) {
     state.role = "aDmIn";
     assert.equal((await send(method, url)).status, 200);
     assert.equal(state.calls.length, 1);
+  });
+}
+// J8: instructors run live sessions, so create/start/end allow Admin and
+// Instructor (the controller then limits an instructor to sessions they host).
+const sessionStaffRoutes = [
+  ["post", "/api/v1/sessions"], ["post", "/api/v1/sessions/1/start"],
+  ["patch", "/api/v1/sessions/1/start"], ["patch", "/api/v1/sessions/1/end"],
+];
+for (const [method, url] of sessionStaffRoutes) {
+  test(`${method.toUpperCase()} ${url}: rejects anonymous, learner and TA roles before handler; allows admin and instructor`, async () => {
+    assert.equal((await send(method, url, {}, false)).status, 401);
+    for (const role of ["Learner", "TA", "Unknown"]) {
+      state.role = role;
+      assert.equal((await send(method, url)).status, 403, role);
+    }
+    assert.deepEqual(state.calls, []);
+    for (const role of ["Instructor", "aDmIn"]) {
+      state.role = role;
+      assert.equal((await send(method, url)).status, 200, role);
+    }
+    assert.equal(state.calls.length, 2);
   });
 }
 const codeBody = { submissionId: 31, questionId: 41, testCaseId: 51, language: "python", code: "print(1)" };
@@ -205,11 +226,17 @@ test("owned result responses never expose answer keys or hidden test input/outpu
   assert.ok(!JSON.stringify(response.body).includes("secret"));
   assert.ok(!JSON.stringify(response.body).includes("answer-key"));
 });
-test("session start has one protected registration and GET session routes keep existing behavior", async () => {
+test("session start has one protected registration; reading sessions and join tokens require sign-in (J8)", async () => {
   const starts = sessionRouter.stack.filter((layer) => layer.route?.path === "/sessions/:id/start");
   assert.equal(starts.length, 1);
-  assert.equal((await send("get", "/api/v1/sessions", {}, false)).status, 200);
-  assert.equal((await send("get", "/api/v1/sessions/1/join-token", {}, false)).status, 200);
+  for (const [method, url] of [
+    ["get", "/api/v1/sessions"], ["get", "/api/v1/sessions/1"], ["get", "/api/v1/sessions/1/recording"],
+    ["post", "/api/v1/sessions/1/join-token"], ["get", "/api/v1/sessions/1/join-token"], ["post", "/api/v1/sessions/1/attendance"],
+  ]) {
+    assert.equal((await send(method, url, {}, false)).status, 401, `anonymous ${method} ${url}`);
+    state.role = "Learner";
+    assert.equal((await send(method, url)).status, 200, `learner ${method} ${url}`);
+  }
 });
 for (const [method, route, envName, header, handlerName] of [
   ["put", "/api/code/callback", "JUDGE0_CALLBACK_SECRET", "x-judge0-callback-secret", "gradingCallback"],

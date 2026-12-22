@@ -36,6 +36,7 @@ export type RootStackParamList = {
   Bookmarks: undefined;
   Moderation: undefined;
   Checkout: { courseId?: string; formValues?: Record<string, unknown> } | undefined;
+  RazorpayCheckout: { courseId: string; courseTitle?: string };
   // Day 3 — Manjunath assigned pages.
   PaymentSuccess:
     | {

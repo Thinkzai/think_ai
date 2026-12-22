@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { loginApi, registerApi, getCurrentUserApi } from "../../api/authApi";
+import { loginApi, registerApi, getCurrentUserApi, logoutApi } from "../../api/authApi";
 import api from "../../api/axios";
 
 const token = localStorage.getItem("token");
@@ -22,6 +22,8 @@ export const loginUser = createAsyncThunk(
       const userVal = payload.user?.user || payload.user || payload; 
 
       if (tokenVal) localStorage.setItem("token", tokenVal);
+      // J7: keep the refresh token so logout can end the server session.
+      if (payload.refreshToken) localStorage.setItem("refreshToken", payload.refreshToken);
       return { token: tokenVal, user: userVal };
     } catch (err) {
       // ✅ Check both .message and .error to match backend response structures
@@ -41,6 +43,8 @@ export const registerUser = createAsyncThunk(
       const userVal = payload.user;
 
       if (tokenVal) localStorage.setItem("token", tokenVal);
+      // J7: keep the refresh token so logout can end the server session.
+      if (payload.refreshToken) localStorage.setItem("refreshToken", payload.refreshToken);
       return { token: tokenVal, user: userVal };
     } catch (err) {
       return rejectWithValue(err.response?.data?.message || err.message || "Registration failed");
@@ -68,11 +72,12 @@ const authSlice = createSlice({
   name: "auth",
   initialState,
   reducers: {
-    logout(state) {
+    sessionCleared(state) {
       state.user = null;
       state.token = null;
       state.isAuthenticated = false;
       localStorage.removeItem("token");
+      localStorage.removeItem("refreshToken");
     },
     clearAuthError(state) {
       state.error = null;
@@ -150,7 +155,16 @@ export const resetPassword = createAsyncThunk(
   }
 );
 
-export const { logout, clearAuthError } = authSlice.actions;
+export const { sessionCleared, clearAuthError } = authSlice.actions;
+
+// J7: tell the server to revoke this session, then clear it locally right away
+// (the UI never waits for the network to sign out).
+export const logout = () => (dispatch) => {
+  const token = localStorage.getItem("token");
+  const refreshToken = localStorage.getItem("refreshToken");
+  if (token || refreshToken) logoutApi({ token, refreshToken }).catch(() => {});
+  dispatch(sessionCleared());
+};
 
 export const selectUser = (state) => state.auth.user;
 export const selectIsAuthenticated = (state) => state.auth.isAuthenticated;

@@ -36,7 +36,7 @@ const TARGETS = [
 ].map(([file, min]) => [file, OVERRIDE || min]);
 
 const files = fs.readdirSync(testDir).filter((f) => f.endsWith(".test.js")).map((f) => path.join("test", "copilot", f));
-const run = spawnSync(process.execPath, ["--test", "--experimental-test-coverage", "--test-concurrency=1", ...files], {
+const run = spawnSync(process.execPath, ["--test", "--test-reporter=tap", "--experimental-test-coverage", "--test-concurrency=1", ...files], {
     cwd: root,
     encoding: "utf8",
     maxBuffer: 64 * 1024 * 1024,

@@ -25,6 +25,9 @@ async function connectDB() {
     }
 }
 
-connectDB();
+// Node test workers stub this client in memory; importing it must not start a
+// real database connection or terminate the worker before those stubs run.
+// Normal application startup still connects and fails fast on database errors.
+if (!process.env.NODE_TEST_CONTEXT) connectDB();
 
 module.exports = prisma;

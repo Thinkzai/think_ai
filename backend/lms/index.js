@@ -45,7 +45,17 @@ function installLms(app) {
       return next();
     if (
       (req.method === "GET" && /^\/courses(?:\/\d+)?\/?$/.test(req.path)) ||
-      (req.method === "GET" && req.path.startsWith("/certificates/verify/"))
+      // J9 catalog reads: search, modules and lessons under a course. The
+      // course catalog router hides drafts and lesson content itself.
+      (req.method === "GET" &&
+        /^\/courses\/(?:search|\d+\/modules(?:\/\d+(?:\/lessons(?:\/\d+)?)?)?)\/?$/.test(req.path)) ||
+      (req.method === "GET" && req.path.startsWith("/certificates/verify/")) ||
+      // J10: learners read their own enrollments and sync their own payments;
+      // the enrollment API checks ownership. Writes stay Admin-only there.
+      (req.method === "GET" && /^\/enrollments(?:\/\d+|\/user\/\d+)?\/?$/.test(req.path)) ||
+      (req.method === "POST" && /^\/enrollments\/sync\/?$/.test(req.path)) ||
+      // J11: learners read their own results; the route checks enrollment.
+      (req.method === "GET" && /^\/assessments\/\d+\/results\/?$/.test(req.path))
     )
       return next();
     // These legacy learner routes enforce identity + enrollment/attempt ownership
