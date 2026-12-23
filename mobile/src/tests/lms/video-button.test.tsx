@@ -7,12 +7,10 @@ let mockVideoUrl = 'https://media.example.invalid/video.mp4';
 jest.mock('@/lms/LmsProvider', () => ({ useLms: () => ({ session: { userId: 'learner', token: 'token' }, online: true }) }));
 jest.mock('@/lms/api', () => ({ lmsApi: { note: jest.fn(async () => ({ text: '' })), saveNote: jest.fn() } }));
 jest.mock('@/lms/HostedVideo', () => ({ HostedVideo: () => null }));
-jest.mock('expo-av', () => {
+jest.mock('expo-video', () => {
   const React = require('react'); const { View } = require('react-native');
-  return { ResizeMode: { CONTAIN: 'contain' }, Video: React.forwardRef((_props: any, ref: any) => {
-    React.useImperativeHandle(ref, () => ({ pauseAsync: mockPause }));
-    return React.createElement(View);
-  }) };
+  const player = { pause: () => mockPause(), currentTime: 0, timeUpdateEventInterval: 0, addListener: () => ({ remove: jest.fn() }) };
+  return { useVideoPlayer: (_source: string, setup: (value: typeof player) => void) => { setup(player); return player; }, VideoView: (props: any) => React.createElement(View, props) };
 });
 jest.mock('@/hooks/useCoursePlayer', () => ({ useCoursePlayer: () => {
   const first = { id: 1, title: 'Python Introduction Video', videoUrl: mockVideoUrl };

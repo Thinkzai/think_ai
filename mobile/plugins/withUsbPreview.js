@@ -2,7 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const { withAndroidManifest, withDangerousMod } = require("@expo/config-plugins");
 
-// Only the usb-preview EAS profile enables this local testing configuration.
+// USB testing profiles enable this local-only network configuration.
 module.exports = function withUsbPreview(config) {
   if (process.env.LOCAL_USB_TEST !== "1") return config;
   config.name = "ThinkZai USB Test";
