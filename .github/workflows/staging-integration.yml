@@ -1,0 +1,34 @@
+name: Staging Integration
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Thinkz AI CI"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  staging-health:
+    name: Trusted staging health check
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      STAGING_URL: ${{ vars.STAGING_API_URL }}
+    steps:
+      # Do not check out PR code or download artifacts in this trusted workflow.
+      - name: Verify staging health over HTTPS
+        shell: bash
+        run: |
+          if [[ ! "$STAGING_URL" =~ ^https://[a-zA-Z0-9.-]+(:[0-9]+)?/?$ ]]; then
+            echo "ERROR: Set STAGING_API_URL to the approved HTTPS staging origin."
+            exit 1
+          fi
+          STAGING_URL="${STAGING_URL%/}"
+          STATUS="$(curl --silent --show-error --connect-timeout 10 --max-time 30 -o /dev/null -w '%{http_code}' "${STAGING_URL}/api/health" || true)"
+          echo "Staging /api/health HTTP status: ${STATUS}"
+          if [ "$STATUS" != "200" ]; then
+            echo "ERROR: Staging health check failed with status ${STATUS}"
+            exit 1
+          fi

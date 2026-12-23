@@ -20,6 +20,7 @@ router.patch("/sessions/:id/status", liveValidation.validateSessionId, liveContr
 router.post("/sessions/:id/jitsi-token", liveValidation.validateSessionId, liveController.createJitsiToken);
 
 // Messages
+router.patch("/sessions/:id/chat-access", liveValidation.validateSessionId, liveController.setChatDisabled);
 router.get("/sessions/:id/messages", liveValidation.validateSessionId, liveController.getMessages);
 router.post(
     "/sessions/:id/messages",

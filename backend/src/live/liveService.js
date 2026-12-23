@@ -44,7 +44,10 @@ function serializeSession(session) {
         title: session.title,
         hostId: session.hostId,
         status: session.status,
+        chatDisabled: Boolean(session.chatDisabled),
         scheduledAt: session.scheduledAt ? session.scheduledAt.toISOString() : null,
+        durationMinutes: session.durationMinutes ?? null,
+        participantCount: Array.isArray(session.participants) ? session.participants.length : 0,
         startedAt: session.startedAt ? session.startedAt.toISOString() : null,
         attendees: (session.attendees || []).map((attendee) => {
             const joinedAt = attendee.createdAt ? attendee.createdAt.toISOString() : null;
@@ -121,7 +124,7 @@ function listSessions() {
  * Explicitly creates a live session. Reads and joins never create rows, so an
  * unknown/deep-linked id can no longer materialize a synthetic demo session.
  */
-async function createSession(sessionId, user, { title, scheduledAt, status } = {}) {
+async function createSession(sessionId, user, { title, scheduledAt, status, durationMinutes, participants } = {}) {
     const id = assertStringId(sessionId, "Session id is required");
     const cleanTitle = String(title || "").trim();
     if (!cleanTitle) {
@@ -143,6 +146,13 @@ async function createSession(sessionId, user, { title, scheduledAt, status } = {
             throw error;
         }
     }
+    if (durationMinutes != null && (!Number.isInteger(durationMinutes) || durationMinutes < 1 || durationMinutes > 1440)) {
+        const error = new Error("Duration must be between 1 and 1440 minutes"); error.code = "VALIDATION"; throw error;
+    }
+    if (participants != null && (!Array.isArray(participants) || participants.length > 100 || participants.some((entry) => typeof entry !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entry.trim())))) {
+        const error = new Error("Enter up to 100 valid participant email addresses"); error.code = "VALIDATION"; throw error;
+    }
+    const cleanParticipants = [...new Set((participants || []).map((entry) => entry.trim().toLowerCase()))];
     const nextStatus = ["scheduled", "live", "ended"].includes(String(status || "").toLowerCase())
         ? String(status).toLowerCase()
         : "scheduled";
@@ -158,6 +168,8 @@ async function createSession(sessionId, user, { title, scheduledAt, status } = {
         hostId: String((user && user.id) || "system"),
         status: nextStatus,
         scheduledAt: parsedSchedule,
+        durationMinutes: durationMinutes ?? null,
+        participants: cleanParticipants,
     });
     return serializeSession(await repository.getSession(created.id));
 }
@@ -218,7 +230,8 @@ async function updateSessionStatus(sessionId, status, scheduledAt) {
     }
 
     await requireSession(id);
-    return serializeSession(await repository.updateSessionStatus(id, nextStatus, parsedSchedule));
+    await repository.updateSessionStatus(id, nextStatus, parsedSchedule);
+    return serializeSession(await repository.getSession(id));
 }
 
 function getMessages(sessionId) {
@@ -251,8 +264,31 @@ function sendMessage(sessionId, user, text) {
     const userId = String((user && user.id) || "guest");
     const userName = (user && user.name) || "Guest";
     return requireSession(id)
-        .then(() => repository.createMessage(id, { userId, userName, text: cleanText }))
+        .then((session) => {
+            if (session.chatDisabled) {
+                const error = new Error("Live Studio chat is disabled for this session");
+                error.code = "FORBIDDEN";
+                throw error;
+            }
+            return repository.createMessage(id, { userId, userName, text: cleanText });
+        })
         .then(serializeMessage);
+}
+
+async function setChatDisabled(sessionId, user, chatDisabled) {
+    const session = await requireSession(sessionId);
+    const role = String(user?.role || '').toUpperCase();
+    if (String(user?.id || '') !== String(session.hostId) && !['ADMIN', 'SUPERADMIN'].includes(role)) {
+        const error = new Error('Only the host or an admin can change chat access');
+        error.code = 'FORBIDDEN';
+        throw error;
+    }
+    if (typeof chatDisabled !== 'boolean') {
+        const error = new Error('chatDisabled must be a boolean');
+        error.code = 'VALIDATION';
+        throw error;
+    }
+    return serializeSession(await repository.updateChatDisabled(session.id, chatDisabled));
 }
 
 function deleteMessage(sessionId, user, messageId) {
@@ -365,6 +401,7 @@ function leaveBreakoutRoom(roomId, user) {
 }
 
 module.exports = {
+    setChatDisabled,
     serializeSession,
     serializePoll,
     getSession,

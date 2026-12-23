@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ApiError } from '@/api/http';
-import { listLiveSessions, type StudioSession } from '@/api/liveStudioApi';
+import { getLiveSession, listLiveSessions, type StudioSession } from '@/api/liveStudioApi';
 import { getInstructorControls, saveInstructorControls, type InstructorControls } from '@/api/staffApi';
 import type { ScreenProps } from '@/navigation/types';
 import { radii, spacing, typography } from '@/theme/tokens';
@@ -12,6 +12,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 
 import { checklistItems } from './staffStorage';
+import { ContentGeneratorModal } from './ContentGeneratorModal';
 
 const initialControls: InstructorControls = {
   muted: false,
@@ -20,7 +21,7 @@ const initialControls: InstructorControls = {
   recording: false,
 };
 
-export function InstructorControlsScreen({ route }: ScreenProps<'InstructorControls'>) {
+export function InstructorControlsScreen({ route, navigation }: ScreenProps<'InstructorControls'>) {
   const { palette } = useTheme();
   const styles = useThemedStyles(createStyles);
   const [sessions, setSessions] = useState<StudioSession[]>([]);
@@ -32,6 +33,11 @@ export function InstructorControlsScreen({ route }: ScreenProps<'InstructorContr
   const [notice, setNotice] = useState('Loading server-saved session preparation…');
   const [saving, setSaving] = useState(false);
   const [ready, setReady] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadVersion, setLoadVersion] = useState(0);
+  const [sessionDetail, setSessionDetail] = useState<StudioSession | null>(null);
+  const [summaryError, setSummaryError] = useState(false);
+  const [generatorOpen, setGeneratorOpen] = useState(false);
 
   const loadSessions = useCallback(async () => {
     setSessionsLoading(true);
@@ -58,16 +64,21 @@ export function InstructorControlsScreen({ route }: ScreenProps<'InstructorContr
     if (!sessionId) return;
     let cancelled = false;
     setReady(false);
+    setLoadFailed(false);
+    setSessionDetail(null);
+    setSummaryError(false);
+    void getLiveSession(sessionId).then((value) => { if (!cancelled) setSessionDetail(value); }).catch(() => { if (!cancelled) setSummaryError(true); });
     void (async () => {
       try {
         const value = await getInstructorControls(sessionId);
         if (cancelled) return;
         setDone(value.checklist);
         setControls(value.controls);
-        setNotice(value.updatedAt ? 'Loaded the shared server copy.' : 'Start the shared preparation checklist.');
+        setNotice(value.updatedAt ? 'Your checklist is up to date.' : 'Start your preparation checklist.');
       } catch (error) {
         if (cancelled) return;
         setNotice(error instanceof ApiError ? error.message : 'Could not load controls.');
+        setLoadFailed(true);
       } finally {
         if (!cancelled) setReady(true);
       }
@@ -75,18 +86,20 @@ export function InstructorControlsScreen({ route }: ScreenProps<'InstructorContr
     return () => {
       cancelled = true;
     };
-  }, [sessionId]);
+  }, [sessionId, loadVersion]);
 
   const persist = async (nextDone: string[], nextControls: InstructorControls, label: string) => {
     if (!sessionId) return;
+    const previousDone = done;
     setDone(nextDone);
     setControls(nextControls);
     setSaving(true);
     try {
       await saveInstructorControls(sessionId, nextDone, nextControls);
-      setNotice(`${label} saved for everyone on this session.`);
+      setNotice(`${label} saved for your account.`);
     } catch (error) {
-      setNotice(error instanceof ApiError ? error.message : 'Save failed. Tap the change again to retry.');
+      setDone(previousDone);
+      setNotice(error instanceof ApiError ? error.message : 'Save failed. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -97,19 +110,13 @@ export function InstructorControlsScreen({ route }: ScreenProps<'InstructorContr
     void persist(next, controls, 'Checklist');
   };
 
-  const toggle = (key: keyof InstructorControls, label: string) => {
-    const next = { ...controls, [key]: !controls[key] };
-    void persist(done, next, label);
-  };
-
   if (!sessionId) {
     return (
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe}>
         <ScrollView contentContainerStyle={styles.content}>
           <Text style={styles.title}>Instructor controls</Text>
           <Text style={styles.note}>
-            Choose the live class you want to prepare and manage. Controls are saved on the server for
-            everyone in that session.
+            Choose the live class you want to prepare and manage. Your checklist is saved to your account.
           </Text>
           {sessionError ? <Text style={styles.errorText}>{sessionError}</Text> : null}
           {sessionsLoading ? (
@@ -153,6 +160,10 @@ export function InstructorControlsScreen({ route }: ScreenProps<'InstructorContr
     );
   }
 
+  if (loadFailed) {
+    return <SafeAreaView style={styles.loading}><Text style={styles.errorText}>{notice}</Text><Pressable accessibilityRole="button" onPress={() => setLoadVersion((value) => value + 1)} style={styles.control}><Text style={styles.controlText}>Retry</Text></Pressable><Pressable accessibilityRole="button" onPress={() => setSessionId(null)} style={styles.secondary}><Text style={styles.secondaryText}>Choose another class</Text></Pressable></SafeAreaView>;
+  }
+
   const selected = sessions.find((item) => item.id === sessionId);
 
   return (
@@ -162,7 +173,7 @@ export function InstructorControlsScreen({ route }: ScreenProps<'InstructorContr
         <Text style={styles.note}>{saving ? 'Saving…' : notice}</Text>
         <View style={styles.sessionRow}>
           <Text style={styles.progress}>{selected ? selected.title : sessionId}</Text>
-          <Pressable onPress={() => setSessionId(null)} style={styles.secondary} accessibilityRole="button">
+          <Pressable disabled={saving} onPress={() => setSessionId(null)} style={styles.secondary} accessibilityRole="button" accessibilityState={{ disabled: saving }}>
             <Text style={styles.secondaryText}>Change class</Text>
           </Pressable>
         </View>
@@ -173,6 +184,8 @@ export function InstructorControlsScreen({ route }: ScreenProps<'InstructorContr
             key={item}
             onPress={() => toggleCheck(item)}
             style={styles.item}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: done.includes(item), disabled: saving }}
           >
             <Text style={done.includes(item) ? styles.done : styles.itemText}>
               {done.includes(item) ? '✓ ' : '○ '}
@@ -184,33 +197,20 @@ export function InstructorControlsScreen({ route }: ScreenProps<'InstructorContr
           {done.length} of {checklistItems.length} checks complete
         </Text>
         <Text style={styles.section}>Live controls</Text>
-        <View style={styles.grid}>
-          <Control
-            label={controls.muted ? 'Unmute all' : 'Mute all'}
-            onPress={() => toggle('muted', 'Mute all')}
-          />
-          <Control
-            label={controls.chatDisabled ? 'Enable chat' : 'Disable chat'}
-            onPress={() => toggle('chatDisabled', 'Chat')}
-          />
-          <Control
-            label={controls.spotlight ? 'Remove spotlight' : 'Spotlight speaker'}
-            onPress={() => toggle('spotlight', 'Spotlight')}
-          />
-          <Control
-            label={controls.recording ? 'Stop recording' : 'Start recording'}
-            onPress={() => toggle('recording', 'Recording')}
-          />
-        </View>
+        <Text style={styles.note}>Use the meeting room for live moderator actions. Availability depends on your Jitsi permissions and server configuration.</Text>
+        <Control label="Open live class" onPress={() => navigation.navigate('LiveStudio', { sessionId })} />
+        <Text style={styles.section}>Content generator</Text>
+        <Control label="Generate a content draft" onPress={() => setGeneratorOpen(true)} />
         <Text style={styles.section}>Post-session summary</Text>
         <View style={styles.summary}>
-          <Text style={styles.summaryText}>Attendance: available in the attendance register</Text>
-          <Text style={styles.summaryText}>Grading: available in the grading queue</Text>
-          <Text style={styles.summaryText}>
-            Recording: {controls.recording ? 'recording in progress' : 'not started'}
-          </Text>
+          {summaryError ? <Text style={styles.errorText}>Could not load session details.</Text> : !sessionDetail ? <Text style={styles.summaryText}>Loading session details…</Text> : <>
+            <Text style={styles.summaryText}>Status: {sessionDetail.status}</Text>
+            <Text style={styles.summaryText}>Participants recorded: {sessionDetail.attendees.length}</Text>
+            <Text style={styles.summaryText}>Polls: {sessionDetail.polls.length} · Messages: {sessionDetail.messages.filter((item) => !item.deleted).length}</Text>
+          </>}
         </View>
       </ScrollView>
+      <ContentGeneratorModal visible={generatorOpen} onClose={() => setGeneratorOpen(false)} />
     </SafeAreaView>
   );
 }
@@ -218,7 +218,7 @@ export function InstructorControlsScreen({ route }: ScreenProps<'InstructorContr
 function Control({ label, onPress }: { label: string; onPress: () => void }) {
   const styles = useThemedStyles(createStyles);
   return (
-    <Pressable onPress={onPress} style={styles.control}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={styles.control}>
       <Text style={styles.controlText}>{label}</Text>
     </Pressable>
   );

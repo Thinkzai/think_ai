@@ -15,7 +15,9 @@ export type RbacMatrix = {
   roles: string[];
   permissions: string[];
   grants: Record<string, string[]>;
-  inheritance?: Record<string, string | null>;
+  inheritance: string[];
+  overrides: Record<string, Record<string, 'allow' | 'deny'>>;
+  effective: Record<string, string[]>;
 };
 
 export type GradingSubmission = {
@@ -27,7 +29,11 @@ export type GradingSubmission = {
   totalMarks: number;
   feedback: string | null;
   submittedAt: string;
+  gradingDeadline?: string | null;
   status: string;
+  codingAnswers?: Array<{ code: string; language: string; question: string }>;
+  aiAssisted?: boolean;
+  suggestedMcqScore?: number | null;
 };
 
 export function getAttendanceRegister(sessionDate: string, sessionTitle: string) {
@@ -59,8 +65,16 @@ export function getRbacMatrix() {
     roles: response.roles as string[],
     permissions: response.permissions as string[],
     grants: response.grants as Record<string, string[]>,
-    inheritance: response.inheritance as Record<string, string | null> | undefined,
+    inheritance: Array.isArray(response.inheritance) ? response.inheritance as string[] : [],
+    overrides: (response.overrides ?? {}) as RbacMatrix['overrides'],
+    effective: (response.effective ?? {}) as RbacMatrix['effective'],
   }));
+}
+
+export function saveRbacOverride(role: string, permission: string, effect: 'allow' | 'deny' | null) {
+  return apiRequest(`/roles/${encodeURIComponent(role)}/overrides/${encodeURIComponent(permission)}`, {
+    method: 'PUT', body: { effect },
+  });
 }
 
 export function saveRbacPermission(role: string, permission: string, granted: boolean) {
@@ -74,14 +88,18 @@ export function getGradingQueue() {
   return apiData<GradingSubmission[]>('/ta/grading-queue');
 }
 
-export function gradeSubmission(submissionId: number, score: number, feedback: string) {
+export function setGradingDeadline(submissionId: number, gradingDeadline: string | null) {
+  return apiData<{ id: number; gradingDeadline: string | null }>(`/ta/submissions/${submissionId}/deadline`, { method: 'PATCH', body: { gradingDeadline } });
+}
+
+export function gradeSubmission(submissionId: number, score: number, feedback: string, aiAssisted = false) {
   return apiData<GradingSubmission>(`/ta/submissions/${submissionId}/grade`, {
     method: 'PATCH',
-    body: { score, feedback },
+    body: { score, feedback, aiAssisted },
   });
 }
 
-export function bulkGradeSubmissions(submissions: Array<{ id: number; score: number; feedback: string }>) {
+export function bulkGradeSubmissions(submissions: Array<{ id: number; score: number; feedback: string; aiAssisted?: boolean }>) {
   return apiData<GradingSubmission[]>('/ta/submissions/bulk-grade', { method: 'POST', body: { submissions } });
 }
 

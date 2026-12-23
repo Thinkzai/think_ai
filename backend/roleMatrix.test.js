@@ -71,6 +71,17 @@ test("PATCH /api/roles/:role/permissions/:permission grants a permission", async
   });
 });
 
+test("PATCH rejects a missing or non-boolean grant instead of revoking access", async () => {
+  await withServer(async (base) => {
+    for (const payload of [{}, { granted: 'false' }, { granted: null }]) {
+      const res = await fetch(`${base}/api/roles/Learner/permissions/view_courses`, {
+        method: 'PATCH', headers: { 'x-demo-role': 'Admin', 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+      });
+      assert.equal(res.status, 400);
+    }
+  });
+});
+
 test("PATCH /api/roles/:role/permissions/:permission returns 404 for unknown role", async () => {
   await withServer(async (base) => {
     const res = await fetch(`${base}/api/roles/Nonexistent/permissions/view_courses`, {

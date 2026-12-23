@@ -27,6 +27,9 @@ const notFound = (res, error) =>
  */
 router.patch("/:role/permissions/:permission", requireRole(["Admin"]), (req, res) => {
   const { role, permission } = req.params;
+  if (typeof req.body?.granted !== "boolean") {
+    return res.status(400).json({ success: false, code: "VALIDATION_ERROR", message: "granted must be a boolean" });
+  }
   const result = permissionService.setGrant(role, permission, req.body?.granted, req.user.role);
   if (result.error) return notFound(res, result.error);
   res.status(200).json({ success: true, ...result });
