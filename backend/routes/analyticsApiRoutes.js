@@ -64,7 +64,7 @@ router.get("/course-performance", ...staff, c.coursePerformance);
  *       - { in: query, name: interval, schema: { type: string, enum: [day, week, month], default: day } }
  *       - { in: query, name: courseId, schema: { type: integer } }
  *     responses:
- *       200: { description: Series, totals and top courses }
+ *       200: { description: "Series, totals and top courses" }
  *       400: { description: Invalid range or too many points }
  */
 router.get("/enrollment-trends", ...staff, c.enrollmentTrends);

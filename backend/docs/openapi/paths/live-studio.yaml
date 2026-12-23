@@ -1,0 +1,264 @@
+# J24: Live Studio (Jitsi classroom: sessions, chat, polls, breakout rooms).
+# Served at /api/studio and /api/live-studio (same router). Every call needs a signed-in user.
+paths:
+  /api/studio/sessions:
+    get:
+      summary: List live studio sessions - signed in
+      tags: [Live Studio]
+      security: [{ bearerAuth: [] }]
+      responses:
+        200:
+          description: Sessions
+          content:
+            application/json:
+              example: { success: true, data: [{ id: 1, title: "React hooks Q&A", status: "SCHEDULED", scheduledAt: "2026-12-23T10:00:00.000Z", instructorId: "3" }] }
+        401: { $ref: "#/components/responses/Unauthorized" }
+    post:
+      summary: Create a live studio session - Instructor, Admin
+      tags: [Live Studio]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: { type: string, example: "React hooks Q&A" }
+                scheduledAt: { type: string, format: date-time, example: "2026-12-23T10:00:00.000Z" }
+                status: { type: string, enum: [SCHEDULED, LIVE, ENDED], example: SCHEDULED }
+      responses:
+        201:
+          description: Created
+          content:
+            application/json:
+              example: { success: true, data: { id: 7, title: "React hooks Q&A", status: "SCHEDULED", scheduledAt: "2026-12-23T10:00:00.000Z" } }
+        400: { $ref: "#/components/responses/BadRequest" }
+        401: { $ref: "#/components/responses/Unauthorized" }
+        403: { $ref: "#/components/responses/Forbidden" }
+  /api/studio/sessions/{id}:
+    get:
+      summary: Get one live studio session - signed in
+      tags: [Live Studio]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/IdPath" }]
+      responses:
+        200:
+          description: Session
+          content:
+            application/json:
+              example: { success: true, data: { id: 7, title: "React hooks Q&A", status: "LIVE", participants: 18 } }
+        400: { $ref: "#/components/responses/BadRequest" }
+        401: { $ref: "#/components/responses/Unauthorized" }
+        404: { $ref: "#/components/responses/NotFound" }
+  /api/studio/sessions/{id}/join:
+    post:
+      summary: Join a live studio session - signed in
+      tags: [Live Studio]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/IdPath" }]
+      responses:
+        200:
+          description: Joined; returns the session with the participant list
+          content:
+            application/json:
+              example: { success: true, data: { sessionId: 7, joined: true } }
+        401: { $ref: "#/components/responses/Unauthorized" }
+        404: { $ref: "#/components/responses/NotFound" }
+        409: { $ref: "#/components/responses/Conflict" }
+  /api/studio/sessions/{id}/status:
+    patch:
+      summary: Change session status (start / end / reschedule) - Instructor, Admin
+      tags: [Live Studio]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/IdPath" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: { type: string, enum: [SCHEDULED, LIVE, ENDED], example: LIVE }
+                scheduledAt: { type: string, format: date-time }
+      responses:
+        200:
+          description: Updated session
+          content:
+            application/json:
+              example: { success: true, data: { id: 7, status: "LIVE" } }
+        400: { $ref: "#/components/responses/BadRequest" }
+        401: { $ref: "#/components/responses/Unauthorized" }
+        403: { $ref: "#/components/responses/Forbidden" }
+        404: { $ref: "#/components/responses/NotFound" }
+  /api/studio/sessions/{id}/jitsi-token:
+    post:
+      summary: Jitsi meeting token for the signed-in user (moderator for Instructor/Admin) - signed in
+      tags: [Live Studio]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/IdPath" }]
+      responses:
+        200:
+          description: Token and room name
+          content:
+            application/json:
+              example: { success: true, data: { token: "eyJhbGciOi…", room: "thinkz-session-7", domain: "meet.thinkzai.com", moderator: false } }
+        401: { $ref: "#/components/responses/Unauthorized" }
+        404: { $ref: "#/components/responses/NotFound" }
+        503: { $ref: "#/components/responses/ServiceUnavailable" }
+  /api/studio/sessions/{id}/messages:
+    get:
+      summary: Chat messages of a session - signed in
+      tags: [Live Studio]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/IdPath" }]
+      responses:
+        200:
+          description: Messages, oldest first
+          content:
+            application/json:
+              example: { success: true, data: [{ id: 41, userId: "13", userName: "Demo Learner", text: "Can you share the slides?", createdAt: "2026-12-23T10:05:00.000Z" }] }
+        401: { $ref: "#/components/responses/Unauthorized" }
+    post:
+      summary: Send a chat message - signed in
+      tags: [Live Studio]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/IdPath" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [text], properties: { text: { type: string, example: "Can you share the slides?" } } }
+      responses:
+        201:
+          description: Message stored and broadcast to the room
+          content:
+            application/json:
+              example: { success: true, data: { id: 42, text: "Can you share the slides?", userName: "Demo Learner" } }
+        400: { $ref: "#/components/responses/BadRequest" }
+        401: { $ref: "#/components/responses/Unauthorized" }
+  /api/studio/sessions/{id}/messages/{messageId}:
+    delete:
+      summary: Delete a chat message (own message, or any as Instructor/Admin) - signed in
+      tags: [Live Studio]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+        - { in: path, name: messageId, required: true, schema: { type: integer } }
+      responses:
+        200: { $ref: "#/components/responses/Ok" }
+        401: { $ref: "#/components/responses/Unauthorized" }
+        403: { $ref: "#/components/responses/Forbidden" }
+        404: { $ref: "#/components/responses/NotFound" }
+  /api/studio/sessions/{id}/polls:
+    post:
+      summary: Create a poll in the session - Instructor, Admin
+      tags: [Live Studio]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/IdPath" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question, options]
+              properties:
+                question: { type: string, example: "Which hook runs after render?" }
+                options: { type: array, minItems: 2, items: { type: string }, example: [useEffect, useMemo, useRef] }
+      responses:
+        201:
+          description: Poll created and pushed to participants
+          content:
+            application/json:
+              example: { success: true, data: { id: 5, question: "Which hook runs after render?", options: [{ id: 1, text: useEffect, votes: 0 }, { id: 2, text: useMemo, votes: 0 }] } }
+        400: { $ref: "#/components/responses/BadRequest" }
+        401: { $ref: "#/components/responses/Unauthorized" }
+        403: { $ref: "#/components/responses/Forbidden" }
+  /api/studio/polls/{pollId}/vote:
+    post:
+      summary: Vote in a poll (one vote per user) - signed in
+      tags: [Live Studio]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ in: path, name: pollId, required: true, schema: { type: integer } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [optionId], properties: { optionId: { type: integer, example: 1 } } }
+      responses:
+        200:
+          description: Updated tallies
+          content:
+            application/json:
+              example: { success: true, data: { id: 5, options: [{ id: 1, text: useEffect, votes: 12 }, { id: 2, text: useMemo, votes: 3 }] } }
+        400: { $ref: "#/components/responses/BadRequest" }
+        401: { $ref: "#/components/responses/Unauthorized" }
+        404: { $ref: "#/components/responses/NotFound" }
+        409: { $ref: "#/components/responses/Conflict" }
+  /api/studio/sessions/{id}/breakouts:
+    get:
+      summary: Breakout rooms of a session - signed in
+      tags: [Live Studio]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/IdPath" }]
+      responses:
+        200:
+          description: Rooms with members
+          content:
+            application/json:
+              example: { success: true, data: [{ id: 3, name: "Group A", members: ["13", "14"] }] }
+        401: { $ref: "#/components/responses/Unauthorized" }
+    post:
+      summary: Create a breakout room - Instructor, Admin
+      tags: [Live Studio]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/IdPath" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [name], properties: { name: { type: string, example: "Group A" } } }
+      responses:
+        201:
+          description: Room created
+          content:
+            application/json:
+              example: { success: true, data: { id: 3, name: "Group A", members: [] } }
+        400: { $ref: "#/components/responses/BadRequest" }
+        401: { $ref: "#/components/responses/Unauthorized" }
+        403: { $ref: "#/components/responses/Forbidden" }
+  /api/studio/breakouts/{roomId}/join:
+    post:
+      summary: Join a breakout room - signed in
+      tags: [Live Studio]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ in: path, name: roomId, required: true, schema: { type: integer } }]
+      responses:
+        200:
+          description: Joined
+          content:
+            application/json:
+              example: { success: true, data: { id: 3, name: "Group A", members: ["13"] } }
+        401: { $ref: "#/components/responses/Unauthorized" }
+        404: { $ref: "#/components/responses/NotFound" }
+  /api/studio/breakouts/{roomId}/leave:
+    post:
+      summary: Leave a breakout room (DELETE does the same) - signed in
+      tags: [Live Studio]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ in: path, name: roomId, required: true, schema: { type: integer } }]
+      responses:
+        200: { $ref: "#/components/responses/Ok" }
+        401: { $ref: "#/components/responses/Unauthorized" }
+        404: { $ref: "#/components/responses/NotFound" }
+    delete:
+      summary: Leave a breakout room - signed in
+      tags: [Live Studio]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ in: path, name: roomId, required: true, schema: { type: integer } }]
+      responses:
+        200: { $ref: "#/components/responses/Ok" }
+        401: { $ref: "#/components/responses/Unauthorized" }
+        404: { $ref: "#/components/responses/NotFound" }

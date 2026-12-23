@@ -303,7 +303,7 @@ router.get('/verify-email', authLimiter, verifyEmail);
  *     security:
  *       - bearerAuth: []
  *     responses:
- *       200: { description: Sent, or already verified }
+ *       200: { description: "Sent, or already verified" }
  *       401: { description: Not signed in }
  *       429: { description: Too many requests }
  */

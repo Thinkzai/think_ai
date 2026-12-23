@@ -1,0 +1,4220 @@
+{
+  "GET /": [
+    200,
+    {
+      "success": true,
+      "message": "Thinkz LMS Backend Running Successfully"
+    }
+  ],
+  "GET /api/admin/assessments/{assessmentId}/coding-questions": [
+    200,
+    {
+      "success": true,
+      "data": []
+    }
+  ],
+  "GET /api/admin/rbac/matrix": [
+    200,
+    {
+      "success": true,
+      "hierarchy": [
+        "Admin",
+        "Instructor"
+      ],
+      "permissions": [
+        "view_courses",
+        "edit_courses"
+      ],
+      "grants": {
+        "Admin": [
+          "view_courses",
+          "edit_courses"
+        ],
+        "Instructor": [
+          "view_courses",
+          "edit_courses"
+        ],
+        "Moderator": [
+          "view_courses",
+          "view_users"
+        ],
+        "TA": [
+          "view_courses",
+          "view_users"
+        ],
+        "Learner": [
+          "view_courses",
+          "view_assessments"
+        ]
+      },
+      "overrides": {},
+      "effective": {
+        "Admin": [
+          "view_courses",
+          "edit_courses"
+        ],
+        "Instructor": [
+          "view_courses",
+          "edit_courses"
+        ],
+        "Moderator": [
+          "view_courses",
+          "view_users"
+        ],
+        "TA": [
+          "view_courses",
+          "view_users"
+        ],
+        "Learner": [
+          "view_courses",
+          "view_assessments"
+        ]
+      },
+      "inheritance": [
+        "Admin",
+        "Instructor"
+      ],
+      "matrix": {
+        "Admin": {
+          "view_courses": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "edit_courses": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "delete_courses": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "view_users": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "edit_users": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "assign_roles": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "view_assessments": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "grade_assessments": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "view_audit_log": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "export_audit_log": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "manage_notifications": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "copilot:access": {
+            "allowed": true,
+            "source": "inherited",
+            "from": "Learner"
+          }
+        },
+        "Instructor": {
+          "view_courses": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "edit_courses": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "delete_courses": {
+            "allowed": false,
+            "source": "none"
+          },
+          "view_users": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "edit_users": {
+            "allowed": false,
+            "source": "none"
+          },
+          "assign_roles": {
+            "allowed": false,
+            "source": "none"
+          },
+          "view_assessments": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "grade_assessments": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "view_audit_log": {
+            "allowed": false,
+            "source": "none"
+          },
+          "export_audit_log": {
+            "allowed": false,
+            "source": "none"
+          },
+          "manage_notifications": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "copilot:access": {
+            "allowed": true,
+            "source": "inherited",
+            "from": "Learner"
+          }
+        },
+        "Moderator": {
+          "view_courses": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "edit_courses": {
+            "allowed": false,
+            "source": "none"
+          },
+          "delete_courses": {
+            "allowed": false,
+            "source": "none"
+          },
+          "view_users": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "edit_users": {
+            "allowed": false,
+            "source": "none"
+          },
+          "assign_roles": {
+            "allowed": false,
+            "source": "none"
+          },
+          "view_assessments": {
+            "allowed": false,
+            "source": "none"
+          },
+          "grade_assessments": {
+            "allowed": false,
+            "source": "none"
+          },
+          "view_audit_log": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "export_audit_log": {
+            "allowed": false,
+            "source": "none"
+          },
+          "manage_notifications": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "copilot:access": {
+            "allowed": false,
+            "source": "none"
+          }
+        },
+        "TA": {
+          "view_courses": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "edit_courses": {
+            "allowed": false,
+            "source": "none"
+          },
+          "delete_courses": {
+            "allowed": false,
+            "source": "none"
+          },
+          "view_users": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "edit_users": {
+            "allowed": false,
+            "source": "none"
+          },
+          "assign_roles": {
+            "allowed": false,
+            "source": "none"
+          },
+          "view_assessments": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "grade_assessments": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "view_audit_log": {
+            "allowed": false,
+            "source": "none"
+          },
+          "export_audit_log": {
+            "allowed": false,
+            "source": "none"
+          },
+          "manage_notifications": {
+            "allowed": true,
+            "source": "inherited",
+            "from": "Learner"
+          },
+          "copilot:access": {
+            "allowed": true,
+            "source": "inherited",
+            "from": "Learner"
+          }
+        },
+        "Learner": {
+          "view_courses": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "edit_courses": {
+            "allowed": false,
+            "source": "none"
+          },
+          "delete_courses": {
+            "allowed": false,
+            "source": "none"
+          },
+          "view_users": {
+            "allowed": false,
+            "source": "none"
+          },
+          "edit_users": {
+            "allowed": false,
+            "source": "none"
+          },
+          "assign_roles": {
+            "allowed": false,
+            "source": "none"
+          },
+          "view_assessments": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "grade_assessments": {
+            "allowed": false,
+            "source": "none"
+          },
+          "view_audit_log": {
+            "allowed": false,
+            "source": "none"
+          },
+          "export_audit_log": {
+            "allowed": false,
+            "source": "none"
+          },
+          "manage_notifications": {
+            "allowed": true,
+            "source": "direct"
+          },
+          "copilot:access": {
+            "allowed": true,
+            "source": "direct"
+          }
+        }
+      }
+    }
+  ],
+  "GET /api/admin/users": [
+    200,
+    {
+      "success": true,
+      "message": "Users retrieved successfully",
+      "data": [
+        {
+          "id": 13,
+          "name": "Demo Learner",
+          "email": "learner@example.com",
+          "role": "Learner",
+          "status": "active",
+          "createdAt": "2026-12-07T12:19:39.631Z",
+          "updatedAt": "2026-12-21T10:41:24.240Z"
+        },
+        {
+          "id": 8,
+          "name": "Kumar",
+          "email": "kumar@example.com",
+          "role": "Learner",
+          "status": "active",
+          "createdAt": "2026-12-07T10:42:59.520Z",
+          "updatedAt": "2026-12-07T10:42:59.520Z"
+        }
+      ]
+    }
+  ],
+  "GET /api/admin/users/{id}": [
+    200,
+    {
+      "success": true,
+      "message": "User retrieved successfully",
+      "data": {
+        "id": 13,
+        "name": "Demo Learner",
+        "email": "learner@example.com",
+        "role": "Learner",
+        "status": "active",
+        "createdAt": "2026-12-07T12:19:39.631Z",
+        "updatedAt": "2026-12-21T10:41:24.240Z"
+      }
+    }
+  ],
+  "GET /api/analytics/assessment": [
+    200,
+    {
+      "success": true,
+      "filters": {
+        "period": "DAILY",
+        "fromDate": null,
+        "toDate": null
+      },
+      "data": {
+        "totalSubmissions": 0,
+        "averageScore": 0,
+        "averagePercentage": 0,
+        "highestScore": 0,
+        "lowestScore": 0,
+        "passed": 0,
+        "failed": 0,
+        "passRate": 0
+      }
+    }
+  ],
+  "GET /api/analytics/course-completion": [
+    200,
+    {
+      "success": true,
+      "filters": {
+        "period": "DAILY",
+        "fromDate": null,
+        "toDate": null
+      },
+      "data": [
+        {
+          "courseId": 1,
+          "courseName": "Demo: Getting started with Thinkz AI",
+          "totalLessons": 2,
+          "totalEnrollments": 3,
+          "completedEnrollments": 0,
+          "completionRate": 0
+        },
+        {
+          "courseId": 2,
+          "courseName": "Razorpay Test Course",
+          "totalLessons": 0,
+          "totalEnrollments": 2,
+          "completedEnrollments": 0,
+          "completionRate": 0
+        }
+      ]
+    }
+  ],
+  "GET /api/analytics/course-enrollments": [
+    200,
+    {
+      "success": true,
+      "filters": {
+        "period": "DAILY",
+        "fromDate": null,
+        "toDate": null
+      },
+      "data": [
+        {
+          "courseId": 1,
+          "courseName": "Demo: Getting started with Thinkz AI",
+          "enrollments": 3
+        },
+        {
+          "courseId": 2,
+          "courseName": "Razorpay Test Course",
+          "enrollments": 2
+        }
+      ]
+    }
+  ],
+  "GET /api/analytics/enrollments": [
+    200,
+    {
+      "success": true,
+      "filters": {
+        "period": "DAILY",
+        "fromDate": null,
+        "toDate": null
+      },
+      "data": [
+        {
+          "date": "2026-11-23",
+          "enrollments": 1
+        },
+        {
+          "date": "2026-12-07",
+          "enrollments": 1
+        }
+      ]
+    }
+  ],
+  "GET /api/assessments": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": 10,
+          "title": "Demo MCQ check 18-12",
+          "description": null,
+          "type": "MCQ",
+          "totalMarks": 1,
+          "duration": 10,
+          "status": "INACTIVE",
+          "moduleId": 1,
+          "passPercentage": 60,
+          "maxAttempts": 3,
+          "createdAt": "2026-12-18T07:17:55.568Z",
+          "updatedAt": "2026-12-18T07:17:55.568Z",
+          "questions": [
+            {
+              "id": 9,
+              "title": null,
+              "questionText": "Which keyword inherits a class in Java?",
+              "questionType": "MCQ",
+              "difficulty": null,
+              "marks": 1,
+              "order": 1,
+              "problemStatement": null,
+              "inputFormat": null,
+              "outputFormat": null,
+              "constraints": null,
+              "explanation": null,
+              "examples": null,
+              "supportedLanguages": null,
+              "starterCode": null,
+              "assessmentId": 10,
+              "createdAt": "2026-12-18T07:17:55.568Z",
+              "updatedAt": "2026-12-18T07:17:55.568Z",
+              "options": [
+                {
+                  "id": 17,
+                  "optionText": "extends",
+                  "isCorrect": true,
+                  "questionId": 9,
+                  "createdAt": "2026-12-18T07:17:55.568Z"
+                },
+                {
+                  "id": 18,
+                  "optionText": "implements",
+                  "isCorrect": false,
+                  "questionId": 9,
+                  "createdAt": "2026-12-18T07:17:55.568Z"
+                }
+              ],
+              "codingTestCases": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "GET /api/assessments/{id}": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "id": 10,
+        "title": "Demo MCQ check 18-12",
+        "description": null,
+        "type": "MCQ",
+        "totalMarks": 1,
+        "duration": 10,
+        "status": "INACTIVE",
+        "moduleId": 1,
+        "passPercentage": 60,
+        "maxAttempts": 3,
+        "createdAt": "2026-12-18T07:17:55.568Z",
+        "updatedAt": "2026-12-18T07:17:55.568Z",
+        "questions": [
+          {
+            "id": 9,
+            "title": null,
+            "questionText": "Which keyword inherits a class in Java?",
+            "questionType": "MCQ",
+            "difficulty": null,
+            "marks": 1,
+            "order": 1,
+            "problemStatement": null,
+            "inputFormat": null,
+            "outputFormat": null,
+            "constraints": null,
+            "explanation": null,
+            "examples": null,
+            "supportedLanguages": null,
+            "starterCode": null,
+            "assessmentId": 10,
+            "createdAt": "2026-12-18T07:17:55.568Z",
+            "updatedAt": "2026-12-18T07:17:55.568Z",
+            "options": [
+              {
+                "id": 17,
+                "optionText": "extends",
+                "isCorrect": true,
+                "questionId": 9,
+                "createdAt": "2026-12-18T07:17:55.568Z"
+              },
+              {
+                "id": 18,
+                "optionText": "implements",
+                "isCorrect": false,
+                "questionId": 9,
+                "createdAt": "2026-12-18T07:17:55.568Z"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "GET /api/assessments/{id}/analytics": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "assessmentId": 10,
+        "title": "Demo MCQ check 18-12",
+        "type": "MCQ",
+        "totalMarks": 1,
+        "passPercentage": 60,
+        "questionCount": 1,
+        "attempts": {
+          "total": 0,
+          "scored": 0,
+          "byStatus": {}
+        },
+        "learners": {
+          "attempted": 0,
+          "scored": 0,
+          "passed": 0
+        },
+        "scores": {
+          "average": null,
+          "median": null,
+          "highest": null,
+          "lowest": null,
+          "passRate": null,
+          "passed": 0,
+          "failed": 0
+        },
+        "distribution": [
+          {
+            "range": "0-20",
+            "count": 0
+          },
+          {
+            "range": "20-40",
+            "count": 0
+          }
+        ],
+        "averageTimeSeconds": null,
+        "hardestQuestionIds": [],
+        "questions": [
+          {
+            "questionId": 9,
+            "questionType": "MCQ",
+            "text": "Which keyword inherits a class in Java?",
+            "marks": 1,
+            "attempts": 0,
+            "answered": 0,
+            "correct": 0,
+            "correctRate": null,
+            "avgMarks": null,
+            "options": [
+              {
+                "optionId": 17,
+                "text": "extends",
+                "isCorrect": true,
+                "picked": 0
+              },
+              {
+                "optionId": 18,
+                "text": "implements",
+                "isCorrect": false,
+                "picked": 0
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "POST /api/assessments/{id}/questions": [
+    201,
+    {
+      "success": true,
+      "message": "Question added",
+      "totalMarks": 2,
+      "data": {
+        "id": 14,
+        "title": null,
+        "questionText": "Which keyword creates a subclass in Java?",
+        "questionType": "MCQ",
+        "difficulty": null,
+        "marks": 2,
+        "order": 1,
+        "problemStatement": null,
+        "inputFormat": null,
+        "outputFormat": null,
+        "constraints": null,
+        "explanation": null,
+        "examples": null,
+        "supportedLanguages": null,
+        "starterCode": null,
+        "assessmentId": 13,
+        "createdAt": "2026-12-22T06:11:31.565Z",
+        "updatedAt": "2026-12-22T06:11:31.565Z",
+        "options": [
+          {
+            "id": 29,
+            "optionText": "extends",
+            "isCorrect": true,
+            "questionId": 14,
+            "createdAt": "2026-12-22T06:11:31.565Z"
+          },
+          {
+            "id": 30,
+            "optionText": "implements",
+            "isCorrect": false,
+            "questionId": 14,
+            "createdAt": "2026-12-22T06:11:31.565Z"
+          }
+        ],
+        "codingTestCases": []
+      }
+    }
+  ],
+  "DELETE /api/assessments/{id}/questions/{questionId}": [
+    200,
+    {
+      "success": true,
+      "message": "Question deleted",
+      "totalMarks": 0
+    }
+  ],
+  "PATCH /api/assessments/{id}/questions/{questionId}": [
+    200,
+    {
+      "success": true,
+      "message": "Question updated",
+      "totalMarks": 3,
+      "data": {
+        "id": 14,
+        "title": null,
+        "questionText": "Which keyword creates a subclass in Java?",
+        "questionType": "MCQ",
+        "difficulty": null,
+        "marks": 3,
+        "order": 1,
+        "problemStatement": null,
+        "inputFormat": null,
+        "outputFormat": null,
+        "constraints": null,
+        "explanation": null,
+        "examples": null,
+        "supportedLanguages": null,
+        "starterCode": null,
+        "assessmentId": 13,
+        "createdAt": "2026-12-22T06:11:31.565Z",
+        "updatedAt": "2026-12-22T06:11:31.606Z",
+        "options": [
+          {
+            "id": 29,
+            "optionText": "extends",
+            "isCorrect": true,
+            "questionId": 14,
+            "createdAt": "2026-12-22T06:11:31.565Z"
+          },
+          {
+            "id": 30,
+            "optionText": "implements",
+            "isCorrect": false,
+            "questionId": 14,
+            "createdAt": "2026-12-22T06:11:31.565Z"
+          }
+        ],
+        "codingTestCases": []
+      }
+    }
+  ],
+  "GET /api/assessments/{id}/results": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "assessmentId": 10,
+        "title": "Demo MCQ check 18-12",
+        "type": "MCQ",
+        "totalMarks": 1,
+        "passPercentage": 60,
+        "maxAttempts": 3,
+        "pagination": {
+          "page": 1,
+          "limit": 50,
+          "total": 0,
+          "totalPages": 0
+        },
+        "attempts": []
+      }
+    }
+  ],
+  "GET /api/assessments/{id}/submissions": [
+    200,
+    {
+      "success": true,
+      "data": []
+    }
+  ],
+  "GET /api/attendance/ta/attendance-report": [
+    200,
+    {
+      "success": true,
+      "data": []
+    }
+  ],
+  "GET /api/attendance/ta/register": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "enrollmentId": 1,
+          "studentName": "Test Student",
+          "studentEmail": "user1@example.com",
+          "courseTitle": "Demo: Getting started with Thinkz AI",
+          "status": "PRESENT",
+          "notes": ""
+        }
+      ]
+    }
+  ],
+  "GET /api/attendance/ta/report": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "attendance": {
+          "PRESENT": 0,
+          "TARDY": 0,
+          "ABSENT": 0,
+          "EXCUSED": 0,
+          "total": 0
+        },
+        "grading": {
+          "pending": 0,
+          "graded": 0,
+          "averagePercentage": null
+        },
+        "coursework": {
+          "activeModules": 1,
+          "activeAssessments": 0
+        }
+      }
+    }
+  ],
+  "GET /api/audit-logs": [
+    200,
+    {
+      "success": true,
+      "count": 0,
+      "data": []
+    }
+  ],
+  "POST /api/auth/forgot-password": [
+    200,
+    {
+      "success": true,
+      "message": "If an account exists for this email, a password reset link has been sent."
+    }
+  ],
+  "POST /api/auth/logout": [
+    200,
+    {
+      "success": true,
+      "message": "Logged out."
+    }
+  ],
+  "GET /api/auth/me": [
+    200,
+    {
+      "success": true,
+      "user": {
+        "id": 1,
+        "email": "admin@thinkzai.com",
+        "name": "System Administrator",
+        "role": "Admin",
+        "emailVerified": false
+      },
+      "data": {
+        "id": 1,
+        "email": "admin@thinkzai.com",
+        "name": "System Administrator",
+        "role": "Admin",
+        "emailVerified": false
+      }
+    }
+  ],
+  "POST /api/auth/refresh-token": [
+    200,
+    {
+      "success": true,
+      "message": "Token refreshed.",
+      "token": "eyJhbG…",
+      "refreshToken": "EzIbL9…",
+      "refreshTokenExpiresAt": "2027-01-21T06:11:30.141Z",
+      "user": {
+        "id": 13,
+        "email": "learner@example.com",
+        "name": "Demo Learner",
+        "role": "Learner",
+        "emailVerified": false
+      }
+    }
+  ],
+  "GET /api/batches": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": 2,
+          "name": "Razorpay Test Batch",
+          "courseId": 2,
+          "instructorName": "Thinkz AI Team",
+          "capacity": 50,
+          "startDate": "2026-12-15T10:56:53.650Z",
+          "endDate": "2027-03-15T10:56:53.650Z",
+          "status": "ACTIVE",
+          "createdAt": "2026-12-15T10:56:53.670Z",
+          "updatedAt": "2026-12-15T10:56:53.670Z",
+          "course": {
+            "id": 2,
+            "title": "Razorpay Test Course",
+            "category": "Testing",
+            "status": "ACTIVE"
+          },
+          "_count": {
+            "enrollments": 2
+          }
+        },
+        {
+          "id": 1,
+          "name": "Demo batch",
+          "courseId": 1,
+          "instructorName": "Thinkz AI Team",
+          "capacity": 100,
+          "startDate": "2026-11-23T11:11:24.774Z",
+          "endDate": "2027-05-22T11:11:24.774Z",
+          "status": "ACTIVE",
+          "createdAt": "2026-11-23T11:11:24.780Z",
+          "updatedAt": "2026-11-23T11:11:24.780Z",
+          "course": {
+            "id": 1,
+            "title": "Demo: Getting started with Thinkz AI",
+            "category": "Onboarding",
+            "status": "ACTIVE"
+          },
+          "_count": {
+            "enrollments": 3
+          }
+        }
+      ]
+    }
+  ],
+  "GET /api/batches/{batchId}/enrollments": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": 7,
+          "studentName": "Demo Learner",
+          "studentEmail": "learner@example.com",
+          "batchId": 1,
+          "enrollmentStatus": "ENROLLED",
+          "enrolledAt": "2026-12-17T06:51:53.038Z"
+        },
+        {
+          "id": 2,
+          "studentName": "Kumar",
+          "studentEmail": "kumar@example.com",
+          "batchId": 1,
+          "enrollmentStatus": "ENROLLED",
+          "enrolledAt": "2026-12-07T10:48:06.690Z"
+        }
+      ]
+    }
+  ],
+  "GET /api/batches/{id}": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "id": 1,
+        "name": "Demo batch",
+        "courseId": 1,
+        "instructorName": "Thinkz AI Team",
+        "capacity": 100,
+        "startDate": "2026-11-23T11:11:24.774Z",
+        "endDate": "2027-05-22T11:11:24.774Z",
+        "status": "ACTIVE",
+        "createdAt": "2026-11-23T11:11:24.780Z",
+        "updatedAt": "2026-11-23T11:11:24.780Z",
+        "course": {
+          "id": 1,
+          "title": "Demo: Getting started with Thinkz AI",
+          "description": "A short demo course for verifying login, enrollments and lesson progress on web and mobile.",
+          "category": "Onboarding",
+          "status": "ACTIVE"
+        },
+        "_count": {
+          "enrollments": 3
+        }
+      }
+    }
+  ],
+  "GET /api/bookmarks": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": "bk_b896a88b-688e-4e34-ab36-35254357a403",
+          "userId": "u1",
+          "discussionId": "d3",
+          "collection": "personal",
+          "createdAt": "2026-08-12T13:00:00.000Z",
+          "discussion": {
+            "id": "d3",
+            "title": "Progress dashboard: how completion is calculated",
+            "body": "We have been asked how course completion percentages are computed. Here is the short version: percentage = watched content length / total content length, and a module only counts once completed.",
+            "authorId": "u-mo-3",
+            "tags": [
+              "progress",
+              "courses"
+            ],
+            "categoryId": "c-announcements",
+            "createdAt": "2026-07-18T12:00:00.000Z",
+            "updatedAt": "2026-07-18T12:00:00.000Z",
+            "solved": true,
+            "hidden": false,
+            "flagged": false,
+            "pinned": false,
+            "views": 640,
+            "upvotes": 58,
+            "downvotes": 0,
+            "author": {
+              "id": "u-mo-3",
+              "name": "Sofia Almeida",
+              "username": "sofia.almeida"
+            },
+            "score": 58,
+            "replyCount": 1,
+            "userVote": "none"
+          }
+        },
+        {
+          "id": "bk_e215b32f-34b2-41cb-afd2-a77a0ce227aa",
+          "userId": "u1",
+          "discussionId": "d5",
+          "collection": "personal",
+          "createdAt": "2026-08-06T11:10:00.000Z",
+          "discussion": {
+            "id": "d5",
+            "title": "Showcase: internal microlearning channel pilot",
+            "body": "Our Learning team ran a four-week pilot with bite-size daily lessons. Participation grew week over week. Sharing the playbook plus what we would do differently next time.",
+            "authorId": "u-mo-1",
+            "tags": [
+              "microlearning",
+              "pilot"
+            ],
+            "categoryId": "c-projects",
+            "createdAt": "2026-08-10T14:45:00.000Z",
+            "updatedAt": "2026-08-10T14:45:00.000Z",
+            "solved": true,
+            "hidden": false,
+            "flagged": false,
+            "pinned": false,
+            "views": 310,
+            "upvotes": 41,
+            "downvotes": 0,
+            "author": {
+              "id": "u-mo-1",
+              "name": "Olivia Bennett",
+              "username": "olivia.bennett"
+            },
+            "score": 41,
+            "replyCount": 1,
+            "userVote": "none"
+          }
+        }
+      ],
+      "syncedAt": "2026-12-22T06:11:28.261Z"
+    }
+  ],
+  "GET /api/categories": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": "c-general",
+          "name": "General",
+          "color": "#6366f1",
+          "description": "Community-wide discussions",
+          "discussionCount": 1
+        },
+        {
+          "id": "c-announcements",
+          "name": "Announcements",
+          "color": "#f59e0b",
+          "description": "Official client platform updates",
+          "discussionCount": 6
+        }
+      ]
+    }
+  ],
+  "GET /api/certificates/eligibility/{enrollmentId}": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "enrollmentId": 7,
+        "courseProgress": {
+          "totalLessons": 2,
+          "completedLessons": 0,
+          "completionPercentage": 0,
+          "requiredPercentage": 80,
+          "requirementMet": false
+        },
+        "assessments": {
+          "total": 1,
+          "passed": 0,
+          "failed": 1,
+          "requiredPercentage": 40,
+          "requirementMet": false
+        },
+        "eligible": false,
+        "status": "NOT_ELIGIBLE"
+      }
+    }
+  ],
+  "GET /api/copilot/context-quality/{lessonId}": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "score": 33,
+        "flagged": true,
+        "transcriptCoverage": null,
+        "issues": [
+          "Add or correct timed captions covering more than 90% of the video.",
+          "Review assessment questions for terminology and concepts taught in this lesson."
+        ]
+      }
+    }
+  ],
+  "GET /api/copilot/recommendations": [
+    200,
+    {
+      "success": true,
+      "data": []
+    }
+  ],
+  "GET /api/copilot/study-plan/{userId}": [
+    200,
+    {
+      "success": true,
+      "data": []
+    }
+  ],
+  "GET /api/courses": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "courses": [
+          {
+            "id": 2,
+            "title": "Razorpay Test Course",
+            "description": "Paid course used to test Razorpay Test Mode checkout.",
+            "category": "Testing",
+            "price": 499,
+            "duration": "30 minutes",
+            "thumbnail": null,
+            "videoUrl": null,
+            "instructorName": "Thinkz AI Team",
+            "instructorDetails": null,
+            "status": "ACTIVE",
+            "createdAt": "2026-12-15T10:56:53.618Z",
+            "updatedAt": "2026-12-15T10:56:53.618Z"
+          },
+          {
+            "id": 1,
+            "title": "Demo: Getting started with Thinkz AI",
+            "description": "A short demo course for verifying login, enrollments and lesson progress on web and mobile.",
+            "category": "Onboarding",
+            "price": 0,
+            "duration": "10 minutes",
+            "thumbnail": null,
+            "videoUrl": null,
+            "instructorName": "Thinkz AI Team",
+            "instructorDetails": null,
+            "status": "ACTIVE",
+            "createdAt": "2026-11-23T11:11:23.353Z",
+            "updatedAt": "2026-11-23T11:11:23.353Z"
+          }
+        ],
+        "pagination": {
+          "total": 2,
+          "page": 1,
+          "limit": 10,
+          "totalPages": 1
+        }
+      }
+    }
+  ],
+  "POST /api/courses": [
+    201,
+    {
+      "success": true,
+      "message": "Course created successfully",
+      "data": {
+        "id": 9,
+        "title": "Docs example course 1797919890120",
+        "description": "Throwaway course used to capture API examples.",
+        "category": "Docs",
+        "price": 0,
+        "duration": "1 Hour",
+        "thumbnail": null,
+        "videoUrl": null,
+        "instructorName": null,
+        "instructorDetails": null,
+        "status": "INACTIVE",
+        "completionThreshold": 80,
+        "createdAt": "2026-12-22T06:11:31.163Z",
+        "updatedAt": "2026-12-22T06:11:31.163Z"
+      }
+    }
+  ],
+  "GET /api/courses/{courseId}/batches": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": 1,
+          "name": "Demo batch",
+          "courseId": 1,
+          "instructorName": "Thinkz AI Team",
+          "capacity": 100,
+          "startDate": "2026-11-23T11:11:24.774Z",
+          "endDate": "2027-05-22T11:11:24.774Z",
+          "status": "ACTIVE",
+          "createdAt": "2026-11-23T11:11:24.780Z",
+          "updatedAt": "2026-11-23T11:11:24.780Z"
+        }
+      ]
+    }
+  ],
+  "GET /api/courses/{courseId}/content": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "id": 1,
+        "title": "Demo: Getting started with Thinkz AI",
+        "description": "A short demo course for verifying login, enrollments and lesson progress on web and mobile.",
+        "category": "Onboarding",
+        "price": 0,
+        "duration": "10 minutes",
+        "thumbnail": null,
+        "videoUrl": null,
+        "instructorName": "Thinkz AI Team",
+        "instructorDetails": null,
+        "status": "ACTIVE",
+        "createdAt": "2026-11-23T11:11:23.353Z",
+        "updatedAt": "2026-11-23T11:11:23.353Z",
+        "modules": [
+          {
+            "id": 1,
+            "title": "Welcome",
+            "description": "Platform basics",
+            "courseId": 1,
+            "lessons": [
+              {
+                "id": 1,
+                "title": "Welcome to Thinkz AI",
+                "description": null,
+                "content": "This lesson introduces the learning workspace. Mark it complete to see progress update.",
+                "videoUrl": null,
+                "duration": "1 min",
+                "order": 1,
+                "moduleId": 1
+              },
+              {
+                "id": 2,
+                "title": "Tracking your progress",
+                "description": null,
+                "content": "Your progress syncs between the web and mobile apps.",
+                "videoUrl": null,
+                "duration": "2 min",
+                "order": 2,
+                "moduleId": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "GET /api/courses/{id}": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "id": 1,
+        "title": "Demo: Getting started with Thinkz AI",
+        "description": "A short demo course for verifying login, enrollments and lesson progress on web and mobile.",
+        "category": "Onboarding",
+        "price": 0,
+        "duration": "10 minutes",
+        "thumbnail": null,
+        "videoUrl": null,
+        "instructorName": "Thinkz AI Team",
+        "instructorDetails": null,
+        "status": "ACTIVE",
+        "createdAt": "2026-11-23T11:11:23.353Z",
+        "updatedAt": "2026-11-23T11:11:23.353Z"
+      }
+    }
+  ],
+  "GET /api/courses/{id}/modules": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": 1,
+          "title": "Welcome",
+          "description": "Platform basics",
+          "courseId": 1,
+          "order": 1,
+          "createdAt": "2026-11-23T11:11:23.657Z",
+          "updatedAt": "2026-11-23T11:11:23.657Z",
+          "lessonCount": 2
+        }
+      ]
+    }
+  ],
+  "POST /api/courses/{id}/modules": [
+    201,
+    {
+      "success": true,
+      "message": "Module created",
+      "data": {
+        "id": 7,
+        "title": "Getting started",
+        "description": "Set up your tools.",
+        "courseId": 9,
+        "order": 1,
+        "createdAt": "2026-12-22T06:11:31.196Z",
+        "updatedAt": "2026-12-22T06:11:31.196Z"
+      }
+    }
+  ],
+  "DELETE /api/courses/{id}/modules/{moduleId}": [
+    200,
+    {
+      "success": true,
+      "message": "Module deleted"
+    }
+  ],
+  "GET /api/courses/{id}/modules/{moduleId}": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "id": 1,
+        "title": "Welcome",
+        "description": "Platform basics",
+        "courseId": 1,
+        "order": 1,
+        "createdAt": "2026-11-23T11:11:23.657Z",
+        "updatedAt": "2026-11-23T11:11:23.657Z",
+        "lessons": [
+          {
+            "id": 1,
+            "title": "Welcome to Thinkz AI",
+            "duration": "1 min",
+            "durationSeconds": 60,
+            "order": 1
+          },
+          {
+            "id": 2,
+            "title": "Tracking your progress",
+            "duration": "2 min",
+            "durationSeconds": 120,
+            "order": 2
+          }
+        ]
+      }
+    }
+  ],
+  "PUT /api/courses/{id}/modules/{moduleId}": [
+    200,
+    {
+      "success": true,
+      "message": "Module updated",
+      "data": {
+        "id": 7,
+        "title": "Getting started (updated)",
+        "description": "Set up your tools.",
+        "courseId": 9,
+        "order": 1,
+        "createdAt": "2026-12-22T06:11:31.196Z",
+        "updatedAt": "2026-12-22T06:11:31.211Z"
+      }
+    }
+  ],
+  "GET /api/courses/{id}/modules/{moduleId}/lessons": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "transcript": null,
+          "notesUpdatedAt": "2026-11-23T11:11:24.074Z",
+          "id": 1,
+          "title": "Welcome to Thinkz AI",
+          "description": null,
+          "content": "This lesson introduces the learning workspace. Mark it complete to see progress update.",
+          "videoUrl": null,
+          "duration": "1 min",
+          "order": 1,
+          "moduleId": 1,
+          "durationSeconds": 60,
+          "completionThreshold": 90,
+          "videoBytes": null,
+          "createdAt": "2026-11-23T11:11:24.074Z",
+          "updatedAt": "2026-11-23T11:11:24.074Z"
+        },
+        {
+          "transcript": null,
+          "notesUpdatedAt": "2026-11-23T11:11:24.074Z",
+          "id": 2,
+          "title": "Tracking your progress",
+          "description": null,
+          "content": "Your progress syncs between the web and mobile apps.",
+          "videoUrl": null,
+          "duration": "2 min",
+          "order": 2,
+          "moduleId": 1,
+          "durationSeconds": 120,
+          "completionThreshold": 90,
+          "videoBytes": null,
+          "createdAt": "2026-11-23T11:11:24.074Z",
+          "updatedAt": "2026-11-23T11:11:24.074Z"
+        }
+      ]
+    }
+  ],
+  "POST /api/courses/{id}/modules/{moduleId}/lessons": [
+    201,
+    {
+      "success": true,
+      "message": "Lesson created",
+      "data": {
+        "transcript": null,
+        "notesUpdatedAt": "2026-12-22T11:41:31.233Z",
+        "id": 4,
+        "title": "Welcome",
+        "description": null,
+        "content": "<p>Welcome to the course.</p>",
+        "videoUrl": null,
+        "duration": null,
+        "order": 1,
+        "moduleId": 7,
+        "durationSeconds": 300,
+        "completionThreshold": 90,
+        "videoBytes": null,
+        "createdAt": "2026-12-22T06:11:31.232Z",
+        "updatedAt": "2026-12-22T06:11:31.232Z"
+      }
+    }
+  ],
+  "DELETE /api/courses/{id}/modules/{moduleId}/lessons/{lessonId}": [
+    200,
+    {
+      "success": true,
+      "message": "Lesson deleted"
+    }
+  ],
+  "GET /api/courses/{id}/modules/{moduleId}/lessons/{lessonId}": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "transcript": null,
+        "notesUpdatedAt": "2026-11-23T11:11:24.074Z",
+        "id": 1,
+        "title": "Welcome to Thinkz AI",
+        "description": null,
+        "content": "This lesson introduces the learning workspace. Mark it complete to see progress update.",
+        "videoUrl": null,
+        "duration": "1 min",
+        "order": 1,
+        "moduleId": 1,
+        "durationSeconds": 60,
+        "completionThreshold": 90,
+        "videoBytes": null,
+        "createdAt": "2026-11-23T11:11:24.074Z",
+        "updatedAt": "2026-11-23T11:11:24.074Z"
+      }
+    }
+  ],
+  "PUT /api/courses/{id}/modules/{moduleId}/lessons/{lessonId}": [
+    200,
+    {
+      "success": true,
+      "message": "Lesson updated",
+      "data": {
+        "transcript": null,
+        "notesUpdatedAt": "2026-12-22T11:41:31.233Z",
+        "id": 4,
+        "title": "Welcome and setup",
+        "description": null,
+        "content": "<p>Welcome to the course.</p>",
+        "videoUrl": null,
+        "duration": null,
+        "order": 1,
+        "moduleId": 7,
+        "durationSeconds": 300,
+        "completionThreshold": 90,
+        "videoBytes": null,
+        "createdAt": "2026-12-22T06:11:31.232Z",
+        "updatedAt": "2026-12-22T06:11:31.381Z"
+      }
+    }
+  ],
+  "POST /api/courses/{id}/publish": [
+    200,
+    {
+      "success": true,
+      "message": "Course published",
+      "data": {
+        "id": 9,
+        "title": "Docs example course 1797919890120",
+        "description": "Throwaway course used to capture API examples.",
+        "category": "Docs",
+        "price": 0,
+        "duration": "1 Hour",
+        "thumbnail": null,
+        "videoUrl": null,
+        "instructorName": null,
+        "instructorDetails": null,
+        "status": "ACTIVE",
+        "completionThreshold": 80,
+        "createdAt": "2026-12-22T06:11:31.163Z",
+        "updatedAt": "2026-12-22T06:11:31.397Z"
+      }
+    }
+  ],
+  "PATCH /api/courses/{id}/unpublish": [
+    200,
+    {
+      "success": true,
+      "message": "Course unpublished",
+      "data": {
+        "id": 9,
+        "title": "Docs example course 1797919890120",
+        "description": "Throwaway course used to capture API examples.",
+        "category": "Docs",
+        "price": 0,
+        "duration": "1 Hour",
+        "thumbnail": null,
+        "videoUrl": null,
+        "instructorName": null,
+        "instructorDetails": null,
+        "status": "INACTIVE",
+        "completionThreshold": 80,
+        "createdAt": "2026-12-22T06:11:31.163Z",
+        "updatedAt": "2026-12-22T06:11:31.667Z"
+      }
+    }
+  ],
+  "GET /api/courses/search": [
+    200,
+    {
+      "success": true,
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "total": 2,
+        "totalPages": 1
+      },
+      "data": [
+        {
+          "id": 2,
+          "title": "Razorpay Test Course",
+          "description": "Paid course used to test Razorpay Test Mode checkout.",
+          "category": "Testing",
+          "price": 499,
+          "duration": "30 minutes",
+          "thumbnail": null,
+          "videoUrl": null,
+          "instructorName": "Thinkz AI Team",
+          "instructorDetails": null,
+          "status": "ACTIVE",
+          "completionThreshold": 80,
+          "createdAt": "2026-12-15T10:56:53.618Z",
+          "updatedAt": "2026-12-15T10:56:53.618Z",
+          "moduleCount": 0
+        },
+        {
+          "id": 1,
+          "title": "Demo: Getting started with Thinkz AI",
+          "description": "A short demo course for verifying login, enrollments and lesson progress on web and mobile.",
+          "category": "Onboarding",
+          "price": 0,
+          "duration": "10 minutes",
+          "thumbnail": null,
+          "videoUrl": null,
+          "instructorName": "Thinkz AI Team",
+          "instructorDetails": null,
+          "status": "ACTIVE",
+          "completionThreshold": 80,
+          "createdAt": "2026-11-23T11:11:23.353Z",
+          "updatedAt": "2026-11-23T11:11:23.353Z",
+          "moduleCount": 1
+        }
+      ]
+    }
+  ],
+  "GET /api/dashboard/active-learners": [
+    200,
+    {
+      "success": true,
+      "message": "Active learners",
+      "data": {
+        "count": 0,
+        "totalLearners": 5,
+        "windowDays": 30,
+        "since": "2026-11-22T06:11:28.625Z"
+      }
+    }
+  ],
+  "GET /api/dashboard/enrollment-trend": [
+    200,
+    {
+      "success": true,
+      "message": "Enrollment trend",
+      "data": {
+        "days": 30,
+        "total": 5,
+        "points": [
+          {
+            "date": "2026-11-23",
+            "count": 1
+          },
+          {
+            "date": "2026-11-24",
+            "count": 0
+          }
+        ]
+      }
+    }
+  ],
+  "GET /api/dashboard/pending-approvals": [
+    200,
+    {
+      "success": true,
+      "message": "Pending approvals",
+      "data": {
+        "count": 4,
+        "enrollments": 4,
+        "submissions": 0
+      }
+    }
+  ],
+  "GET /api/dashboard/recent-activity": [
+    200,
+    {
+      "success": true,
+      "message": "Recent activity",
+      "data": [
+        {
+          "id": "enrollment-7",
+          "type": "ENROLLMENT",
+          "message": "Demo Learner enrolled in Demo: Getting started with Thinkz AI",
+          "at": "2026-12-17T06:51:53.038Z"
+        },
+        {
+          "id": "enrollment-6",
+          "type": "ENROLLMENT",
+          "message": "Demo Learner enrolled in Razorpay Test Course",
+          "at": "2026-12-15T12:58:27.878Z"
+        }
+      ]
+    }
+  ],
+  "GET /api/dashboard/revenue-mtd": [
+    200,
+    {
+      "success": true,
+      "message": "Revenue (MTD)",
+      "data": {
+        "amount": 0,
+        "currency": "INR",
+        "payments": 0,
+        "previousPeriodAmount": 0,
+        "changePercent": null,
+        "from": "2026-11-30T18:30:00.000Z",
+        "to": "2026-12-22T06:11:28.687Z"
+      }
+    }
+  ],
+  "GET /api/demo/dashboard": [
+    200,
+    {
+      "success": true,
+      "message": "Dashboard data retrieved successfully"
+    }
+  ],
+  "GET /api/discussions": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "items": [
+          {
+            "id": "d4",
+            "title": "Data reporting errors after the migration window",
+            "body": "Since last week's migration, some dashboards show stale numbers for the first few hours of the day. Is anyone else seeing this? Our data team is investigating and will follow up here.",
+            "authorId": "u-mo-4",
+            "tags": [
+              "reporting",
+              "data"
+            ],
+            "categoryId": "c-help",
+            "createdAt": "2026-08-23T08:15:00.000Z",
+            "updatedAt": "2026-08-23T08:15:00.000Z",
+            "solved": false,
+            "hidden": false,
+            "flagged": false,
+            "pinned": false,
+            "views": 92,
+            "upvotes": 9,
+            "downvotes": 1,
+            "author": {
+              "id": "u-mo-4",
+              "name": "Aisha Rahman",
+              "username": "aisha.rahman"
+            },
+            "score": 8,
+            "replyCount": 0,
+            "userVote": "none"
+          },
+          {
+            "id": "d2",
+            "title": "How do teams publish release notes to the community?",
+            "body": "We want cross-functional teams to share product updates in the community. What structure works best so posts stay short, searchable and useful to learners?",
+            "authorId": "u-mo-2",
+            "tags": [
+              "release-notes",
+              "product"
+            ],
+            "categoryId": "c-qa",
+            "createdAt": "2026-08-22T10:30:00.000Z",
+            "updatedAt": "2026-08-22T10:30:00.000Z",
+            "solved": false,
+            "hidden": false,
+            "flagged": false,
+            "pinned": false,
+            "views": 128,
+            "upvotes": 14,
+            "downvotes": 0,
+            "author": {
+              "id": "u-mo-2",
+              "name": "Marcus Chen",
+              "username": "marcus.chen"
+            },
+            "score": 14,
+            "replyCount": 1,
+            "userVote": "none"
+          }
+        ],
+        "page": 1,
+        "limit": 10,
+        "total": 11,
+        "totalPages": 2,
+        "cached": false,
+        "responseTimeMs": 0
+      }
+    }
+  ],
+  "GET /api/docs/error-codes": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "code": "VALIDATION_ERROR",
+          "status": 400,
+          "group": "General",
+          "meaning": "A field is missing or invalid. `field` names it when known.",
+          "action": "Fix the input and send again."
+        },
+        {
+          "code": "INVALID_ID",
+          "status": 400,
+          "group": "General",
+          "meaning": "An id in the URL is not a positive whole number.",
+          "action": "Check the id."
+        }
+      ],
+      "meta": {
+        "total": 170
+      }
+    }
+  ],
+  "GET /api/enrollments": [
+    200,
+    {
+      "success": true,
+      "pagination": {
+        "total": 5
+      },
+      "data": [
+        {
+          "id": 7,
+          "studentName": "Demo Learner",
+          "studentEmail": "learner@example.com",
+          "batchId": 1,
+          "enrollmentStatus": "ENROLLED",
+          "courseAccess": false,
+          "enrolledAt": "2026-12-17T06:51:53.038Z",
+          "batch": {
+            "id": 1,
+            "name": "Demo batch",
+            "courseId": 1,
+            "instructorName": "Thinkz AI Team",
+            "capacity": 100,
+            "startDate": "2026-11-23T11:11:24.774Z",
+            "endDate": "2027-05-22T11:11:24.774Z",
+            "status": "ACTIVE",
+            "course": {
+              "id": 1,
+              "title": "Demo: Getting started with Thinkz AI",
+              "category": "Onboarding",
+              "status": "ACTIVE"
+            }
+          }
+        },
+        {
+          "id": 6,
+          "studentName": "Demo Learner",
+          "studentEmail": "user2@example.com",
+          "batchId": 2,
+          "enrollmentStatus": "ENROLLED",
+          "courseAccess": false,
+          "enrolledAt": "2026-12-15T12:58:27.878Z",
+          "batch": {
+            "id": 2,
+            "name": "Razorpay Test Batch",
+            "courseId": 2,
+            "instructorName": "Thinkz AI Team",
+            "capacity": 50,
+            "startDate": "2026-12-15T10:56:53.650Z",
+            "endDate": "2027-03-15T10:56:53.650Z",
+            "status": "ACTIVE",
+            "course": {
+              "id": 2,
+              "title": "Razorpay Test Course",
+              "category": "Testing",
+              "status": "ACTIVE"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "POST /api/enrollments": [
+    201,
+    {
+      "success": true,
+      "message": "Enrollment created",
+      "movedFromBatchId": null,
+      "data": {
+        "id": 13,
+        "studentName": "Docs Learner",
+        "studentEmail": "docs-learner-1797919890120@example.com",
+        "batchId": 7,
+        "enrollmentStatus": "ENROLLED",
+        "courseAccess": false,
+        "enrolledAt": "2026-12-22T06:11:31.452Z",
+        "batch": {
+          "id": 7,
+          "name": "Docs batch",
+          "courseId": 9,
+          "instructorName": "Docs",
+          "capacity": 5,
+          "startDate": "2026-12-22T06:11:31.399Z",
+          "endDate": "2027-01-21T06:11:31.399Z",
+          "status": "ACTIVE",
+          "course": {
+            "id": 9,
+            "title": "Docs example course 1797919890120",
+            "category": "Docs",
+            "status": "ACTIVE"
+          }
+        }
+      }
+    }
+  ],
+  "DELETE /api/enrollments/{id}": [
+    200,
+    {
+      "success": true,
+      "message": "Enrollment deleted"
+    }
+  ],
+  "GET /api/enrollments/{id}": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "id": 7,
+        "studentName": "Demo Learner",
+        "studentEmail": "learner@example.com",
+        "batchId": 1,
+        "enrollmentStatus": "ENROLLED",
+        "courseAccess": false,
+        "enrolledAt": "2026-12-17T06:51:53.038Z",
+        "batch": {
+          "id": 1,
+          "name": "Demo batch",
+          "courseId": 1,
+          "instructorName": "Thinkz AI Team",
+          "capacity": 100,
+          "startDate": "2026-11-23T11:11:24.774Z",
+          "endDate": "2027-05-22T11:11:24.774Z",
+          "status": "ACTIVE",
+          "course": {
+            "id": 1,
+            "title": "Demo: Getting started with Thinkz AI",
+            "category": "Onboarding",
+            "status": "ACTIVE"
+          }
+        },
+        "seats": {
+          "capacity": 100,
+          "taken": 3,
+          "left": 97
+        }
+      }
+    }
+  ],
+  "PATCH /api/enrollments/{id}/status": [
+    200,
+    {
+      "success": true,
+      "message": "Enrollment is now SUSPENDED",
+      "data": {
+        "id": 13,
+        "studentName": "Docs Learner",
+        "studentEmail": "docs-learner-1797919890120@example.com",
+        "batchId": 7,
+        "enrollmentStatus": "SUSPENDED",
+        "courseAccess": false,
+        "enrolledAt": "2026-12-22T06:11:31.452Z",
+        "batch": {
+          "id": 7,
+          "name": "Docs batch",
+          "courseId": 9,
+          "instructorName": "Docs",
+          "capacity": 5,
+          "startDate": "2026-12-22T06:11:31.399Z",
+          "endDate": "2027-01-21T06:11:31.399Z",
+          "status": "ACTIVE",
+          "course": {
+            "id": 9,
+            "title": "Docs example course 1797919890120",
+            "category": "Docs",
+            "status": "ACTIVE"
+          }
+        }
+      }
+    }
+  ],
+  "GET /api/enrollments/sessions/{id}": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "id": "demo-live-session",
+        "title": "React Hooks Deep Dive — Live Class",
+        "description": null,
+        "hostId": "u1",
+        "status": "live",
+        "scheduledAt": null,
+        "durationMinutes": null,
+        "startedAt": "2026-11-24T04:59:24.812Z",
+        "endedAt": null,
+        "room": "thinkz-demo-live-session",
+        "hasRecording": false,
+        "attendeeCount": 1,
+        "createdAt": "2026-11-24T04:59:24.812Z",
+        "updatedAt": "2026-11-24T04:59:24.812Z"
+      }
+    }
+  ],
+  "GET /api/enrollments/user/{userId}": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": 7,
+          "studentName": "Demo Learner",
+          "studentEmail": "learner@example.com",
+          "batchId": 1,
+          "enrollmentStatus": "ENROLLED",
+          "courseAccess": false,
+          "enrolledAt": "2026-12-17T06:51:53.038Z",
+          "batch": {
+            "id": 1,
+            "name": "Demo batch",
+            "courseId": 1,
+            "instructorName": "Thinkz AI Team",
+            "capacity": 100,
+            "startDate": "2026-11-23T11:11:24.774Z",
+            "endDate": "2027-05-22T11:11:24.774Z",
+            "status": "ACTIVE",
+            "course": {
+              "id": 1,
+              "title": "Demo: Getting started with Thinkz AI",
+              "category": "Onboarding",
+              "status": "ACTIVE"
+            }
+          }
+        },
+        {
+          "id": 3,
+          "studentName": "Demo Learner",
+          "studentEmail": "learner@example.com",
+          "batchId": 2,
+          "enrollmentStatus": "ENROLLED",
+          "courseAccess": false,
+          "enrolledAt": "2026-12-15T11:51:20.298Z",
+          "batch": {
+            "id": 2,
+            "name": "Razorpay Test Batch",
+            "courseId": 2,
+            "instructorName": "Thinkz AI Team",
+            "capacity": 50,
+            "startDate": "2026-12-15T10:56:53.650Z",
+            "endDate": "2027-03-15T10:56:53.650Z",
+            "status": "ACTIVE",
+            "course": {
+              "id": 2,
+              "title": "Razorpay Test Course",
+              "category": "Testing",
+              "status": "ACTIVE"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "GET /api/health": [
+    200,
+    {
+      "status": "healthy",
+      "service": "think-ai-backend",
+      "ready": true,
+      "uptimeMs": 11434,
+      "services": {
+        "http": "up",
+        "app": "ready",
+        "sockets": "ready",
+        "notificationWorker": "ready"
+      },
+      "timestamp": "2026-12-22T06:11:28.790Z"
+    }
+  ],
+  "GET /api/instructor-controls/{sessionId}": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "checklist": [],
+        "controls": {
+          "muted": false,
+          "chatDisabled": false,
+          "spotlight": false,
+          "recording": false
+        },
+        "updatedAt": null
+      }
+    }
+  ],
+  "GET /api/learner/enrollments": [
+    200,
+    {
+      "success": true,
+      "data": []
+    }
+  ],
+  "GET /api/lesson-progress/enrollment/{enrollmentId}": [
+    200,
+    {
+      "success": true,
+      "data": []
+    }
+  ],
+  "GET /api/lesson-progress/enrollment/{enrollmentId}/summary": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "enrollmentId": 7,
+        "totalLessons": 2,
+        "completedLessons": 0,
+        "completionPercentage": 0,
+        "courseCompletionRequirementMet": false
+      }
+    }
+  ],
+  "GET /api/lessons": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": 1,
+          "title": "Welcome to Thinkz AI",
+          "description": null,
+          "content": "This lesson introduces the learning workspace. Mark it complete to see progress update.",
+          "videoUrl": null,
+          "duration": "1 min",
+          "order": 1,
+          "moduleId": 1,
+          "module": {
+            "id": 1,
+            "title": "Welcome",
+            "courseId": 1,
+            "course": {
+              "id": 1,
+              "title": "Demo: Getting started with Thinkz AI"
+            }
+          }
+        },
+        {
+          "id": 2,
+          "title": "Tracking your progress",
+          "description": null,
+          "content": "Your progress syncs between the web and mobile apps.",
+          "videoUrl": null,
+          "duration": "2 min",
+          "order": 2,
+          "moduleId": 1,
+          "module": {
+            "id": 1,
+            "title": "Welcome",
+            "courseId": 1,
+            "course": {
+              "id": 1,
+              "title": "Demo: Getting started with Thinkz AI"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "GET /api/lessons/{id}": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "id": 1,
+        "title": "Welcome to Thinkz AI",
+        "description": null,
+        "content": "This lesson introduces the learning workspace. Mark it complete to see progress update.",
+        "videoUrl": null,
+        "duration": "1 min",
+        "order": 1,
+        "moduleId": 1,
+        "module": {
+          "id": 1,
+          "title": "Welcome",
+          "courseId": 1,
+          "course": {
+            "id": 1,
+            "title": "Demo: Getting started with Thinkz AI"
+          }
+        },
+        "transcript": null
+      }
+    }
+  ],
+  "GET /api/lessons/module/{moduleId}": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": 1,
+          "title": "Welcome to Thinkz AI",
+          "description": null,
+          "content": "This lesson introduces the learning workspace. Mark it complete to see progress update.",
+          "videoUrl": null,
+          "duration": "1 min",
+          "order": 1,
+          "moduleId": 1
+        },
+        {
+          "id": 2,
+          "title": "Tracking your progress",
+          "description": null,
+          "content": "Your progress syncs between the web and mobile apps.",
+          "videoUrl": null,
+          "duration": "2 min",
+          "order": 2,
+          "moduleId": 1
+        }
+      ]
+    }
+  ],
+  "GET /api/lms/admin/courses": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": 1,
+          "title": "Demo: Getting started with Thinkz AI",
+          "description": "A short demo course for verifying login, enrollments and lesson progress on web and mobile.",
+          "category": "Onboarding",
+          "price": 0,
+          "duration": "10 minutes",
+          "thumbnail": null,
+          "videoUrl": null,
+          "instructorName": "Thinkz AI Team",
+          "instructorDetails": null,
+          "status": "ACTIVE",
+          "completionThreshold": 80,
+          "createdAt": "2026-11-23T11:11:23.353Z",
+          "updatedAt": "2026-11-23T11:11:23.353Z"
+        },
+        {
+          "id": 2,
+          "title": "Razorpay Test Course",
+          "description": "Paid course used to test Razorpay Test Mode checkout.",
+          "category": "Testing",
+          "price": 499,
+          "duration": "30 minutes",
+          "thumbnail": null,
+          "videoUrl": null,
+          "instructorName": "Thinkz AI Team",
+          "instructorDetails": null,
+          "status": "ACTIVE",
+          "completionThreshold": 80,
+          "createdAt": "2026-12-15T10:56:53.618Z",
+          "updatedAt": "2026-12-15T10:56:53.618Z"
+        }
+      ]
+    }
+  ],
+  "GET /api/lms/admin/courses/{id}/hierarchy": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "id": 1,
+        "title": "Demo: Getting started with Thinkz AI",
+        "description": "A short demo course for verifying login, enrollments and lesson progress on web and mobile.",
+        "category": "Onboarding",
+        "price": 0,
+        "duration": "10 minutes",
+        "thumbnail": null,
+        "videoUrl": null,
+        "instructorName": "Thinkz AI Team",
+        "instructorDetails": null,
+        "status": "ACTIVE",
+        "completionThreshold": 80,
+        "createdAt": "2026-11-23T11:11:23.353Z",
+        "updatedAt": "2026-11-23T11:11:23.353Z",
+        "modules": [
+          {
+            "id": 1,
+            "title": "Welcome",
+            "description": "Platform basics",
+            "courseId": 1,
+            "order": 1,
+            "createdAt": "2026-11-23T11:11:23.657Z",
+            "updatedAt": "2026-11-23T11:11:23.657Z",
+            "lessons": [
+              {
+                "notesUpdatedAt": "2026-11-23T11:11:24.074Z",
+                "id": 1,
+                "title": "Welcome to Thinkz AI",
+                "description": null,
+                "content": "This lesson introduces the learning workspace. Mark it complete to see progress update.",
+                "videoUrl": null,
+                "duration": "1 min",
+                "order": 1,
+                "moduleId": 1,
+                "durationSeconds": 60,
+                "completionThreshold": 90,
+                "videoBytes": null,
+                "createdAt": "2026-11-23T11:11:24.074Z",
+                "updatedAt": "2026-11-23T11:11:24.074Z"
+              },
+              {
+                "notesUpdatedAt": "2026-11-23T11:11:24.074Z",
+                "id": 2,
+                "title": "Tracking your progress",
+                "description": null,
+                "content": "Your progress syncs between the web and mobile apps.",
+                "videoUrl": null,
+                "duration": "2 min",
+                "order": 2,
+                "moduleId": 1,
+                "durationSeconds": 120,
+                "completionThreshold": 90,
+                "videoBytes": null,
+                "createdAt": "2026-11-23T11:11:24.074Z",
+                "updatedAt": "2026-11-23T11:11:24.074Z"
+              }
+            ],
+            "assessments": [
+              {
+                "id": 10,
+                "title": "Demo MCQ check 18-12",
+                "description": null,
+                "type": "MCQ",
+                "totalMarks": 1,
+                "duration": 10,
+                "status": "INACTIVE",
+                "moduleId": 1,
+                "passPercentage": 60,
+                "maxAttempts": 3,
+                "createdAt": "2026-12-18T07:17:55.568Z",
+                "updatedAt": "2026-12-18T07:17:55.568Z"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "GET /api/lms/admin/enrollments": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": 7,
+          "studentName": "Demo Learner",
+          "studentEmail": "learner@example.com",
+          "batchId": 1,
+          "enrollmentStatus": "ENROLLED",
+          "courseAccess": false,
+          "enrolledAt": "2026-12-17T06:51:53.038Z"
+        },
+        {
+          "id": 6,
+          "studentName": "Demo Learner",
+          "studentEmail": "user2@example.com",
+          "batchId": 2,
+          "enrollmentStatus": "ENROLLED",
+          "courseAccess": false,
+          "enrolledAt": "2026-12-15T12:58:27.878Z"
+        }
+      ]
+    }
+  ],
+  "GET /api/lms/admin/lessons": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "transcript": null,
+          "notesUpdatedAt": "2026-11-23T11:11:24.074Z",
+          "id": 1,
+          "title": "Welcome to Thinkz AI",
+          "description": null,
+          "content": "This lesson introduces the learning workspace. Mark it complete to see progress update.",
+          "videoUrl": null,
+          "duration": "1 min",
+          "order": 1,
+          "moduleId": 1,
+          "durationSeconds": 60,
+          "completionThreshold": 90,
+          "videoBytes": null,
+          "createdAt": "2026-11-23T11:11:24.074Z",
+          "updatedAt": "2026-11-23T11:11:24.074Z"
+        },
+        {
+          "transcript": null,
+          "notesUpdatedAt": "2026-11-23T11:11:24.074Z",
+          "id": 2,
+          "title": "Tracking your progress",
+          "description": null,
+          "content": "Your progress syncs between the web and mobile apps.",
+          "videoUrl": null,
+          "duration": "2 min",
+          "order": 2,
+          "moduleId": 1,
+          "durationSeconds": 120,
+          "completionThreshold": 90,
+          "videoBytes": null,
+          "createdAt": "2026-11-23T11:11:24.074Z",
+          "updatedAt": "2026-11-23T11:11:24.074Z"
+        }
+      ]
+    }
+  ],
+  "GET /api/lms/admin/modules": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": 1,
+          "title": "Welcome",
+          "description": "Platform basics",
+          "courseId": 1,
+          "order": 1,
+          "createdAt": "2026-11-23T11:11:23.657Z",
+          "updatedAt": "2026-11-23T11:11:23.657Z"
+        }
+      ]
+    }
+  ],
+  "GET /api/lms/analytics": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "kpis": {
+          "enrollmentCount": 5,
+          "completionRate": 0,
+          "averageScore": 0,
+          "activeUsers": 0,
+          "attendancePercentage": null
+        },
+        "attendance": {
+          "percentage": null,
+          "status": "unavailable",
+          "source": "Attendance roster export is not configured",
+          "eligible": null,
+          "attended": null,
+          "excused": null
+        },
+        "counts": {
+          "completedEnrollments": 0,
+          "gradedAttempts": 0
+        },
+        "definitions": {
+          "completionRate": "Current eligible completions / enrollments created in the date range",
+          "averageScore": "Mean percentage of all graded attempts submitted in the date range, including retakes",
+          "attendancePercentage": "(PRESENT + LATE) / (PRESENT + LATE + ABSENT); EXCUSED excluded; requires client confirmation",
+          "timezone": "UTC; inclusive start and end dates"
+        },
+        "trend": [
+          {
+            "date": "2026-11-23",
+            "count": 1
+          },
+          {
+            "date": "2026-12-07",
+            "count": 1
+          }
+        ],
+        "courses": [
+          {
+            "id": 1,
+            "title": "Demo: Getting started with Thinkz AI",
+            "enrollments": 3,
+            "completed": 0
+          },
+          {
+            "id": 2,
+            "title": "Razorpay Test Course",
+            "enrollments": 2,
+            "completed": 0
+          }
+        ],
+        "bucket": "daily"
+      }
+    }
+  ],
+  "GET /api/lms/analytics/report-status": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "enabled": false,
+        "configured": false,
+        "missing": [
+          "LMS_REPORT_RECIPIENTS",
+          "SENDGRID_API_KEY"
+        ],
+        "cadence": "weekly",
+        "utcHour": 9,
+        "recipientCount": 0,
+        "recent": []
+      }
+    }
+  ],
+  "GET /api/lms/courses": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": 1,
+          "title": "Demo: Getting started with Thinkz AI",
+          "description": "A short demo course for verifying login, enrollments and lesson progress on web and mobile.",
+          "category": "Onboarding",
+          "price": 0,
+          "duration": "10 minutes",
+          "thumbnail": null,
+          "videoUrl": null,
+          "instructorName": "Thinkz AI Team",
+          "instructorDetails": null,
+          "status": "ACTIVE",
+          "completionThreshold": 80,
+          "createdAt": "2026-11-23T11:11:23.353Z",
+          "updatedAt": "2026-11-23T11:11:23.353Z"
+        },
+        {
+          "id": 2,
+          "title": "Razorpay Test Course",
+          "description": "Paid course used to test Razorpay Test Mode checkout.",
+          "category": "Testing",
+          "price": 499,
+          "duration": "30 minutes",
+          "thumbnail": null,
+          "videoUrl": null,
+          "instructorName": "Thinkz AI Team",
+          "instructorDetails": null,
+          "status": "ACTIVE",
+          "completionThreshold": 80,
+          "createdAt": "2026-12-15T10:56:53.618Z",
+          "updatedAt": "2026-12-15T10:56:53.618Z"
+        }
+      ]
+    }
+  ],
+  "GET /api/lms/enrollments": [
+    200,
+    {
+      "success": true,
+      "data": []
+    }
+  ],
+  "GET /api/lms/me": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "user": {
+          "id": 1,
+          "name": "System Administrator",
+          "email": "admin@thinkzai.com",
+          "role": "Admin"
+        },
+        "stats": {
+          "coursesCompleted": 0,
+          "certificatesEarned": 0,
+          "totalHours": 0
+        },
+        "activity": [],
+        "certificates": []
+      }
+    }
+  ],
+  "GET /api/moderation/audit-log": [
+    200,
+    {
+      "success": true,
+      "data": []
+    }
+  ],
+  "GET /api/moderation/flagged": [
+    200,
+    {
+      "success": true,
+      "data": []
+    }
+  ],
+  "GET /api/moderation/hidden": [
+    200,
+    {
+      "success": true,
+      "data": []
+    }
+  ],
+  "GET /api/moderation/policy": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "autoFlagReports": 3,
+        "hideReports": 5,
+        "hideWindowMs": 3600000,
+        "autoHideIsPermanent": false,
+        "windowLabel": "1 hour",
+        "moderatorRole": {
+          "id": "moderator",
+          "name": "Moderator",
+          "description": "Client community manager assigned to moderate the community forum.",
+          "permissions": [
+            "forum:read",
+            "forum:hide-post"
+          ],
+          "supportEmail": "user3@example.com"
+        }
+      }
+    }
+  ],
+  "GET /api/moderation/reports": [
+    200,
+    {
+      "success": true,
+      "data": []
+    }
+  ],
+  "GET /api/moderation/roles": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "role": {
+          "id": "moderator",
+          "name": "Moderator",
+          "description": "Client community manager assigned to moderate the community forum.",
+          "permissions": [
+            "forum:read",
+            "forum:hide-post"
+          ],
+          "supportEmail": "user3@example.com"
+        },
+        "moderators": [
+          {
+            "id": "u6",
+            "name": "Meera Joshi",
+            "username": "meera",
+            "email": "user4@example.com",
+            "role": "Moderator"
+          },
+          {
+            "id": "u8",
+            "name": "Admin One",
+            "username": "admin",
+            "email": "user5@example.com",
+            "role": "Admin"
+          }
+        ],
+        "supportEmail": "user3@example.com"
+      }
+    }
+  ],
+  "GET /api/moderation/users": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": "u1",
+          "name": "Aarav Sharma",
+          "username": "aarav",
+          "email": "user6@example.com",
+          "role": "Learner",
+          "banned": false,
+          "warned": false,
+          "muted": false,
+          "avatarColor": "#ec4899"
+        },
+        {
+          "id": "u2",
+          "name": "Priya Nair",
+          "username": "priya",
+          "email": "user7@example.com",
+          "role": "Learner",
+          "banned": false,
+          "warned": false,
+          "muted": false,
+          "avatarColor": "#f59e0b"
+        }
+      ]
+    }
+  ],
+  "GET /api/moderation/users/search": [
+    200,
+    {
+      "success": true,
+      "data": []
+    }
+  ],
+  "GET /api/modules": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": 1,
+          "title": "Welcome",
+          "description": "Platform basics",
+          "courseId": 1,
+          "createdAt": "2026-11-23T11:11:23.657Z",
+          "updatedAt": "2026-11-23T11:11:23.657Z",
+          "course": {
+            "id": 1,
+            "title": "Demo: Getting started with Thinkz AI",
+            "status": "ACTIVE"
+          },
+          "lessons": [
+            {
+              "id": 1,
+              "title": "Welcome to Thinkz AI",
+              "description": null,
+              "content": "This lesson introduces the learning workspace. Mark it complete to see progress update.",
+              "videoUrl": null,
+              "duration": "1 min",
+              "order": 1,
+              "moduleId": 1,
+              "createdAt": "2026-11-23T11:11:24.074Z",
+              "updatedAt": "2026-11-23T11:11:24.074Z"
+            },
+            {
+              "id": 2,
+              "title": "Tracking your progress",
+              "description": null,
+              "content": "Your progress syncs between the web and mobile apps.",
+              "videoUrl": null,
+              "duration": "2 min",
+              "order": 2,
+              "moduleId": 1,
+              "createdAt": "2026-11-23T11:11:24.074Z",
+              "updatedAt": "2026-11-23T11:11:24.074Z"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "GET /api/modules/{id}": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "id": 1,
+        "title": "Welcome",
+        "description": "Platform basics",
+        "courseId": 1,
+        "createdAt": "2026-11-23T11:11:23.657Z",
+        "updatedAt": "2026-11-23T11:11:23.657Z",
+        "course": {
+          "id": 1,
+          "title": "Demo: Getting started with Thinkz AI",
+          "status": "ACTIVE"
+        },
+        "lessons": [
+          {
+            "id": 1,
+            "title": "Welcome to Thinkz AI",
+            "description": null,
+            "content": "This lesson introduces the learning workspace. Mark it complete to see progress update.",
+            "videoUrl": null,
+            "duration": "1 min",
+            "order": 1,
+            "moduleId": 1,
+            "createdAt": "2026-11-23T11:11:24.074Z",
+            "updatedAt": "2026-11-23T11:11:24.074Z"
+          },
+          {
+            "id": 2,
+            "title": "Tracking your progress",
+            "description": null,
+            "content": "Your progress syncs between the web and mobile apps.",
+            "videoUrl": null,
+            "duration": "2 min",
+            "order": 2,
+            "moduleId": 1,
+            "createdAt": "2026-11-23T11:11:24.074Z",
+            "updatedAt": "2026-11-23T11:11:24.074Z"
+          }
+        ]
+      }
+    }
+  ],
+  "GET /api/modules/course/{courseId}": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": 1,
+          "title": "Welcome",
+          "description": "Platform basics",
+          "courseId": 1,
+          "createdAt": "2026-11-23T11:11:23.657Z",
+          "updatedAt": "2026-11-23T11:11:23.657Z",
+          "lessons": [
+            {
+              "id": 1,
+              "title": "Welcome to Thinkz AI",
+              "description": null,
+              "content": "This lesson introduces the learning workspace. Mark it complete to see progress update.",
+              "videoUrl": null,
+              "duration": "1 min",
+              "order": 1,
+              "moduleId": 1,
+              "createdAt": "2026-11-23T11:11:24.074Z",
+              "updatedAt": "2026-11-23T11:11:24.074Z"
+            },
+            {
+              "id": 2,
+              "title": "Tracking your progress",
+              "description": null,
+              "content": "Your progress syncs between the web and mobile apps.",
+              "videoUrl": null,
+              "duration": "2 min",
+              "order": 2,
+              "moduleId": 1,
+              "createdAt": "2026-11-23T11:11:24.074Z",
+              "updatedAt": "2026-11-23T11:11:24.074Z"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "GET /api/notifications/queue/status": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "pending": 0,
+        "processing": 0,
+        "completed": 0,
+        "failed": 0,
+        "total": 0,
+        "jobs": []
+      }
+    }
+  ],
+  "GET /api/roles/matrix": [
+    200,
+    {
+      "success": true,
+      "roles": [
+        "Admin",
+        "Instructor"
+      ],
+      "permissions": [
+        "view_courses",
+        "edit_courses"
+      ],
+      "grants": {
+        "Admin": [
+          "view_courses",
+          "edit_courses"
+        ],
+        "Instructor": [
+          "view_courses",
+          "edit_courses"
+        ],
+        "Moderator": [
+          "view_courses",
+          "view_users"
+        ],
+        "TA": [
+          "view_courses",
+          "view_users"
+        ],
+        "Learner": [
+          "view_courses",
+          "view_assessments"
+        ]
+      },
+      "overrides": {},
+      "effective": {
+        "Admin": [
+          "view_courses",
+          "edit_courses"
+        ],
+        "Instructor": [
+          "view_courses",
+          "edit_courses"
+        ],
+        "Moderator": [
+          "view_courses",
+          "view_users"
+        ],
+        "TA": [
+          "view_courses",
+          "view_users"
+        ],
+        "Learner": [
+          "view_courses",
+          "view_assessments"
+        ]
+      },
+      "inheritance": [
+        "Admin",
+        "Instructor"
+      ]
+    }
+  ],
+  "GET /api/search": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "results": {
+          "course": [],
+          "lesson": [],
+          "forum": [],
+          "assessment": []
+        },
+        "totals": {
+          "course": 0,
+          "lesson": 0,
+          "forum": 0,
+          "assessment": 0
+        }
+      }
+    }
+  ],
+  "GET /api/studio/sessions": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": "demo-live-session",
+          "title": "React Hooks Deep Dive — Live Class",
+          "hostId": "u1",
+          "status": "live",
+          "scheduledAt": null,
+          "startedAt": "2026-11-24T04:59:24.812Z",
+          "attendees": [
+            {
+              "userId": "7",
+              "name": "Test Student",
+              "online": true,
+              "muted": true,
+              "cameraOn": false,
+              "raisedHand": false,
+              "joinedAt": "2026-11-24T04:59:24.892Z",
+              "lastSeenAt": "2026-11-24T04:59:24.892Z",
+              "durationSeconds": 0
+            }
+          ],
+          "polls": [],
+          "messages": []
+        },
+        {
+          "id": "s1",
+          "title": "React Hooks Deep Dive — Live Class",
+          "hostId": "u1",
+          "status": "live",
+          "scheduledAt": null,
+          "startedAt": "2026-12-22T04:29:25.658Z",
+          "attendees": [],
+          "polls": [],
+          "messages": []
+        }
+      ]
+    }
+  ],
+  "GET /api/studio/sessions/{id}": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "id": "demo-live-session",
+        "title": "React Hooks Deep Dive — Live Class",
+        "hostId": "u1",
+        "status": "live",
+        "scheduledAt": null,
+        "startedAt": "2026-11-24T04:59:24.812Z",
+        "attendees": [
+          {
+            "userId": "7",
+            "name": "Test Student",
+            "online": true,
+            "muted": true,
+            "cameraOn": false,
+            "raisedHand": false,
+            "joinedAt": "2026-11-24T04:59:24.892Z",
+            "lastSeenAt": "2026-11-24T04:59:24.892Z",
+            "durationSeconds": 0
+          }
+        ],
+        "polls": [],
+        "messages": []
+      }
+    }
+  ],
+  "GET /api/studio/sessions/{id}/breakouts": [
+    200,
+    {
+      "success": true,
+      "data": []
+    }
+  ],
+  "GET /api/studio/sessions/{id}/messages": [
+    200,
+    {
+      "success": true,
+      "data": []
+    }
+  ],
+  "GET /api/ta/grading-queue": [
+    200,
+    {
+      "success": true,
+      "data": []
+    }
+  ],
+  "GET /api/tags": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "name": "community",
+          "description": "Community-wide conversations, introductions and member news"
+        },
+        {
+          "name": "welcome",
+          "description": "Introductions and getting-started threads for new members"
+        }
+      ]
+    }
+  ],
+  "GET /api/users/{id}/notification-preferences": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "userId": 13,
+        "inAppEnabled": true,
+        "emailEnabled": true,
+        "pushEnabled": true,
+        "smsEnabled": false,
+        "categories": {
+          "courseUpdates": true,
+          "forumReplies": true,
+          "paymentAlerts": true,
+          "systemAnnouncements": true,
+          "liveSessions": true
+        },
+        "isDefault": true,
+        "updatedAt": null
+      }
+    }
+  ],
+  "GET /api/v1/analytics/copilot-usage": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "period": {
+          "from": "2026-11-23T00:00:00.000Z",
+          "to": "2026-12-22T06:11:29.367Z",
+          "days": 30
+        },
+        "totals": {
+          "requests": 0,
+          "uniqueUsers": 0,
+          "tokens": 0,
+          "averageLatencyMs": null,
+          "p95LatencyMs": null,
+          "feedbackCount": 0,
+          "helpfulRate": null
+        },
+        "byKind": [],
+        "series": [
+          {
+            "period": "2026-11-23",
+            "requests": 0,
+            "users": 0
+          },
+          {
+            "period": "2026-11-24",
+            "requests": 0,
+            "users": 0
+          }
+        ],
+        "topLessons": [],
+        "endpoints": []
+      },
+      "meta": {
+        "cached": false,
+        "generatedAt": "2026-12-22T06:11:29.390Z"
+      }
+    }
+  ],
+  "GET /api/v1/analytics/course-performance": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "period": {
+          "allTime": true
+        },
+        "totals": {
+          "courses": 2,
+          "enrollments": 5,
+          "completed": 0,
+          "revenue": 0,
+          "completionRate": 0
+        },
+        "items": [
+          {
+            "courseId": 1,
+            "title": "Demo: Getting started with Thinkz AI",
+            "status": "ACTIVE",
+            "lessons": 2,
+            "enrollments": 3,
+            "completed": 0,
+            "completionRate": 0,
+            "averageProgress": 0,
+            "activeLearners14d": 0,
+            "assessments": {
+              "submissions": 0,
+              "averageScore": null,
+              "passRate": null
+            },
+            "revenue": 0,
+            "payments": 0
+          },
+          {
+            "courseId": 2,
+            "title": "Razorpay Test Course",
+            "status": "ACTIVE",
+            "lessons": 0,
+            "enrollments": 2,
+            "completed": 0,
+            "completionRate": 0,
+            "averageProgress": null,
+            "activeLearners14d": 0,
+            "assessments": {
+              "submissions": 0,
+              "averageScore": null,
+              "passRate": null
+            },
+            "revenue": 0,
+            "payments": 0
+          }
+        ]
+      },
+      "meta": {
+        "cached": false,
+        "generatedAt": "2026-12-22T06:11:29.406Z"
+      }
+    }
+  ],
+  "GET /api/v1/analytics/dashboard": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "period": {
+          "from": "2026-11-23T00:00:00.000Z",
+          "to": "2026-12-22T06:11:29.412Z",
+          "days": 30
+        },
+        "users": {
+          "total": 9,
+          "active": 9,
+          "inactive": 0,
+          "newInPeriod": 4,
+          "byRole": {
+            "learners": 5,
+            "instructors": 1,
+            "tas": 1,
+            "admins": 2
+          }
+        },
+        "learners": {
+          "active7d": 1,
+          "activeInPeriod": 1
+        },
+        "courses": {
+          "total": 2,
+          "published": 2
+        },
+        "enrollments": {
+          "total": 5,
+          "inPeriod": 5,
+          "previousPeriod": 0,
+          "changePercent": null,
+          "completed": 0,
+          "completionRate": 0
+        },
+        "assessments": {
+          "submissions": 0,
+          "averageScore": null,
+          "passRate": null
+        },
+        "revenue": {
+          "currency": "INR",
+          "monthToDate": 0,
+          "inPeriod": 0,
+          "payments": 0
+        },
+        "copilot": {
+          "requests": 0,
+          "uniqueUsers": 0
+        }
+      },
+      "meta": {
+        "cached": false,
+        "generatedAt": "2026-12-22T06:11:29.590Z"
+      }
+    }
+  ],
+  "GET /api/v1/analytics/enrollment-trends": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "period": {
+          "from": "2026-11-23T00:00:00.000Z",
+          "to": "2026-12-22T06:11:29.602Z",
+          "interval": "day"
+        },
+        "totals": {
+          "current": 5,
+          "previousPeriod": 0,
+          "changePercent": null
+        },
+        "series": [
+          {
+            "period": "2026-11-23",
+            "enrollments": 1,
+            "cancelled": 0,
+            "withAccess": 1,
+            "cumulative": 1
+          },
+          {
+            "period": "2026-11-24",
+            "enrollments": 0,
+            "cancelled": 0,
+            "withAccess": 0,
+            "cumulative": 1
+          }
+        ],
+        "topCourses": [
+          {
+            "courseId": 1,
+            "title": "Demo: Getting started with Thinkz AI",
+            "enrollments": 3
+          },
+          {
+            "courseId": 2,
+            "title": "Razorpay Test Course",
+            "enrollments": 2
+          }
+        ]
+      },
+      "meta": {
+        "cached": false,
+        "generatedAt": "2026-12-22T06:11:29.627Z"
+      }
+    }
+  ],
+  "GET /api/v1/analytics/student-engagement": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "period": {
+          "from": "2026-11-23T00:00:00.000Z",
+          "to": "2026-12-22T06:11:29.633Z",
+          "days": 30
+        },
+        "activeLearners": {
+          "today": 1,
+          "last7Days": 1,
+          "inPeriod": 1,
+          "averageDaily": 0.1
+        },
+        "stickiness": 6.67,
+        "byActivity": {
+          "login": {
+            "events": 26,
+            "learners": 1
+          },
+          "lesson": {
+            "events": 0,
+            "learners": 0
+          },
+          "assessment": {
+            "events": 0,
+            "learners": 0
+          },
+          "copilot": {
+            "events": 0,
+            "learners": 0
+          }
+        },
+        "lessonsCompleted": 0,
+        "series": [
+          {
+            "period": "2026-11-23",
+            "active": 0,
+            "events": 0,
+            "lessonsCompleted": 0
+          },
+          {
+            "period": "2026-11-24",
+            "active": 0,
+            "events": 0,
+            "lessonsCompleted": 0
+          }
+        ],
+        "atRisk": {
+          "inactiveDays": 14,
+          "count": 2,
+          "learners": [
+            {
+              "email": "user1@example.com",
+              "name": "Test Student",
+              "courses": 1,
+              "enrolledSince": "2026-11-23T11:11:24.855Z",
+              "lastActiveAt": null
+            },
+            {
+              "email": "kumar@example.com",
+              "name": "Kumar",
+              "courses": 1,
+              "enrolledSince": "2026-12-07T10:48:06.690Z",
+              "lastActiveAt": null
+            }
+          ]
+        }
+      },
+      "meta": {
+        "cached": false,
+        "generatedAt": "2026-12-22T06:11:29.677Z"
+      }
+    }
+  ],
+  "GET /api/v1/forum/bookmarks": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": 7,
+          "threadId": "cmxyb2y6l000172bkhb1tx4cn",
+          "createdAt": "2026-12-22T06:11:30.914Z",
+          "thread": {
+            "id": "cmxyb2y6l000172bkhb1tx4cn",
+            "title": "How do I reset a module's progress? (edited) 1797919890120",
+            "body": "I want to redo the first module from the start. Is there a reset option?",
+            "tags": [
+              "progress"
+            ],
+            "categoryId": "c-general",
+            "authorId": "13",
+            "author": {
+              "id": "13",
+              "name": "Demo Learner",
+              "username": "learner_13"
+            },
+            "createdAt": "2026-12-22T06:11:30.573Z",
+            "updatedAt": "2026-12-22T06:11:30.743Z",
+            "solved": true,
+            "hidden": false,
+            "flagged": false,
+            "pinned": false,
+            "views": 1,
+            "upvotes": 0,
+            "downvotes": 0,
+            "score": 0,
+            "replyCount": 1,
+            "userVote": "none"
+          }
+        }
+      ]
+    }
+  ],
+  "POST /api/v1/forum/bookmarks": [
+    201,
+    {
+      "success": true,
+      "data": {
+        "id": 7,
+        "threadId": "cmxyb2y6l000172bkhb1tx4cn",
+        "createdAt": "2026-12-22T06:11:30.914Z"
+      },
+      "created": true
+    }
+  ],
+  "DELETE /api/v1/forum/bookmarks/{threadId}": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "threadId": "cmxyb2y6l000172bkhb1tx4cn",
+        "removed": true
+      }
+    }
+  ],
+  "GET /api/v1/forum/flags": [
+    200,
+    {
+      "success": true,
+      "data": []
+    }
+  ],
+  "POST /api/v1/forum/flags": [
+    201,
+    {
+      "success": true,
+      "data": {
+        "id": "cmxyb2y6l000172bkhb1tx4cn",
+        "type": "thread",
+        "action": "recorded",
+        "reportCount": 1,
+        "flagged": false,
+        "hidden": false,
+        "autoFlagReports": 3,
+        "hideReports": 5,
+        "alreadyReported": false
+      }
+    }
+  ],
+  "PATCH /api/v1/forum/posts/{id}/action": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "id": "cmxyb2y6l000172bkhb1tx4cn",
+        "type": "thread",
+        "hidden": false,
+        "resolved": true,
+        "deleted": false
+      }
+    }
+  ],
+  "GET /api/v1/forum/search": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": "cmxyb2y6l000172bkhb1tx4cn",
+          "title": "How do I reset a module's progress? (edited) 1797919890120",
+          "body": "I want to redo the first module from the start. Is there a reset option?",
+          "tags": [
+            "progress"
+          ],
+          "categoryId": "c-general",
+          "authorId": "13",
+          "author": {
+            "id": "13",
+            "name": "Demo Learner",
+            "username": "learner_13"
+          },
+          "createdAt": "2026-12-22T06:11:30.573Z",
+          "updatedAt": "2026-12-22T06:11:30.743Z",
+          "solved": true,
+          "hidden": false,
+          "flagged": false,
+          "pinned": false,
+          "views": 1,
+          "upvotes": 0,
+          "downvotes": 0,
+          "score": 0,
+          "replyCount": 1,
+          "userVote": "none",
+          "matchedIn": "title"
+        }
+      ],
+      "meta": {
+        "q": "reset",
+        "page": 1,
+        "limit": 20,
+        "total": 1,
+        "totalPages": 1
+      }
+    }
+  ],
+  "GET /api/v1/forum/tags": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "name": "progress",
+          "slug": "progress",
+          "threadCount": 0
+        }
+      ]
+    }
+  ],
+  "GET /api/v1/forum/threads": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": "cmxyb2y6l000172bkhb1tx4cn",
+          "title": "How do I reset a module's progress? (edited) 1797919890120",
+          "body": "I want to redo the first module from the start. Is there a reset option?",
+          "tags": [
+            "progress"
+          ],
+          "categoryId": "c-general",
+          "authorId": "13",
+          "author": {
+            "id": "13",
+            "name": "Demo Learner",
+            "username": "learner_13"
+          },
+          "createdAt": "2026-12-22T06:11:30.573Z",
+          "updatedAt": "2026-12-22T06:11:30.743Z",
+          "solved": true,
+          "hidden": false,
+          "flagged": false,
+          "pinned": false,
+          "views": 1,
+          "upvotes": 0,
+          "downvotes": 0,
+          "score": 0,
+          "replyCount": 1,
+          "userVote": "none"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 2,
+        "total": 1,
+        "totalPages": 1
+      }
+    }
+  ],
+  "POST /api/v1/forum/threads": [
+    201,
+    {
+      "success": true,
+      "data": {
+        "id": "cmxyb2y6l000172bkhb1tx4cn",
+        "title": "How do I reset a module's progress? 1797919890120",
+        "body": "I want to redo the first module from the start. Is there a reset option?",
+        "tags": [
+          "progress"
+        ],
+        "categoryId": "c-general",
+        "authorId": "13",
+        "author": {
+          "id": "13",
+          "name": "Demo Learner",
+          "username": "learner_13"
+        },
+        "createdAt": "2026-12-22T06:11:30.573Z",
+        "updatedAt": "2026-12-22T06:11:30.573Z",
+        "solved": false,
+        "hidden": false,
+        "flagged": false,
+        "pinned": false,
+        "views": 0,
+        "upvotes": 0,
+        "downvotes": 0,
+        "score": 0,
+        "replyCount": 0,
+        "userVote": "none"
+      }
+    }
+  ],
+  "DELETE /api/v1/forum/threads/{id}": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "id": "cmxyb2y6l000172bkhb1tx4cn",
+        "deleted": true
+      }
+    }
+  ],
+  "GET /api/v1/forum/threads/{id}": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "id": "cmxyb2y6l000172bkhb1tx4cn",
+        "title": "How do I reset a module's progress? 1797919890120",
+        "body": "I want to redo the first module from the start. Is there a reset option?",
+        "tags": [
+          "progress"
+        ],
+        "categoryId": "c-general",
+        "authorId": "13",
+        "author": {
+          "id": "13",
+          "name": "Demo Learner",
+          "username": "learner_13"
+        },
+        "createdAt": "2026-12-22T06:11:30.573Z",
+        "updatedAt": "2026-12-22T06:11:30.668Z",
+        "solved": false,
+        "hidden": false,
+        "flagged": false,
+        "pinned": false,
+        "views": 1,
+        "upvotes": 0,
+        "downvotes": 0,
+        "score": 0,
+        "replyCount": 1,
+        "userVote": "none",
+        "bookmarked": false,
+        "canEdit": true
+      }
+    }
+  ],
+  "PATCH /api/v1/forum/threads/{id}": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "id": "cmxyb2y6l000172bkhb1tx4cn",
+        "title": "How do I reset a module's progress? (edited) 1797919890120",
+        "body": "I want to redo the first module from the start. Is there a reset option?",
+        "tags": [
+          "progress"
+        ],
+        "categoryId": "c-general",
+        "authorId": "13",
+        "author": {
+          "id": "13",
+          "name": "Demo Learner",
+          "username": "learner_13"
+        },
+        "createdAt": "2026-12-22T06:11:30.573Z",
+        "updatedAt": "2026-12-22T06:11:30.720Z",
+        "solved": false,
+        "hidden": false,
+        "flagged": false,
+        "pinned": false,
+        "views": 1,
+        "upvotes": 0,
+        "downvotes": 0,
+        "score": 0,
+        "replyCount": 1,
+        "userVote": "none"
+      }
+    }
+  ],
+  "GET /api/v1/forum/threads/{id}/replies": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": "cmxyb2y85000372bkhusm2gcz",
+          "discussionId": "cmxyb2y6l000172bkhb1tx4cn",
+          "parentId": null,
+          "body": "Open the module and use Reset progress at the top of the lesson list.",
+          "authorId": "2",
+          "author": {
+            "id": "2",
+            "name": "Instructor Demo",
+            "username": "instructordemo_2"
+          },
+          "createdAt": "2026-12-22T06:11:30.630Z",
+          "hidden": false
+        }
+      ]
+    }
+  ],
+  "POST /api/v1/forum/threads/{id}/replies": [
+    201,
+    {
+      "success": true,
+      "data": {
+        "id": "cmxyb2y85000372bkhusm2gcz",
+        "discussionId": "cmxyb2y6l000172bkhb1tx4cn",
+        "parentId": null,
+        "body": "Open the module and use Reset progress at the top of the lesson list.",
+        "authorId": "2",
+        "author": {
+          "id": "2",
+          "name": "Instructor Demo",
+          "username": "instructordemo_2"
+        },
+        "createdAt": "2026-12-22T06:11:30.630Z",
+        "hidden": false
+      }
+    }
+  ],
+  "PATCH /api/v1/forum/threads/{id}/solved": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "id": "cmxyb2y6l000172bkhb1tx4cn",
+        "title": "How do I reset a module's progress? (edited) 1797919890120",
+        "body": "I want to redo the first module from the start. Is there a reset option?",
+        "tags": [
+          "progress"
+        ],
+        "categoryId": "c-general",
+        "authorId": "13",
+        "author": {
+          "id": "13",
+          "name": "Demo Learner",
+          "username": "learner_13"
+        },
+        "createdAt": "2026-12-22T06:11:30.573Z",
+        "updatedAt": "2026-12-22T06:11:30.743Z",
+        "solved": true,
+        "hidden": false,
+        "flagged": false,
+        "pinned": false,
+        "views": 1,
+        "upvotes": 0,
+        "downvotes": 0,
+        "score": 0,
+        "replyCount": 1,
+        "userVote": "none"
+      }
+    }
+  ],
+  "GET /api/v1/notifications": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": 29,
+          "category": "forumReplies",
+          "type": "forum.reply",
+          "title": "New reply to your thread",
+          "message": "Instructor Demo replied to \"How do I reset a module's progress? 1797919890120\".",
+          "link": "/forum/cmxyb2y6l000172bkhb1tx4cn",
+          "data": {
+            "replyId": "cmxyb2y85000372bkhusm2gcz",
+            "threadId": "cmxyb2y6l000172bkhb1tx4cn"
+          },
+          "read": false,
+          "readAt": null,
+          "createdAt": "2026-12-22T06:11:30.647Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 2,
+        "total": 1,
+        "totalPages": 1,
+        "unreadCount": 1
+      }
+    }
+  ],
+  "PATCH /api/v1/notifications/{id}/read": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "id": 29,
+        "category": "forumReplies",
+        "type": "forum.reply",
+        "title": "New reply to your thread",
+        "message": "Instructor Demo replied to \"How do I reset a module's progress? 1797919890120\".",
+        "link": "/forum/cmxyb2y6l000172bkhb1tx4cn",
+        "data": {
+          "replyId": "cmxyb2y85000372bkhusm2gcz",
+          "threadId": "cmxyb2y6l000172bkhb1tx4cn"
+        },
+        "read": true,
+        "readAt": "2026-12-22T06:11:31.067Z",
+        "createdAt": "2026-12-22T06:11:30.647Z"
+      },
+      "meta": {
+        "unreadCount": 0
+      }
+    }
+  ],
+  "PATCH /api/v1/notifications/read-all": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "marked": 0,
+        "unreadCount": 0
+      }
+    }
+  ],
+  "GET /api/v1/notifications/unread-count": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "unreadCount": 0
+      }
+    }
+  ],
+  "GET /api/v1/payments/razorpay/config": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "configured": true,
+        "keyId": "rzp_te…",
+        "mode": "test"
+      }
+    }
+  ],
+  "GET /api/v1/sessions": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": "s1",
+          "title": "React Hooks Deep Dive — Live Class",
+          "description": null,
+          "hostId": "u1",
+          "status": "live",
+          "scheduledAt": null,
+          "durationMinutes": null,
+          "startedAt": "2026-12-22T04:29:25.658Z",
+          "endedAt": null,
+          "room": "thinkz-s1",
+          "hasRecording": false,
+          "attendeeCount": 0,
+          "createdAt": "2026-12-22T04:29:25.658Z",
+          "updatedAt": "2026-12-22T04:29:25.658Z"
+        },
+        {
+          "id": "demo-live-session",
+          "title": "React Hooks Deep Dive — Live Class",
+          "description": null,
+          "hostId": "u1",
+          "status": "live",
+          "scheduledAt": null,
+          "durationMinutes": null,
+          "startedAt": "2026-11-24T04:59:24.812Z",
+          "endedAt": null,
+          "room": "thinkz-demo-live-session",
+          "hasRecording": false,
+          "attendeeCount": 1,
+          "createdAt": "2026-11-24T04:59:24.812Z",
+          "updatedAt": "2026-11-24T04:59:24.812Z"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "total": 2,
+        "totalPages": 1
+      }
+    }
+  ],
+  "POST /api/v1/sessions": [
+    201,
+    {
+      "success": true,
+      "message": "Session created.",
+      "data": {
+        "id": "6abe6e6c-aa0d-4a0b-8e8e-9af912dd795d",
+        "title": "Docs example session 1797919890120",
+        "description": null,
+        "hostId": "2",
+        "status": "scheduled",
+        "scheduledAt": "2026-12-22T07:11:31.080Z",
+        "durationMinutes": 45,
+        "startedAt": null,
+        "endedAt": null,
+        "room": "thinkz-6abe6e6c-aa0d-4a0b-8e8e-9af912dd795d",
+        "hasRecording": false,
+        "attendeeCount": 0,
+        "createdAt": "2026-12-22T06:11:31.089Z",
+        "updatedAt": "2026-12-22T06:11:31.089Z"
+      }
+    }
+  ],
+  "GET /api/v1/sessions/{id}": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "id": "demo-live-session",
+        "title": "React Hooks Deep Dive — Live Class",
+        "description": null,
+        "hostId": "u1",
+        "status": "live",
+        "scheduledAt": null,
+        "durationMinutes": null,
+        "startedAt": "2026-11-24T04:59:24.812Z",
+        "endedAt": null,
+        "room": "thinkz-demo-live-session",
+        "hasRecording": false,
+        "attendeeCount": 1,
+        "createdAt": "2026-11-24T04:59:24.812Z",
+        "updatedAt": "2026-11-24T04:59:24.812Z"
+      }
+    }
+  ],
+  "POST /api/v1/sessions/{id}/attendance": [
+    201,
+    {
+      "success": true,
+      "message": "Attendance marked.",
+      "data": {
+        "sessionId": "6abe6e6c-aa0d-4a0b-8e8e-9af912dd795d",
+        "userId": "13",
+        "userName": "Demo Learner",
+        "firstJoinedAt": "2026-12-22T06:11:31.132Z",
+        "attendeeCount": 1
+      }
+    }
+  ],
+  "PATCH /api/v1/sessions/{id}/end": [
+    200,
+    {
+      "success": true,
+      "message": "Session ended.",
+      "data": {
+        "id": "6abe6e6c-aa0d-4a0b-8e8e-9af912dd795d",
+        "title": "Docs example session 1797919890120",
+        "description": null,
+        "hostId": "2",
+        "status": "ended",
+        "scheduledAt": "2026-12-22T07:11:31.080Z",
+        "durationMinutes": 45,
+        "startedAt": "2026-12-22T06:11:31.112Z",
+        "endedAt": "2026-12-22T06:11:31.144Z",
+        "room": "thinkz-6abe6e6c-aa0d-4a0b-8e8e-9af912dd795d",
+        "hasRecording": false,
+        "attendeeCount": 1,
+        "createdAt": "2026-12-22T06:11:31.089Z",
+        "updatedAt": "2026-12-22T06:11:31.145Z"
+      }
+    }
+  ],
+  "GET /api/v1/sessions/{id}/recording": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "sessionId": "demo-live-session",
+        "status": "RECORDING_IN_PROGRESS",
+        "recordingUrl": null,
+        "readyAt": null
+      }
+    }
+  ],
+  "PATCH /api/v1/sessions/{id}/start": [
+    200,
+    {
+      "success": true,
+      "message": "Session started.",
+      "data": {
+        "id": "6abe6e6c-aa0d-4a0b-8e8e-9af912dd795d",
+        "title": "Docs example session 1797919890120",
+        "description": null,
+        "hostId": "2",
+        "status": "live",
+        "scheduledAt": "2026-12-22T07:11:31.080Z",
+        "durationMinutes": 45,
+        "startedAt": "2026-12-22T06:11:31.112Z",
+        "endedAt": null,
+        "room": "thinkz-6abe6e6c-aa0d-4a0b-8e8e-9af912dd795d",
+        "hasRecording": false,
+        "attendeeCount": 0,
+        "createdAt": "2026-12-22T06:11:31.089Z",
+        "updatedAt": "2026-12-22T06:11:31.114Z"
+      }
+    }
+  ],
+  "GET /api/v1/users": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": 13,
+          "name": "Demo Learner",
+          "email": "learner@example.com",
+          "role": "Learner",
+          "status": "active",
+          "emailVerifiedAt": null,
+          "createdAt": "2026-12-07T12:19:39.631Z",
+          "updatedAt": "2026-12-21T10:41:24.240Z",
+          "emailVerified": false
+        },
+        {
+          "id": 8,
+          "name": "Kumar",
+          "email": "kumar@example.com",
+          "role": "Learner",
+          "status": "active",
+          "emailVerifiedAt": null,
+          "createdAt": "2026-12-07T10:42:59.520Z",
+          "updatedAt": "2026-12-07T10:42:59.520Z",
+          "emailVerified": false
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 20,
+        "total": 9,
+        "totalPages": 1
+      }
+    }
+  ],
+  "POST /api/v1/users": [
+    201,
+    {
+      "success": true,
+      "data": {
+        "id": 30,
+        "name": "Docs Example",
+        "email": "docs-1797919890120@example.com",
+        "role": "Learner",
+        "status": "active",
+        "emailVerifiedAt": null,
+        "createdAt": "2026-12-22T06:11:30.469Z",
+        "updatedAt": "2026-12-22T06:11:30.469Z",
+        "emailVerified": false
+      },
+      "inviteSent": true
+    }
+  ],
+  "GET /api/v1/users/{id}": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "id": 13,
+        "name": "Demo Learner",
+        "email": "learner@example.com",
+        "role": "Learner",
+        "status": "active",
+        "emailVerifiedAt": null,
+        "createdAt": "2026-12-07T12:19:39.631Z",
+        "updatedAt": "2026-12-21T10:41:24.240Z",
+        "emailVerified": false
+      }
+    }
+  ],
+  "PATCH /api/v1/users/{id}": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "id": 30,
+        "name": "Docs Example Renamed",
+        "email": "docs-1797919890120@example.com",
+        "role": "Learner",
+        "status": "active",
+        "emailVerifiedAt": null,
+        "createdAt": "2026-12-22T06:11:30.469Z",
+        "updatedAt": "2026-12-22T06:11:30.490Z",
+        "emailVerified": false
+      }
+    }
+  ],
+  "GET /api/v1/users/{id}/activity": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "user": {
+          "id": 13,
+          "name": "Demo Learner",
+          "email": "learner@example.com",
+          "role": "Learner",
+          "status": "active",
+          "emailVerifiedAt": null,
+          "createdAt": "2026-12-07T12:19:39.631Z",
+          "updatedAt": "2026-12-21T10:41:24.240Z",
+          "emailVerified": false
+        },
+        "summary": {
+          "totalEvents": 25,
+          "lastLogin": "2026-12-22T06:11:26.171Z",
+          "counts": {
+            "auth.login": 22,
+            "enrollment.created": 2,
+            "account.created": 1
+          }
+        },
+        "items": [
+          {
+            "type": "auth.login",
+            "at": "2026-12-22T06:11:26.171Z",
+            "summary": "Signed in"
+          },
+          {
+            "type": "auth.login",
+            "at": "2026-12-22T06:04:44.534Z",
+            "summary": "Signed in"
+          }
+        ],
+        "unavailable": []
+      }
+    }
+  ],
+  "PATCH /api/v1/users/{id}/role": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "id": 30,
+        "name": "Docs Example Renamed",
+        "email": "docs-1797919890120@example.com",
+        "role": "TA",
+        "status": "active",
+        "emailVerifiedAt": null,
+        "createdAt": "2026-12-22T06:11:30.469Z",
+        "updatedAt": "2026-12-22T06:11:30.502Z",
+        "emailVerified": false
+      },
+      "changed": true,
+      "message": "Role changed. The user must sign in again."
+    }
+  ],
+  "PATCH /api/v1/users/{id}/status": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "id": 30,
+        "name": "Docs Example Renamed",
+        "email": "docs-1797919890120@example.com",
+        "role": "TA",
+        "status": "inactive",
+        "emailVerifiedAt": null,
+        "createdAt": "2026-12-22T06:11:30.469Z",
+        "updatedAt": "2026-12-22T06:11:30.523Z",
+        "emailVerified": false
+      },
+      "changed": true,
+      "sessionsEnded": 0,
+      "message": "User deactivated and signed out everywhere."
+    }
+  ],
+  "POST /api/v1/users/import": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "summary": {
+          "totalRows": 1,
+          "created": 0,
+          "wouldCreate": 1,
+          "skipped": 0,
+          "failed": 0,
+          "invitesSent": 0,
+          "dryRun": true
+        },
+        "rows": [
+          {
+            "line": 2,
+            "email": "dry-1797919890120@example.com",
+            "result": "would-create",
+            "role": "Learner",
+            "name": "Dry Run"
+          }
+        ]
+      }
+    }
+  ],
+  "GET /api/v1/users/search": [
+    200,
+    {
+      "success": true,
+      "data": [
+        {
+          "id": 4,
+          "name": "Demo Learner",
+          "email": "user2@example.com",
+          "role": "Learner",
+          "status": "active",
+          "emailVerifiedAt": null,
+          "createdAt": "2026-11-17T09:28:25.478Z",
+          "updatedAt": "2026-12-07T12:19:39.602Z",
+          "emailVerified": false
+        },
+        {
+          "id": 13,
+          "name": "Demo Learner",
+          "email": "learner@example.com",
+          "role": "Learner",
+          "status": "active",
+          "emailVerifiedAt": null,
+          "createdAt": "2026-12-07T12:19:39.631Z",
+          "updatedAt": "2026-12-21T10:41:24.240Z",
+          "emailVerified": false
+        }
+      ]
+    }
+  ],
+  "GET /api/voice/status": [
+    200,
+    {
+      "success": true,
+      "data": {
+        "speechToText": false,
+        "maxAudioBytes": 26214400,
+        "supportedMimeTypes": [
+          "audio/mpeg",
+          "audio/mp3"
+        ]
+      }
+    }
+  ],
+  "GET /health/live": [
+    200,
+    {
+      "status": "alive",
+      "uptimeSeconds": 13,
+      "timestamp": "2026-12-22T06:11:30.115Z"
+    }
+  ],
+  "GET /health/ready": [
+    200,
+    {
+      "status": "ready",
+      "checks": {
+        "app": "up",
+        "database": "up"
+      },
+      "timestamp": "2026-12-22T06:11:30.118Z"
+    }
+  ]
+}

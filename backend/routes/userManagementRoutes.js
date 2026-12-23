@@ -144,7 +144,7 @@ function buildRouter({ shared }) {
      *     parameters: [{ in: path, name: id, required: true, schema: { type: integer } }]
      *     responses:
      *       200: { description: Deleted }
-     *       409: { description: Has history, or last admin }
+     *       409: { description: "Has history, or last admin" }
      */
     router.get("/:id", numericId, ...adminOnly, c.get);
     router.patch("/:id", numericId, ...adminOnly, c.update);

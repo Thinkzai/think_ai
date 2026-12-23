@@ -132,62 +132,16 @@ if (googleOAuthEnabled) {
 // SWAGGER
 // ============================================================
 
-const swaggerOptions = {
-    definition: {
-        openapi: "3.0.0",
-
-        info: {
-            title: "Thinkz LMS API",
-            version: "1.0.0",
-            description:
-                "Course, Batch, Enrollment, Assessment, Code Execution, Certificate and Live Studio APIs"
-        },
-
-        // Relative URL so Swagger "Try it out" calls the server that served
-        // /api-docs, on any host or port (J-09).
-        servers: [
-            {
-                url: "/",
-                description: "This server"
-            }
-        ],
-
-        // ====================================================
-        // JWT AUTHENTICATION
-        // ====================================================
-
-        components: {
-            securitySchemes: {
-                bearerAuth: {
-                    type: "http",
-                    scheme: "bearer",
-                    bearerFormat: "JWT"
-                }
-            }
-        }
-    },
-
-    apis: [
-        "./routes/*.js",
-        // Payment routes live under src/ (Razorpay checkout + webhooks).
-        "./src/routes/paymentRoutes.js",
-        "./src/routes/paymentApiRoutes.js"
-    ]
-};
-
+// J24: the spec is built by docs/openapi (route JSDoc + docs/openapi/paths/*.yaml +
+// the LMS spec), with the guides and error code registry as its introduction.
+// Built once, on the first docs request, after every route is registered, so
+// `x-also-served-at` can be checked against the real router.
+const apiDocs = require("./docs/openapi");
 let swaggerSpecCache = null;
 
-/** Builds (once) the merged OpenAPI spec: JSDoc from routes/*.js + LMS spec. */
 function buildSwaggerSpec() {
-    if (swaggerSpecCache) return swaggerSpecCache;
-    const swaggerJsdoc = require("swagger-jsdoc");
-    const spec = swaggerJsdoc(swaggerOptions);
-    const patanSpec = require('./lms/openapi.json');
-    Object.assign(spec.paths, patanSpec.paths);
-    spec.components.schemas = {...spec.components.schemas, ...patanSpec.components.schemas};
-    spec.servers = [{url:'/'}];
-    swaggerSpecCache = spec;
-    return spec;
+    if (!swaggerSpecCache) swaggerSpecCache = apiDocs.buildSpec({ app });
+    return swaggerSpecCache;
 }
 
 let swaggerUiHandler = null;
@@ -195,13 +149,20 @@ app.use(
     "/api-docs",
     swaggerUi.serve,
     (req, res, next) => {
-        if (!swaggerUiHandler) swaggerUiHandler = swaggerUi.setup(buildSwaggerSpec());
+        if (!swaggerUiHandler) swaggerUiHandler = swaggerUi.setup(buildSwaggerSpec(), apiDocs.UI_OPTIONS);
         return swaggerUiHandler(req, res, next);
     }
 );
 
 // Raw OpenAPI JSON (used by tooling and the TC-018 documentation check).
 app.get("/api/openapi.json", (req, res) => res.json(buildSwaggerSpec()));
+
+// J24: error code registry as JSON, for client apps and tooling.
+app.get("/api/docs/error-codes", (req, res) => {
+    const { ERROR_CODES } = require("./docs/openapi/errorCodes");
+    res.set("Cache-Control", "public, max-age=3600");
+    res.json({ success: true, data: ERROR_CODES, meta: { total: ERROR_CODES.length } });
+});
 
 // ============================================================
 // HEALTH CHECK

@@ -221,7 +221,7 @@ function buildRouter({ passThroughDemo }) {
      *     responses:
      *       201: { description: Flag recorded }
      *       200: { description: You already flagged this post }
-     *       400: { description: Invalid, or your own post }
+     *       400: { description: "Invalid, or your own post" }
      *   get:
      *     summary: Moderator review queue (J14)
      *     tags: [Forum]

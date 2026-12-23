@@ -82,7 +82,7 @@ function buildNotificationsRouter({ passThroughDemo }) {
      *     parameters:
      *       - { in: path, name: id, required: true, schema: { type: integer } }
      *     responses:
-     *       200: { description: The notification, plus the new unread count }
+     *       200: { description: "The notification, plus the new unread count" }
      *       401: { description: Not signed in }
      *       404: { description: Not found }
      */

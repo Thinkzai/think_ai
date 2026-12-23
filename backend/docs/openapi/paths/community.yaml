@@ -1,0 +1,496 @@
+# J24: community module (discussions, comments, categories, bookmarks, tags, moderation,
+# community notifications). Mounted under /api. Production and COMMUNITY_STORAGE=postgres use
+# the Postgres store; local demo mode uses seeded files. Same paths and shapes in both.
+# The newer forum API is /api/v1/forum (tag Forum).
+paths:
+  /api/discussions:
+    get:
+      summary: List discussions (newest first; filter by category, tag or text) - signed in
+      tags: [Community]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: query, name: q, schema: { type: string }, description: Text search in title and body }
+        - { in: query, name: categoryId, schema: { type: string } }
+        - { in: query, name: tag, schema: { type: string } }
+        - { in: query, name: sort, schema: { type: string, enum: [newest, popular, unanswered] } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        200:
+          description: Discussions
+          content:
+            application/json:
+              example: { success: true, data: [{ id: "d-101", title: "useEffect runs twice in dev?", categoryId: "react", tags: [react, hooks], votes: 4, replies: 2, solved: false, author: { id: "13", name: "Demo Learner" }, createdAt: "2026-12-20T09:12:00.000Z" }] }
+        401: { $ref: "#/components/responses/Unauthorized" }
+    post:
+      summary: Start a discussion - signed in (muted/banned users are refused)
+      tags: [Community]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, body]
+              properties:
+                title: { type: string, example: "useEffect runs twice in dev?" }
+                body: { type: string, example: "In React 18 strict mode my effect fires twice. Is that expected?" }
+                categoryId: { type: string, example: react }
+                tags: { type: array, items: { type: string }, example: [react, hooks] }
+      responses:
+        201:
+          description: Created
+          content:
+            application/json:
+              example: { success: true, data: { id: "d-102", title: "useEffect runs twice in dev?", solved: false, votes: 0 } }
+        400: { $ref: "#/components/responses/BadRequest" }
+        401: { $ref: "#/components/responses/Unauthorized" }
+        403: { $ref: "#/components/responses/Forbidden" }
+        422: { description: "Held by the content filter (`CONTENT_REVIEW_REQUIRED`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" }, example: { success: false, code: CONTENT_REVIEW_REQUIRED, message: "Your post needs a moderator review before it is shown." } } } }
+  /api/discussions/{id}:
+    get:
+      summary: Get a discussion with its replies - signed in
+      tags: [Community]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/StringIdPath" }]
+      responses:
+        200:
+          description: Discussion
+          content:
+            application/json:
+              example: { success: true, data: { id: "d-101", title: "useEffect runs twice in dev?", body: "…", votes: 4, solved: true, comments: [{ id: "c-9", body: "Yes, strict mode double-invokes effects.", author: { name: "Instructor Demo" } }] } }
+        401: { $ref: "#/components/responses/Unauthorized" }
+        404: { $ref: "#/components/responses/NotFound" }
+  /api/discussions/{id}/vote:
+    post:
+      summary: Up- or down-vote a discussion (one vote per user; sending the same direction again removes it) - signed in
+      tags: [Community]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/StringIdPath" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [direction], properties: { direction: { type: string, enum: [up, down], example: up } } }
+      responses:
+        200:
+          description: New vote total
+          content:
+            application/json:
+              example: { success: true, data: { id: "d-101", votes: 5, myVote: "up" } }
+        400: { $ref: "#/components/responses/BadRequest" }
+        401: { $ref: "#/components/responses/Unauthorized" }
+        404: { $ref: "#/components/responses/NotFound" }
+  /api/discussions/{id}/solved:
+    patch:
+      summary: Mark a discussion solved or unsolved - author, Instructor, Admin, Moderator
+      tags: [Community]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/StringIdPath" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [solved], properties: { solved: { type: boolean, example: true } } }
+      responses:
+        200:
+          description: Updated
+          content:
+            application/json:
+              example: { success: true, data: { id: "d-101", solved: true } }
+        401: { $ref: "#/components/responses/Unauthorized" }
+        403: { $ref: "#/components/responses/Forbidden" }
+        404: { $ref: "#/components/responses/NotFound" }
+  /api/discussions/{id}/flag:
+    post:
+      summary: Report a discussion to moderators - signed in
+      description: Enough reports flag it automatically, and more hide it until a moderator decides (see GET /api/moderation/policy).
+      tags: [Community]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/StringIdPath" }]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { reason: { type: string, example: "Spam link" } } }
+      responses:
+        200:
+          description: Report recorded
+          content:
+            application/json:
+              example: { success: true, data: { id: "d-101", reports: 1, flagged: false, hidden: false } }
+        400: { $ref: "#/components/responses/BadRequest" }
+        401: { $ref: "#/components/responses/Unauthorized" }
+        404: { $ref: "#/components/responses/NotFound" }
+  /api/comments:
+    post:
+      summary: Reply to a discussion (discussionId in the body) - signed in
+      tags: [Community]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [discussionId, body]
+              properties:
+                discussionId: { type: string, example: "d-101" }
+                body: { type: string, example: "Yes, strict mode double-invokes effects in development." }
+                parentId: { type: string, description: Reply to another comment, example: "c-9" }
+      responses:
+        201:
+          description: Created
+          content:
+            application/json:
+              example: { success: true, data: { id: "c-10", discussionId: "d-101", body: "Yes, strict mode…", parentId: null } }
+        400: { $ref: "#/components/responses/BadRequest" }
+        401: { $ref: "#/components/responses/Unauthorized" }
+        404: { $ref: "#/components/responses/NotFound" }
+        422: { description: Held by the content filter (CONTENT_REVIEW_REQUIRED) }
+  /api/comments/{discussionId}:
+    get:
+      summary: Replies of a discussion (hidden ones only for Admin/Moderator) - signed in
+      tags: [Community]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ in: path, name: discussionId, required: true, schema: { type: string } }]
+      responses:
+        200:
+          description: Replies
+          content:
+            application/json:
+              example: { success: true, data: [{ id: "c-9", body: "Yes, strict mode double-invokes effects.", parentId: null, author: { id: "3", name: "Instructor Demo" } }] }
+        401: { $ref: "#/components/responses/Unauthorized" }
+        404: { $ref: "#/components/responses/NotFound" }
+    post:
+      summary: Reply to a discussion (discussionId in the path) - signed in
+      tags: [Community]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ in: path, name: discussionId, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [body], properties: { body: { type: string, example: "Thanks, that fixed it." }, parentId: { type: string } } }
+      responses:
+        201: { description: Created }
+        400: { $ref: "#/components/responses/BadRequest" }
+        401: { $ref: "#/components/responses/Unauthorized" }
+        404: { $ref: "#/components/responses/NotFound" }
+  /api/comments/{id}/flag:
+    post:
+      summary: Report a reply to moderators - signed in
+      tags: [Community]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/StringIdPath" }]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { reason: { type: string, example: "Abusive" } } }
+      responses:
+        200: { $ref: "#/components/responses/Ok" }
+        401: { $ref: "#/components/responses/Unauthorized" }
+        404: { $ref: "#/components/responses/NotFound" }
+  /api/categories:
+    get:
+      summary: Discussion categories - signed in
+      tags: [Community]
+      security: [{ bearerAuth: [] }]
+      responses:
+        200:
+          description: Categories
+          content:
+            application/json:
+              example: { success: true, data: [{ id: "react", name: "React", description: "Components, hooks and state" }] }
+    post:
+      summary: Create a category - Admin, Moderator
+      tags: [Community]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [name], properties: { name: { type: string, example: "Node.js" }, description: { type: string, example: "Express, APIs and tooling" } } }
+      responses:
+        201: { description: Created, content: { application/json: { example: { success: true, data: { id: "node-js", name: "Node.js", description: "Express, APIs and tooling" } } } } }
+        400: { $ref: "#/components/responses/BadRequest" }
+        403: { $ref: "#/components/responses/Forbidden" }
+  /api/categories/{id}:
+    put:
+      summary: Rename or describe a category - Admin, Moderator
+      tags: [Community]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/StringIdPath" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { name: { type: string }, description: { type: string } } }
+      responses:
+        200: { description: Updated }
+        400: { $ref: "#/components/responses/BadRequest" }
+        403: { $ref: "#/components/responses/Forbidden" }
+        404: { $ref: "#/components/responses/NotFound" }
+    delete:
+      summary: Delete a category - Admin, Moderator
+      tags: [Community]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/StringIdPath" }]
+      responses:
+        200: { $ref: "#/components/responses/Ok" }
+        403: { $ref: "#/components/responses/Forbidden" }
+        404: { $ref: "#/components/responses/NotFound" }
+  /api/tags:
+    get:
+      summary: Tags in use, with counts - signed in
+      tags: [Community]
+      security: [{ bearerAuth: [] }]
+      responses:
+        200:
+          description: Tags
+          content:
+            application/json:
+              example: { success: true, data: [{ name: react, count: 12 }, { name: hooks, count: 5 }] }
+  /api/bookmarks:
+    get:
+      summary: My bookmarked discussions - signed in
+      tags: [Community]
+      security: [{ bearerAuth: [] }]
+      responses:
+        200:
+          description: Bookmarks
+          content:
+            application/json:
+              example: { success: true, data: [{ discussionId: "d-101", title: "useEffect runs twice in dev?", createdAt: "2026-12-21T08:00:00.000Z" }], meta: { syncedAt: "2026-12-22T06:00:00.000Z" } }
+    post:
+      summary: Bookmark a discussion - signed in
+      tags: [Community]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [discussionId], properties: { discussionId: { type: string, example: "d-101" } } }
+      responses:
+        201: { description: Bookmarked }
+        200: { description: Already bookmarked }
+        404: { $ref: "#/components/responses/NotFound" }
+  /api/bookmarks/{userId}/{discussionId}:
+    delete:
+      summary: Remove a bookmark (your own, or anyone's as Admin) - signed in
+      tags: [Community]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: path, name: userId, required: true, schema: { type: string } }
+        - { in: path, name: discussionId, required: true, schema: { type: string } }
+      responses:
+        200: { $ref: "#/components/responses/Ok" }
+        403: { $ref: "#/components/responses/Forbidden" }
+        404: { $ref: "#/components/responses/NotFound" }
+  /api/notifications/read-all:
+    post:
+      summary: Mark all community notifications read (PATCH /api/v1/notifications/read-all is the newer form) - signed in
+      tags: [Community]
+      security: [{ bearerAuth: [] }]
+      responses:
+        200: { description: Count marked, content: { application/json: { example: { success: true, data: { userId: "13", marked: 4 } } } } }
+  /api/notifications/preferences/{userId}:
+    get:
+      summary: Community notification preferences (own, or any as Admin) - signed in
+      description: Numeric user ids are answered by the J13 preferences API (/api/v1/users/{id}/notification-preferences); other ids by the community store.
+      tags: [Community]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ in: path, name: userId, required: true, schema: { type: string } }]
+      responses:
+        200: { description: Preferences, content: { application/json: { example: { success: true, data: { replies: true, mentions: true, digest: "weekly" } } } } }
+        403: { $ref: "#/components/responses/Forbidden" }
+    put:
+      summary: Save community notification preferences (own, or any as Admin) - signed in
+      tags: [Community]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ in: path, name: userId, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true, example: { replies: true, mentions: true, digest: "weekly" } }
+      responses:
+        200: { description: Saved }
+        403: { $ref: "#/components/responses/Forbidden" }
+  /api/notifications/device-token:
+    put:
+      summary: Register this device for push notifications - signed in
+      tags: [Notifications]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [expoPushToken]
+              properties:
+                expoPushToken: { type: string, example: "ExponentPushToken[xxxxxxxxxxxxxx]" }
+                platform: { type: string, example: android }
+      responses:
+        200: { description: Saved, content: { application/json: { example: { success: true, data: { id: 4, updatedAt: "2026-12-22T06:00:00.000Z" } } } } }
+        400: { $ref: "#/components/responses/BadRequest" }
+        401: { $ref: "#/components/responses/Unauthorized" }
+    delete:
+      summary: Stop push notifications on this device - signed in
+      tags: [Notifications]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { expoPushToken: { type: string } } }
+      parameters: [{ in: query, name: expoPushToken, schema: { type: string }, description: May be sent here instead of the body }]
+      responses:
+        200: { description: Removed, content: { application/json: { example: { success: true, data: { removed: 1 } } } } }
+        401: { $ref: "#/components/responses/Unauthorized" }
+  /api/notifications/queue/status:
+    get:
+      summary: Background notification queue status (pending, retrying, failed jobs)
+      tags: [Notifications]
+      responses:
+        200:
+          description: Queue counters
+          content:
+            application/json:
+              example: { success: true, data: { pending: 0, processing: 0, completed: 12, failed: 0 } }
+  /api/moderation/flagged:
+    get:
+      summary: Reported posts waiting for review - Admin, Moderator
+      tags: [Moderation]
+      security: [{ bearerAuth: [] }]
+      responses:
+        200: { description: Queue, content: { application/json: { example: { success: true, data: [{ type: discussion, id: "d-77", title: "Free course download", reports: 3, hidden: true }] } } } }
+        403: { $ref: "#/components/responses/Forbidden" }
+  /api/moderation/hidden:
+    get:
+      summary: Hidden discussions and comments - Admin, Moderator
+      tags: [Moderation]
+      security: [{ bearerAuth: [] }]
+      responses:
+        200: { description: Hidden content, content: { application/json: { example: { success: true, data: { discussions: [], comments: [] } } } } }
+        403: { $ref: "#/components/responses/Forbidden" }
+  /api/moderation/policy:
+    get:
+      summary: Moderation thresholds (reports to flag / hide) and the moderator role - Admin, Moderator
+      tags: [Moderation]
+      security: [{ bearerAuth: [] }]
+      responses:
+        200: { description: Policy, content: { application/json: { example: { success: true, data: { autoFlagReports: 2, hideReports: 3, moderatorRole: { name: Moderator } } } } } }
+  /api/moderation/roles:
+    get:
+      summary: Moderator role definition and who holds it - Admin, Moderator
+      tags: [Moderation]
+      security: [{ bearerAuth: [] }]
+      responses:
+        200: { description: Roles }
+  /api/moderation/reports:
+    get:
+      summary: All reports with reporter, reason and outcome - Admin, Moderator
+      tags: [Moderation]
+      security: [{ bearerAuth: [] }]
+      responses:
+        200: { description: Report ledger }
+  /api/moderation/users:
+    get:
+      summary: Community users with their moderation status - Admin, Moderator
+      tags: [Moderation]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ in: query, name: q, schema: { type: string }, description: Name or email contains }]
+      responses:
+        200: { description: Users, content: { application/json: { example: { success: true, data: [{ id: "13", name: "Demo Learner", banned: false, muted: false, warned: false }] } } } }
+  /api/moderation/users/search:
+    get:
+      summary: Search community users by name or email - Admin, Moderator
+      tags: [Moderation]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ in: query, name: q, required: true, schema: { type: string, example: demo } }]
+      responses:
+        200: { description: Matching users }
+  /api/moderation/audit-log:
+    get:
+      summary: Moderator actions (ban, mute, hide, resolve) with who and when - Admin, Moderator
+      tags: [Moderation]
+      security: [{ bearerAuth: [] }]
+      responses:
+        200: { description: Audit entries, content: { application/json: { example: { success: true, data: [{ action: "user.muted", targetId: "13", actorId: "1", at: "2026-12-21T10:00:00.000Z" }] } } } }
+  /api/moderation/users/{id}/ban:
+    post:
+      summary: Ban a user from the community - Admin, Moderator
+      tags: [Moderation]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/StringIdPath" }]
+      responses:
+        200: { description: Banned, content: { application/json: { example: { success: true, data: { id: "13", banned: true } } } } }
+        403: { $ref: "#/components/responses/Forbidden" }
+        404: { $ref: "#/components/responses/NotFound" }
+  /api/moderation/users/{id}/unban:
+    post:
+      summary: Lift a community ban - Admin, Moderator
+      tags: [Moderation]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/StringIdPath" }]
+      responses:
+        200: { description: Unbanned }
+        404: { $ref: "#/components/responses/NotFound" }
+  /api/moderation/users/{id}/warn:
+    post:
+      summary: Warn a user - Admin, Moderator
+      tags: [Moderation]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/StringIdPath" }]
+      responses:
+        200: { description: Warned }
+        404: { $ref: "#/components/responses/NotFound" }
+  /api/moderation/users/{id}/mute:
+    post:
+      summary: Mute or unmute a user (muted users cannot post) - Admin, Moderator
+      tags: [Moderation]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/StringIdPath" }]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { muted: { type: boolean, default: true, example: true } } }
+      responses:
+        200: { description: Updated, content: { application/json: { example: { success: true, data: { id: "13", muted: true } } } } }
+        404: { $ref: "#/components/responses/NotFound" }
+  /api/moderation/content/{id}:
+    patch:
+      summary: Hide or show a discussion or comment - Admin, Moderator
+      tags: [Moderation]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/StringIdPath" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type, hidden]
+              properties:
+                type: { type: string, enum: [discussion, comment], example: discussion }
+                hidden: { type: boolean, example: true }
+      responses:
+        200: { description: Updated }
+        400: { $ref: "#/components/responses/BadRequest" }
+        404: { $ref: "#/components/responses/NotFound" }
+  /api/moderation/content/{id}/resolve:
+    post:
+      summary: Close the reports on a post (keeps its current visibility) - Admin, Moderator
+      tags: [Moderation]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/StringIdPath" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [type], properties: { type: { type: string, enum: [discussion, comment] } } }
+      responses:
+        200: { description: Resolved }
+        400: { $ref: "#/components/responses/BadRequest" }
+        404: { $ref: "#/components/responses/NotFound" }
