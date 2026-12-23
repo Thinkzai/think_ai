@@ -26,6 +26,17 @@
         "EXPO_PUBLIC_APP_URL": "http://localhost:8081"
       }
     },
+    "staging-usb": {
+      "extends": "preview",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "LOCAL_USB_TEST": "1",
+        "EXPO_PUBLIC_API_URL": "http://127.0.0.1:15000/api",
+        "EXPO_PUBLIC_COPILOT_ENABLED": "true"
+      }
+    },
     "aws-review": {
       "extends": "preview",
       "android": {
