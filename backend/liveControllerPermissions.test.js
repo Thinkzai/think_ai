@@ -64,12 +64,40 @@ test("instructors can create polls and breakout rooms", async () => {
     assert.equal(breakoutResponse.statusCode, 201);
 });
 
-test("learners cannot create or manage live sessions", async () => {
-    const createResponse = response();
-    await controller.createSession(request("Learner", { title: "Unauthorized" }), createResponse);
-    assert.equal(createResponse.statusCode, 403);
+test("learners can create meetings but cannot manage another host's meeting", async () => {
+    const originalGet = service.getSession;
+    try {
+        const createResponse = response();
+        await controller.createSession(request("Learner", { title: "Study group", durationMinutes: 30, participants: ["learner@example.test"] }), createResponse);
+        assert.equal(createResponse.statusCode, 201);
+        service.getSession = async () => ({ id: "s1", hostId: "another-user" });
+        const statusResponse = response();
+        await controller.updateSessionStatus(request("Learner", { status: "live" }), statusResponse);
+        assert.equal(statusResponse.statusCode, 403);
+    } finally { service.getSession = originalGet; }
+});
 
-    const statusResponse = response();
-    await controller.updateSessionStatus(request("Learner", { status: "live" }), statusResponse);
-    assert.equal(statusResponse.statusCode, 403);
+test("a learner can start their own meeting", async () => {
+    const originalGet = service.getSession;
+    try {
+        service.getSession = async () => ({ id: "s1", hostId: "7" });
+        const res = response();
+        await controller.updateSessionStatus(request("Learner", { status: "live" }), res);
+        assert.equal(res.statusCode, 200);
+    } finally { service.getSession = originalGet; }
+});
+
+test("posting a chat message broadcasts it to the session", async () => {
+    const original = service.sendMessage;
+    const message = { id: 42, text: "Hello", userId: "7" };
+    const emitted = [];
+    service.sendMessage = async () => message;
+    const req = request("Instructor", { text: "Hello" });
+    req.app.get = () => ({ of: (namespace) => ({ to: (room) => ({ emit: (event, data) => emitted.push({ namespace, room, event, data }) }) }) });
+    try {
+        const res = response();
+        await controller.sendMessage(req, res);
+        assert.equal(res.statusCode, 201);
+        assert.deepEqual(emitted, [{ namespace: "/studio", room: "s1", event: "chat:new", data: message }]);
+    } finally { service.sendMessage = original; }
 });

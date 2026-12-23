@@ -81,9 +81,13 @@ module.exports = function initLiveSocket(io) {
             }
         });
 
-        socket.on("poll:create", async ({ sessionId, poll, user } = {}) => {
+        socket.on("poll:create", async ({ sessionId, poll } = {}) => {
             try {
-                const created = await service.createPoll(sessionId, user, poll || {});
+                if (!['ADMIN', 'INSTRUCTOR'].includes(String(socket.user.role || '').toUpperCase())) {
+                    socket.emit('poll:error', { message: 'Only an Instructor or Admin can create a poll' });
+                    return;
+                }
+                const created = await service.createPoll(sessionId, socket.user, poll || {});
                 namespace.to(sessionId).emit("poll:update", created);
             } catch (error) {
                 socket.emit("poll:error", { message: error.message || "Failed to create poll" });

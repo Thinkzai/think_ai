@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 
-import { ApiError } from '@/api/http';
+import { ApiError, API_BASE_URL } from '@/api/http';
+import { io } from 'socket.io-client';
 import {
   type BreakoutRoom,
   type StudioMessage,
@@ -28,6 +30,7 @@ import { flushLiveChat, queueLiveChat } from '@/offline/liveChatQueue';
 import { radii, spacing, typography } from '@/theme/tokens';
 import type { Palette } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeProvider';
+import { StaffScreenIntro } from './StaffScreenIntro';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 
 const POLL_INTERVAL_MS = 8000;
@@ -48,8 +51,9 @@ const describeError = (caught: unknown, fallback: string) =>
 export function LiveStudioScreen({ route }: ScreenProps<'LiveStudio'>) {
   const { palette } = useTheme();
   const styles = useThemedStyles(createStyles);
-  const { account } = useLms();
+  const { account, session: authSession } = useLms();
   const canManage = allowsAudience('instructor', account?.role);
+  const canCreate = canManage || allowsAudience('learner', account?.role);
 
   const [sessions, setSessions] = useState<StudioSession[]>([]);
   const [listLoading, setListLoading] = useState(true);
@@ -63,13 +67,17 @@ export function LiveStudioScreen({ route }: ScreenProps<'LiveStudio'>) {
   const [pollQuestion, setPollQuestion] = useState('');
   const [pollOptions, setPollOptions] = useState('Yes,No');
   const [title, setTitle] = useState('');
-  const [schedule, setSchedule] = useState('');
+  const [meetingDate, setMeetingDate] = useState('');
+  const [meetingTime, setMeetingTime] = useState('');
+  const [duration, setDuration] = useState('');
+  const [participants, setParticipants] = useState('');
   const [creating, setCreating] = useState(false);
   const [sending, setSending] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [videoOpen, setVideoOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [reconnecting, setReconnecting] = useState(false);
 
   const activeSession = useRef<string | null>(selectedId);
   activeSession.current = selectedId;
@@ -155,6 +163,39 @@ export function LiveStudioScreen({ route }: ScreenProps<'LiveStudio'>) {
     return () => clearInterval(timer);
   }, [selectedId, refreshSession]);
 
+  useEffect(() => {
+    if (!selectedId || !authSession?.token) { setReconnecting(false); return; }
+    const target = selectedId;
+    const origin = API_BASE_URL.replace(/\/api\/?$/, '');
+    const socket = io(`${origin}/studio`, {
+      auth: { token: authSession.token },
+      reconnection: true,
+      reconnectionAttempts: Infinity,
+      reconnectionDelay: 500,
+      reconnectionDelayMax: 10000,
+      transports: ['websocket', 'polling'],
+    });
+    socket.on('connect', () => {
+      setReconnecting(false);
+      socket.emit('session:join', { sessionId: target });
+      void refreshSession();
+    });
+    socket.on('disconnect', () => setReconnecting(true));
+    socket.on('connect_error', () => setReconnecting(true));
+    socket.on('chat:new', (incoming: StudioMessage) => {
+      if (activeSession.current !== target || !incoming || incoming.id == null) return;
+      setMessages((current) => [...current.filter((item) => item.id !== incoming.id), incoming]);
+    });
+    socket.on('message:deleted', ({ messageId }: { messageId: number }) => {
+      if (activeSession.current === target) setMessages((current) => current.filter((item) => String(item.id) !== String(messageId)));
+    });
+    socket.on('session:state', (next: StudioSession) => {
+      if (activeSession.current === target && next?.id === target) setSession(next);
+    });
+    socket.on('poll:update', () => { void refreshSession(); });
+    return () => { socket.removeAllListeners(); socket.disconnect(); };
+  }, [selectedId, authSession?.token, refreshSession]);
+
   const send = async () => {
     const text = message.trim();
     if (!text || !selectedId) return;
@@ -215,7 +256,7 @@ export function LiveStudioScreen({ route }: ScreenProps<'LiveStudio'>) {
 
   const roomAction = async (room: BreakoutRoom) => {
     try {
-      if (room.members.length) await leaveBreakoutRoom(room.id);
+      if (room.members.some((member) => String(member.userId) === String(account?.id))) await leaveBreakoutRoom(room.id);
       else await joinBreakoutRoom(room.id);
       await refreshSession();
     } catch (caught) {
@@ -229,16 +270,45 @@ export function LiveStudioScreen({ route }: ScreenProps<'LiveStudio'>) {
       setListError('Enter a title for the live class.');
       return;
     }
+    const minutes = duration.trim() ? Number(duration.trim()) : undefined;
+    if (minutes !== undefined && (!Number.isInteger(minutes) || minutes < 1 || minutes > 1440)) {
+      setListError('Enter a duration between 1 and 1440 minutes.'); return;
+    }
+    const emails = participants.split(/[,\n]/).map((value) => value.trim()).filter(Boolean);
+    if (emails.length > 100 || emails.some((email) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+      setListError('Enter valid participant email addresses separated by commas.'); return;
+    }
+    const date = meetingDate.trim();
+    const time = meetingTime.trim();
+    if ((date || time) && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time))) {
+      setListError('Enter a date as YYYY-MM-DD and a time as HH:mm, or leave both empty.');
+      return;
+    }
+    let scheduledAt = date && time ? `${date}T${time}` : undefined;
+    if (scheduledAt) {
+      const parsed = new Date(scheduledAt);
+      const [year, month, day] = date.split('-').map(Number);
+      if (Number.isNaN(parsed.getTime()) || parsed.getFullYear() !== year || parsed.getMonth() + 1 !== month || parsed.getDate() !== day) {
+        setListError('Choose a valid calendar date and time.');
+        return;
+      }
+      scheduledAt = parsed.toISOString();
+    }
     setCreating(true);
     setListError(null);
     try {
       const created = await createLiveSession({
         title: cleanTitle,
-        scheduledAt: schedule.trim() || undefined,
+        scheduledAt,
+        ...(minutes !== undefined ? { durationMinutes: minutes } : {}),
+        ...(emails.length ? { participants: emails } : {}),
       });
       setSessions((current) => [created, ...current.filter((item) => item.id !== created.id)]);
       setTitle('');
-      setSchedule('');
+      setMeetingDate('');
+      setMeetingTime('');
+      setDuration('');
+      setParticipants('');
       selectSession(created.id);
     } catch (caught) {
       setListError(describeError(caught, 'Could not create the live class.'));
@@ -291,13 +361,9 @@ export function LiveStudioScreen({ route }: ScreenProps<'LiveStudio'>) {
     return (
       <SafeAreaView edges={['left', 'right']} style={styles.safe}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <View style={styles.hero}>
-            <Text style={styles.kicker}>LIVE CLASSES</Text>
-            <Text style={styles.title}>Live Studio</Text>
-            <Text style={styles.muted}>
-              Join a scheduled class or, as an instructor or admin, create a new one. Video rooms use a
-              short-lived Jitsi token issued by the server.
-            </Text>
+          <View style={styles.listHero}>
+            <View style={styles.listHeroKicker}><Ionicons name="radio-outline" size={15} color={palette.brand} /><Text style={styles.listHeroLabel}>TEACHING WORKSPACE</Text></View>
+            <StaffScreenIntro title="Live Studio" description="Run live classes, engage learners and manage sessions." icon="videocam-outline" />
           </View>
 
           {listError ? (
@@ -306,35 +372,40 @@ export function LiveStudioScreen({ route }: ScreenProps<'LiveStudio'>) {
             </Pressable>
           ) : null}
 
-          {canManage ? (
+          {canCreate ? (
             <Section title="Schedule a live class">
+              <Text style={styles.sectionDescription}>Set up a session for your learners to join.</Text>
+              <Text style={styles.fieldLabel}>Class title</Text>
               <TextInput
+                accessibilityLabel="Class title"
                 value={title}
                 onChangeText={setTitle}
                 placeholder="Class title"
                 placeholderTextColor={palette.textMuted}
                 style={styles.input}
               />
-              <TextInput
-                value={schedule}
-                onChangeText={setSchedule}
-                placeholder="Start: 2026-11-11T10:00"
-                placeholderTextColor={palette.textMuted}
-                autoCapitalize="none"
-                style={styles.input}
-              />
-              <Text style={styles.muted}>Use an ISO date and time in the form YYYY-MM-DDTHH:mm.</Text>
+              <Text style={styles.fieldLabel}>Date</Text>
+              <TextInput accessibilityLabel="Meeting date" value={meetingDate} onChangeText={setMeetingDate} placeholder="YYYY-MM-DD" placeholderTextColor={palette.textMuted} autoCapitalize="none" style={styles.input} />
+              <Text style={styles.fieldLabel}>Time</Text>
+              <TextInput accessibilityLabel="Meeting time" value={meetingTime} onChangeText={setMeetingTime} placeholder="HH:mm" placeholderTextColor={palette.textMuted} autoCapitalize="none" style={styles.input} />
+              <Text style={styles.helperText}>Enter the date and time in your local time, or leave both blank.</Text>
+              <Text style={styles.fieldLabel}>Duration in minutes</Text>
+              <TextInput accessibilityLabel="Meeting duration in minutes" value={duration} onChangeText={setDuration} placeholder="For example, 60" keyboardType="number-pad" placeholderTextColor={palette.textMuted} style={styles.input} />
+              <Text style={styles.fieldLabel}>Participants</Text>
+              <TextInput accessibilityLabel="Participant email addresses" value={participants} onChangeText={setParticipants} placeholder="Email addresses, separated by commas" keyboardType="email-address" autoCapitalize="none" placeholderTextColor={palette.textMuted} style={styles.input} />
+              <Text style={styles.helperText}>Participant emails are saved with the meeting. Invitations are not sent automatically.</Text>
               <Pressable
                 onPress={() => void createSession()}
                 disabled={creating}
                 style={[styles.button, creating ? styles.disabled : null]}
               >
-                <Text style={styles.buttonText}>{creating ? 'Creating…' : 'Create live class'}</Text>
+                <View style={styles.buttonContent}><Ionicons name="add-circle-outline" size={19} color={palette.textOnBrand} /><Text style={styles.buttonText}>{creating ? 'Creating…' : 'Create live class'}</Text></View>
               </Pressable>
             </Section>
           ) : null}
 
           <Section title="Upcoming and active sessions">
+            <Text style={styles.sectionDescription}>Select a session to manage the class and connect with learners.</Text>
             {listLoading ? (
               <View style={styles.inlineLoading}>
                 <ActivityIndicator color={palette.brand} />
@@ -351,22 +422,27 @@ export function LiveStudioScreen({ route }: ScreenProps<'LiveStudio'>) {
                   accessibilityRole="button"
                 >
                   <View style={styles.sessionHeader}>
-                    <Text style={styles.cardTitle}>{item.title}</Text>
+                    <View style={styles.sessionIdentity}><View style={styles.sessionIcon}><Ionicons name="videocam-outline" size={21} color={palette.brand} /></View><Text style={styles.cardTitle}>{item.title}</Text></View>
                     <Text style={[styles.badge, item.status === 'live' ? styles.badgeLive : null]}>
                       {statusLabel(item.status)}
                     </Text>
                   </View>
-                  <Text style={styles.muted}>
-                    {formatSchedule(item.scheduledAt)} · {item.attendees.filter((person) => person.online).length} online
-                  </Text>
-                  <Text style={styles.linkText}>Open class ›</Text>
+                  <View style={styles.sessionMeta}>
+                    <Ionicons name="calendar-outline" size={16} color={palette.textSecondary} />
+                    <Text style={styles.sessionMetaText}>{formatSchedule(item.scheduledAt)}</Text>
+                    <Ionicons name="people-outline" size={16} color={palette.textSecondary} />
+                    <Text style={styles.sessionMetaText}>{item.attendees.filter((person) => person.online).length} online</Text>
+                    {item.durationMinutes ? <Text style={styles.sessionMetaText}>{item.durationMinutes} min</Text> : null}
+                    {item.participantCount ? <Text style={styles.sessionMetaText}>{item.participantCount} planned</Text> : null}
+                  </View>
+                  <View style={styles.openClass}><Text style={styles.linkText}>Open class</Text><Ionicons name="arrow-forward" size={15} color={palette.brand} /></View>
                 </Pressable>
               ))
             )}
           </Section>
 
-          <Pressable onPress={() => void loadSessions()} style={styles.secondary}>
-            <Text style={styles.secondaryText}>Refresh sessions</Text>
+          <Pressable onPress={() => void loadSessions()} style={styles.refreshButton} accessibilityRole="button">
+            <Ionicons name="refresh-outline" size={18} color={palette.brand} /><Text style={styles.secondaryText}>Refresh sessions</Text>
           </Pressable>
         </ScrollView>
       </SafeAreaView>
@@ -392,6 +468,7 @@ export function LiveStudioScreen({ route }: ScreenProps<'LiveStudio'>) {
           </Text>
         </View>
 
+        {reconnecting ? <View style={styles.notice} accessibilityLiveRegion="polite"><Text style={styles.noticeText}>Live connection interrupted. Reconnecting automatically…</Text></View> : null}
         {error ? (
           <Pressable style={styles.error} onPress={() => void refreshSession()}>
             <Text style={styles.errorText}>{error} Tap to retry.</Text>
@@ -424,7 +501,7 @@ export function LiveStudioScreen({ route }: ScreenProps<'LiveStudio'>) {
           )}
         </View>
 
-        {canManage ? (
+        {(canManage || (account?.id != null && String(session.hostId) === String(account.id))) ? (
           <Section title="Class controls">
             <View style={styles.row}>
               <Pressable
@@ -529,6 +606,7 @@ export function LiveStudioScreen({ route }: ScreenProps<'LiveStudio'>) {
         </Section>
 
         <Section title="Breakout rooms">
+          <Text style={styles.muted}>For actual video breakout rooms, open the video room and use its Video rooms controls. The groups below only track discussion membership.</Text>
           {rooms.map((room) => (
             <View key={room.id} style={styles.option}>
               <View>
@@ -536,7 +614,7 @@ export function LiveStudioScreen({ route }: ScreenProps<'LiveStudio'>) {
                 <Text style={styles.muted}>{room.members.length} members</Text>
               </View>
               <Pressable onPress={() => void roomAction(room)} style={styles.secondary}>
-                <Text style={styles.secondaryText}>{room.members.length ? 'Leave' : 'Join'}</Text>
+                <Text style={styles.secondaryText}>{room.members.some((member) => String(member.userId) === String(account?.id)) ? 'Leave' : 'Join'}</Text>
               </Pressable>
             </View>
           ))}
@@ -582,13 +660,13 @@ const createStyles = (palette: Palette) =>
       padding: spacing.md,
       backgroundColor: palette.background,
     },
-    content: { padding: spacing.md, gap: spacing.md },
+    content: { padding: spacing.md, paddingBottom: spacing.xl, gap: spacing.md, width: '100%', maxWidth: 760, alignSelf: 'center' },
     hero: { gap: spacing.xs },
     kicker: { ...typography.caption, color: palette.success, letterSpacing: 1 },
     title: { ...typography.title, color: palette.textPrimary },
     muted: { ...typography.body, color: palette.textSecondary },
     video: {
-      backgroundColor: '#050814',
+      backgroundColor: palette.surface,
       borderRadius: radii.lg,
       padding: spacing.md,
       minHeight: 108,
@@ -606,6 +684,17 @@ const createStyles = (palette: Palette) =>
       borderColor: palette.border,
       borderWidth: 1,
     },
+    listHero: { backgroundColor: palette.surfaceMuted, borderColor: palette.border, borderWidth: 1, borderRadius: radii.xl, padding: spacing.md, gap: spacing.xs },
+    listHeroKicker: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+    listHeroLabel: { ...typography.caption, color: palette.brand, fontWeight: '700', letterSpacing: 1 },
+    sectionDescription: { ...typography.caption, color: palette.textSecondary, lineHeight: 19 },
+    fieldLabel: { ...typography.label, color: palette.textPrimary, marginBottom: -spacing.xxs },
+    helperText: { ...typography.caption, color: palette.textSecondary, lineHeight: 19 },
+    buttonContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs },
+    sessionMeta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.xs },
+    sessionMetaText: { ...typography.caption, color: palette.textSecondary, marginRight: spacing.sm },
+    openClass: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+    refreshButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, borderWidth: 1, borderColor: palette.borderStrong, backgroundColor: palette.surface, borderRadius: radii.md, minHeight: 44 },
     sectionTitle: { ...typography.subtitle, color: palette.textPrimary },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
     chip: {
@@ -638,6 +727,7 @@ const createStyles = (palette: Palette) =>
       borderRadius: radii.md,
       paddingHorizontal: spacing.md,
       justifyContent: 'center',
+      alignItems: 'center',
       backgroundColor: palette.brand,
     },
     buttonText: { ...typography.label, color: palette.textPrimary },
@@ -670,11 +760,15 @@ const createStyles = (palette: Palette) =>
     },
     noticeText: { ...typography.caption, color: palette.textSecondary },
     sessionCard: {
-      gap: spacing.xs,
-      borderTopWidth: 1,
+      gap: spacing.sm,
+      borderWidth: 1,
       borderColor: palette.border,
-      paddingTop: spacing.sm,
+      borderRadius: radii.md,
+      padding: spacing.md,
+      backgroundColor: palette.surface,
     },
+    sessionIdentity: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flex: 1 },
+    sessionIcon: { width: 42, height: 42, borderRadius: radii.md, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.surfaceMuted },
     sessionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
     badge: {
       ...typography.caption,

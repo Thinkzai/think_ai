@@ -19,6 +19,8 @@ export type StudioSession = {
   hostId: string;
   status: string;
   scheduledAt: string | null;
+  durationMinutes?: number | null;
+  participantCount?: number;
   startedAt: string | null;
   attendees: StudioAttendee[];
   polls: StudioPoll[];
@@ -36,6 +38,8 @@ export type CreateLiveSessionInput = {
   id?: string;
   title: string;
   scheduledAt?: string;
+  durationMinutes?: number;
+  participants?: string[];
   status?: string;
 };
 

@@ -125,3 +125,19 @@ test("deleting a missing message returns NOT_FOUND", async () => {
         (error) => error.code === "NOT_FOUND"
     );
 });
+
+test("validates meeting duration and participant addresses", async () => {
+    await assert.rejects(() => service.createSession("new", { id: "7" }, { title: "Meeting", durationMinutes: 0 }), (error) => error.code === "VALIDATION");
+    await assert.rejects(() => service.createSession("new", { id: "7" }, { title: "Meeting", participants: ["invalid"] }), (error) => error.code === "VALIDATION");
+});
+
+test("persists duration and planned participants without exposing their addresses", async () => {
+    let stored;
+    repository.getSession = async () => stored ? { ...session("new"), ...stored } : null;
+    repository.createSession = async (data) => { stored = data; return { id: data.id }; };
+    const result = await service.createSession("new", { id: "7" }, { title: "Meeting", durationMinutes: 45, participants: ["A@example.test", "a@example.test"] });
+    assert.equal(stored.durationMinutes, 45);
+    assert.deepEqual(stored.participants, ["a@example.test"]);
+    assert.equal(result.participantCount, 1);
+    assert.equal(result.participants, undefined);
+});

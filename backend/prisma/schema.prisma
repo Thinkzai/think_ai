@@ -2,6 +2,16 @@ generator client {
   provider = "prisma-client-js"
 }
 
+model GradingAuditEvent {
+  id           Int      @id @default(autoincrement())
+  submissionId Int
+  actor        String
+  aiAssisted   Boolean
+  createdAt    DateTime @default(now())
+
+  @@index([submissionId, createdAt])
+}
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
@@ -705,6 +715,8 @@ model AssessmentSubmission {
   status String @default("SUBMITTED")
 
   feedback String?
+  feedbackAiAssisted Boolean @default(false)
+  gradingDeadline DateTime?
   gradedBy String?
   gradedAt DateTime?
   startedAt DateTime @default(now())
@@ -725,6 +737,7 @@ model AssessmentSubmission {
   @@index([assessmentId])
   @@index([enrollmentId])
   @@index([enrollmentId, assessmentId, submittedAt(sort: Desc), id(sort: Desc)], map: "AssessmentSubmission_latest_score_idx")
+  @@index([gradingDeadline, submittedAt], map: "AssessmentSubmission_gradingDeadline_submittedAt_idx")
   @@index([status])
   @@index([submittedAt]) // J20: engagement
 }

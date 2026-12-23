@@ -45,6 +45,8 @@ function serializeSession(session) {
         hostId: session.hostId,
         status: session.status,
         scheduledAt: session.scheduledAt ? session.scheduledAt.toISOString() : null,
+        durationMinutes: session.durationMinutes ?? null,
+        participantCount: Array.isArray(session.participants) ? session.participants.length : 0,
         startedAt: session.startedAt ? session.startedAt.toISOString() : null,
         attendees: (session.attendees || []).map((attendee) => {
             const joinedAt = attendee.createdAt ? attendee.createdAt.toISOString() : null;
@@ -121,7 +123,7 @@ function listSessions() {
  * Explicitly creates a live session. Reads and joins never create rows, so an
  * unknown/deep-linked id can no longer materialize a synthetic demo session.
  */
-async function createSession(sessionId, user, { title, scheduledAt, status } = {}) {
+async function createSession(sessionId, user, { title, scheduledAt, status, durationMinutes, participants } = {}) {
     const id = assertStringId(sessionId, "Session id is required");
     const cleanTitle = String(title || "").trim();
     if (!cleanTitle) {
@@ -143,6 +145,13 @@ async function createSession(sessionId, user, { title, scheduledAt, status } = {
             throw error;
         }
     }
+    if (durationMinutes != null && (!Number.isInteger(durationMinutes) || durationMinutes < 1 || durationMinutes > 1440)) {
+        const error = new Error("Duration must be between 1 and 1440 minutes"); error.code = "VALIDATION"; throw error;
+    }
+    if (participants != null && (!Array.isArray(participants) || participants.length > 100 || participants.some((entry) => typeof entry !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entry.trim())))) {
+        const error = new Error("Enter up to 100 valid participant email addresses"); error.code = "VALIDATION"; throw error;
+    }
+    const cleanParticipants = [...new Set((participants || []).map((entry) => entry.trim().toLowerCase()))];
     const nextStatus = ["scheduled", "live", "ended"].includes(String(status || "").toLowerCase())
         ? String(status).toLowerCase()
         : "scheduled";
@@ -158,6 +167,8 @@ async function createSession(sessionId, user, { title, scheduledAt, status } = {
         hostId: String((user && user.id) || "system"),
         status: nextStatus,
         scheduledAt: parsedSchedule,
+        durationMinutes: durationMinutes ?? null,
+        participants: cleanParticipants,
     });
     return serializeSession(await repository.getSession(created.id));
 }
@@ -218,7 +229,8 @@ async function updateSessionStatus(sessionId, status, scheduledAt) {
     }
 
     await requireSession(id);
-    return serializeSession(await repository.updateSessionStatus(id, nextStatus, parsedSchedule));
+    await repository.updateSessionStatus(id, nextStatus, parsedSchedule);
+    return serializeSession(await repository.getSession(id));
 }
 
 function getMessages(sessionId) {

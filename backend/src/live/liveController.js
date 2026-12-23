@@ -51,8 +51,8 @@ function listSessions(req, res) {
 }
 
 function createSession(req, res) {
-    if (!canManageSession(req.user)) {
-        const error = new Error("Only an Instructor or Admin can create a live class");
+    if (!req.user || !["INSTRUCTOR", "ADMIN", "SUPERADMIN", "LEARNER"].includes(String(req.user.role || "").toUpperCase())) {
+        const error = new Error("Your account cannot create a live class");
         error.code = "FORBIDDEN";
         return handleError(res, error, "Failed to create live session");
     }
@@ -64,7 +64,9 @@ function createSession(req, res) {
         .createSession(id, req.user, {
             title: req.body && req.body.title,
             scheduledAt: req.body && req.body.scheduledAt,
-            status: req.body && req.body.status,
+            status: "scheduled",
+            durationMinutes: req.body && req.body.durationMinutes,
+            participants: req.body && req.body.participants,
         })
         .then((session) => res.status(201).json({ success: true, data: session }))
         .catch((error) => handleError(res, error, "Failed to create live session"));
@@ -81,33 +83,33 @@ function joinSession(req, res) {
 }
 
 function canManageSession(user) {
-    return ["INSTRUCTOR", "ADMIN"].includes(String(user && user.role || "").toUpperCase());
+    return ["INSTRUCTOR", "ADMIN", "SUPERADMIN"].includes(String(user && user.role || "").toUpperCase());
 }
 
-function updateSessionStatus(req, res) {
-    if (!canManageSession(req.user)) {
-        const error = new Error("Only an Instructor or Admin can schedule, start, or end a live class");
-        error.code = "FORBIDDEN";
+async function updateSessionStatus(req, res) {
+    try {
+        const session = await service.getSession(req.params.id);
+        if (!session) return res.status(404).json({ success: false, message: "Live session not found" });
+        const isHost = req.user && String(session.hostId) === String(req.user.id);
+        if (!canManageSession(req.user) && !isHost) {
+            const error = new Error("Only the host, an Instructor, or an Admin can manage this class");
+            error.code = "FORBIDDEN";
+            return handleError(res, error, "Failed to update session status");
+        }
+        const updated = await service.updateSessionStatus(req.params.id, req.body && req.body.status, req.body && req.body.scheduledAt);
+        const io = req.app && req.app.get("io");
+        if (io) io.of("/studio").to(req.params.id).emit("session:state", updated);
+        return res.status(200).json({ success: true, data: updated });
+    } catch (error) {
         return handleError(res, error, "Failed to update session status");
     }
-    return service
-        .updateSessionStatus(
-            req.params.id,
-            req.body && req.body.status,
-            req.body && req.body.scheduledAt
-        )
-        .then((session) => {
-            const io = req.app.get("io");
-            if (io) io.of("/studio").to(req.params.id).emit("session:state", session);
-            return res.status(200).json({ success: true, data: session });
-        })
-        .catch((error) => handleError(res, error, "Failed to update session status"));
 }
 
 function createJitsiToken(req, res) {
     const secret = process.env.JITSI_JWT_SECRET;
     const appId = process.env.JITSI_APP_ID;
     const domain = process.env.JITSI_DOMAIN;
+    const audience = process.env.JITSI_JWT_AUDIENCE?.trim() || 'jitsi';
     if (!secret || !appId || !domain) {
         return res.status(503).json({ success: false, message: "Jitsi is not configured for this environment" });
     }
@@ -118,9 +120,14 @@ function createJitsiToken(req, res) {
                 return res.status(404).json({ success: false, message: "Live session not found" });
             }
             const room = `thinkz-${String(req.params.id).replace(/[^a-z0-9_-]/gi, "-")}`;
+            const userContext = { id: String(req.user.id), name: req.user.name || "Participant" };
+            // Enable only when the Jitsi server enforces JWT moderator claims.
+            if (process.env.JITSI_JWT_MODERATOR_CLAIMS === 'true') {
+                userContext.moderator = session.hostId != null && req.user.id != null && String(session.hostId) === String(req.user.id);
+            }
             const token = jwt.sign({
-                aud: "jitsi", iss: appId, sub: domain, room,
-                context: { user: { id: String(req.user.id), name: req.user.name || "Participant" } },
+                aud: audience, iss: appId, sub: domain, room,
+                context: { user: userContext },
             }, secret, { expiresIn: "10m" });
             return res.status(200).json({
                 success: true,
@@ -140,7 +147,11 @@ function getMessages(req, res) {
 function sendMessage(req, res) {
     return service
         .sendMessage(req.params.id, req.user, req.body && req.body.text)
-        .then((message) => res.status(201).json({ success: true, data: message }))
+        .then((message) => {
+            const io = req.app && req.app.get("io");
+            if (io) io.of("/studio").to(req.params.id).emit("chat:new", message);
+            return res.status(201).json({ success: true, data: message });
+        })
         .catch((error) => handleError(res, error, "Failed to send message"));
 }
 

@@ -5,13 +5,16 @@ import {
   getBreakoutRooms,
   getLiveMessages,
   joinLiveSession,
+  joinBreakoutRoom,
+  leaveBreakoutRoom,
   listLiveSessions,
 } from '@/api/liveStudioApi';
 import { LiveStudioScreen } from '@/screens/staff/LiveStudioScreen';
 import { flushAllPendingWork, renderScreen } from '@/tests/helpers';
 
+let mockRole = 'Instructor';
 jest.mock('@/lms/LmsProvider', () => ({
-  useLms: () => ({ account: { role: 'Instructor' } }),
+  useLms: () => ({ account: { id: 7, role: mockRole } }),
 }));
 
 jest.mock('@/api/liveStudioApi', () => ({
@@ -54,6 +57,7 @@ const session = {
 };
 
 beforeEach(() => {
+  mockRole = 'Instructor';
   jest.clearAllMocks();
   listMock.mockResolvedValue([session]);
   joinMock.mockResolvedValue(session);
@@ -120,4 +124,54 @@ test('polling skips a new refresh while the previous request is still in flight'
   resolveJoin(session);
   await flushAllPendingWork();
   expect(joinMock).toHaveBeenCalledTimes(1);
+});
+
+
+test('joining a breakout room checks the current participant, not whether anyone is in the room', async () => {
+  roomsMock.mockResolvedValue([{ id: 9, name: 'Group A', status: 'open', members: [{ userId: '8', userName: 'Another learner' }] }]);
+  (joinBreakoutRoom as jest.Mock).mockResolvedValue({});
+  const view = renderScreen(LiveStudioScreen, { name: 'LiveStudio', params: { sessionId: 'session-a' } });
+  await flushAllPendingWork();
+  fireEvent.press(view.getByText('Join'));
+  await flushAllPendingWork();
+  expect(joinBreakoutRoom).toHaveBeenCalledWith(9);
+  expect(leaveBreakoutRoom).not.toHaveBeenCalled();
+});
+
+
+test('rejects an invalid meeting date before creating a session', async () => {
+  const view = renderScreen(LiveStudioScreen, { name: 'LiveStudio' });
+  await flushAllPendingWork();
+  fireEvent.changeText(view.getByPlaceholderText('Class title'), 'Test class');
+  fireEvent.changeText(view.getByPlaceholderText('YYYY-MM-DD'), '2026-02-30');
+  fireEvent.changeText(view.getByPlaceholderText('HH:mm'), '10:00');
+  fireEvent.press(view.getByText('Create live class'));
+  expect(createMock).not.toHaveBeenCalled();
+  expect(view.getByText('Choose a valid calendar date and time. Tap to retry.')).toBeTruthy();
+});
+
+test('sends a valid local meeting time as an absolute timestamp', async () => {
+  createMock.mockResolvedValue(session);
+  const view = renderScreen(LiveStudioScreen, { name: 'LiveStudio' });
+  await flushAllPendingWork();
+  fireEvent.changeText(view.getByPlaceholderText('Class title'), 'Test class');
+  fireEvent.changeText(view.getByPlaceholderText('YYYY-MM-DD'), '2026-12-22');
+  fireEvent.changeText(view.getByPlaceholderText('HH:mm'), '10:00');
+  fireEvent.press(view.getByText('Create live class'));
+  await flushAllPendingWork();
+  expect(createMock).toHaveBeenCalledWith({ title: 'Test class', scheduledAt: new Date('2026-12-22T10:00').toISOString() });
+});
+
+
+test('a learner can create a meeting with duration and planned participants', async () => {
+  mockRole = 'Learner';
+  createMock.mockResolvedValue(session);
+  const view = renderScreen(LiveStudioScreen, { name: 'LiveStudio' });
+  await flushAllPendingWork();
+  fireEvent.changeText(view.getByPlaceholderText('Class title'), 'Study group');
+  fireEvent.changeText(view.getByPlaceholderText('For example, 60'), '45');
+  fireEvent.changeText(view.getByPlaceholderText('Email addresses, separated by commas'), 'a@example.test, b@example.test');
+  fireEvent.press(view.getByText('Create live class'));
+  await flushAllPendingWork();
+  expect(createMock).toHaveBeenCalledWith({ title: 'Study group', scheduledAt: undefined, durationMinutes: 45, participants: ['a@example.test', 'b@example.test'] });
 });
