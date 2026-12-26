@@ -1,3 +1,4 @@
+import { CopilotConfigEntry } from '@/screens/staff/CopilotConfigEntry';
 import { ContextQualityPanel } from "./ContextQualityPanel";
 import { useState } from "react";
 import { Text, View } from "react-native";
@@ -45,6 +46,7 @@ export function AdminHomeScreen({ navigation }: ScreenProps<"AdminHome">) {
           onPress={() => navigation.navigate("StaffTools")}
         />
       </Card>
+      <CopilotConfigEntry onOpen={() => navigation.navigate('CopilotConfig')} />
       <ContextQualityPanel />
       <View style={styles.row}>
         <AppButton

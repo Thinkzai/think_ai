@@ -4,7 +4,10 @@
     "slug": "thinkzai-mobile",
     "version": "0.1.0",
     "orientation": "portrait",
-    "scheme": "thinkzai",
+    "scheme": [
+      "thinkzai",
+      "thinkz"
+    ],
     "userInterfaceStyle": "light",
     "assetBundlePatterns": [
       "**/*"

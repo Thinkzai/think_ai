@@ -14,7 +14,6 @@ import { signIn } from '@/api/session';
 import { registerPushNotifications } from '@/features/notifications/pushRegistration';
 import type { ScreenProps } from '@/navigation/types';
 import { roleHome } from '@/lms/access';
-import { consumeAllowedPendingDeepLink } from '@/navigation/deepLinks';
 import { radii, spacing, typography } from '@/theme/tokens';
 import type { Palette } from '@/theme/tokens';
 import { useThemedStyles } from '@/theme/useThemedStyles';
@@ -63,15 +62,8 @@ export function RegisterScreen({ navigation }: ScreenProps<'Register'>) {
       const result = await registerAccount(name, email, password, controller.signal);
       await signIn(String(result.user.id), result.token, result.user);
       void registerPushNotifications().catch(() => undefined);
-      const pendingRoute = consumeAllowedPendingDeepLink(result.user.role);
-      if (pendingRoute) {
-        navigation.reset({
-          index: 0,
-          routes: [{ name: pendingRoute.screen, params: pendingRoute.params } as never],
-        });
-      } else {
-        navigation.replace(roleHome(result.user.role));
-      }
+      // The root navigator resumes a pending link after its authenticated rebuild.
+      navigation.replace(roleHome(result.user.role));
     } catch (registrationError) {
       setError(
         registrationError instanceof Error && registrationError.name === 'AbortError'

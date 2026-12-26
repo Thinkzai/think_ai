@@ -7,8 +7,18 @@ import { PreferenceGroup } from '../components/PreferenceGroup';
 import { SaveButton } from '../components/SaveButton';
 import { UnsavedWarningModal } from '../components/UnsavedWarningModal';
 import { EventGroup } from '../types';
+import { useSession } from '@/hooks/useSession';
+import { LmsNotificationPreferences } from './LmsNotificationPreferences';
 
 export function NotificationPreferencesScreen() {
+  const session = useSession();
+  if (session.isSignedIn && /^\d+$/.test(session.userId)) {
+    return <LmsNotificationPreferences key={session.userId} userId={session.userId} />;
+  }
+  return <LegacyNotificationPreferences />;
+}
+
+function LegacyNotificationPreferences() {
   const nav = useNavigation<any>();
   const {
     prefs,

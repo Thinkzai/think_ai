@@ -5,6 +5,10 @@ const assert = require("node:assert/strict");
 const http = require("node:http");
 const express = require("express");
 const jwt = require("jsonwebtoken");
+const { once } = require("node:events");
+const { Server } = require("socket.io");
+const { io: connectSocket } = require("socket.io-client");
+const { initNotificationSocket } = require("./sockets/notifications");
 
 process.env.ACCESS_TOKEN_SECRET ||= "j13-notification-test-secret";
 process.env.TOKEN_REVOCATION_SYNC = "off";
@@ -87,6 +91,7 @@ test.after(() => {
 // ---------------- HTTP ----------------
 let base;
 let server;
+let notificationIo;
 test.before(async () => {
     // Let config/database finish its "Prisma Connected" log before test output.
     await prisma.$connect().catch(() => {});
@@ -103,10 +108,15 @@ test.before(async () => {
     app.use("/api/users", legacy);
     app.use((error, _req, res, _next) => res.status(error.status || 500).json({ code: error.code || "INTERNAL_ERROR" }));
     server = http.createServer(app);
+    notificationIo = new Server(server);
+    initNotificationSocket(notificationIo);
     await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
     base = `http://127.0.0.1:${server.address().port}`;
 });
-test.after(() => new Promise((resolve) => server.close(resolve)));
+test.after(async () => {
+    await new Promise((resolve) => notificationIo.close(resolve));
+    if (server.listening) await new Promise((resolve) => server.close(resolve));
+});
 test.beforeEach(seed);
 
 const tokenFor = (id) => jwt.sign({ id }, process.env.ACCESS_TOKEN_SECRET, { algorithm: "HS256" });
@@ -118,6 +128,34 @@ async function call(method, path, { as, body, headers = {} } = {}) {
     });
     return { status: res.status, body: await res.json() };
 }
+
+test("notification flow delivers to the correct account and read status is reflected by HTTP", async () => {
+    const first = connectSocket(`${base}/notifications`, { auth: { token: tokenFor(LEE) }, transports: ["websocket"] });
+    const other = connectSocket(`${base}/notifications`, { auth: { token: tokenFor(TWO) }, transports: ["websocket"] });
+    try {
+        await Promise.all([once(first, "connect"), once(other, "connect")]);
+        let wrongRecipient = false;
+        other.on("notification:new", () => { wrongRecipient = true; });
+        const incoming = once(first, "notification:new");
+        const created = await svc.notify(LEE, { category: "forumReplies", title: "Reply", message: "A new reply" });
+        const [event] = await incoming;
+        assert.equal(event.id, created.notification.id);
+        assert.equal(event.message, "A new reply");
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        assert.equal(wrongRecipient, false);
+        let response = await call("GET", "/api/v1/notifications/unread-count", { as: LEE });
+        assert.equal(response.body.data.unreadCount, 4);
+        response = await call("PATCH", `/api/v1/notifications/${event.id}/read`, { as: LEE });
+        assert.equal(response.body.data.read, true);
+        response = await call("GET", "/api/v1/notifications/unread-count", { as: LEE });
+        assert.equal(response.body.data.unreadCount, 3);
+        await call("PATCH", `/api/users/${LEE}/notification-preferences`, { as: LEE, body: { categories: { forumReplies: false } } });
+        assert.equal((await svc.notify(LEE, { category: "forumReplies", title: "Reply", message: "Blocked by preference" })).skipped, "CATEGORY_DISABLED");
+    } finally {
+        first.disconnect();
+        other.disconnect();
+    }
+});
 
 // ---------------- list / count ----------------
 

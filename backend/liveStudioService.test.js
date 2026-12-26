@@ -33,6 +33,29 @@ test.beforeEach(() => {
     repository.softDeleteMessage = async () => ({ count: 0 });
 });
 
+test("only the host or admin can change session chat access", async () => {
+    let disabled = false;
+    repository.getSession = async () => ({ ...session(), chatDisabled: disabled });
+    repository.updateChatDisabled = async (_id, value) => { disabled = value; return { ...session(), chatDisabled: value }; };
+    await assert.rejects(() => service.setChatDisabled('s1', { id: '8', role: 'Instructor' }, true), error => error.code === 'FORBIDDEN');
+    await assert.rejects(() => service.setChatDisabled('s1', { id: '7', role: 'Instructor' }, 'true'), error => error.code === 'VALIDATION');
+    assert.equal((await service.setChatDisabled('s1', { id: '7', role: 'Instructor' }, true)).chatDisabled, true);
+    assert.equal((await service.setChatDisabled('s1', { id: '9', role: 'Admin' }, false)).chatDisabled, false);
+});
+
+test("disabled session chat rejects sends until the host enables it", async () => {
+    let disabled = true;
+    let created = 0;
+    repository.getSession = async () => ({ ...session(), chatDisabled: disabled });
+    repository.updateChatDisabled = async (_id, value) => { disabled = value; return { ...session(), chatDisabled: value }; };
+    repository.createMessage = async (_id, data) => { created++; return { ...data, id: 1 }; };
+    await assert.rejects(() => service.sendMessage('s1', { id: '8', name: 'Learner' }, 'Hello'), error => error.code === 'FORBIDDEN');
+    assert.equal(created, 0);
+    await service.setChatDisabled('s1', { id: '7' }, false);
+    assert.equal((await service.sendMessage('s1', { id: '8', name: 'Learner' }, 'Hello')).text, 'Hello');
+    assert.equal(created, 1);
+});
+
 test("reading an unknown session returns null instead of creating a demo row", async () => {
     const result = await service.getSession("missing");
     assert.equal(result, null);
@@ -124,4 +147,20 @@ test("deleting a missing message returns NOT_FOUND", async () => {
         () => service.deleteMessage("s1", { id: "7", role: "Learner" }, 999),
         (error) => error.code === "NOT_FOUND"
     );
+});
+
+test("validates meeting duration and participant addresses", async () => {
+    await assert.rejects(() => service.createSession("new", { id: "7" }, { title: "Meeting", durationMinutes: 0 }), (error) => error.code === "VALIDATION");
+    await assert.rejects(() => service.createSession("new", { id: "7" }, { title: "Meeting", participants: ["invalid"] }), (error) => error.code === "VALIDATION");
+});
+
+test("persists duration and planned participants without exposing their addresses", async () => {
+    let stored;
+    repository.getSession = async () => stored ? { ...session("new"), ...stored } : null;
+    repository.createSession = async (data) => { stored = data; return { id: data.id }; };
+    const result = await service.createSession("new", { id: "7" }, { title: "Meeting", durationMinutes: 45, participants: ["A@example.test", "a@example.test"] });
+    assert.equal(stored.durationMinutes, 45);
+    assert.deepEqual(stored.participants, ["a@example.test"]);
+    assert.equal(result.participantCount, 1);
+    assert.equal(result.participants, undefined);
 });

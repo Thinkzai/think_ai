@@ -27,22 +27,29 @@ function findSessionWithRelations(sessionId) {
     });
 }
 
-function getSession(sessionId) {
-    return findSessionWithRelations(sessionId);
+async function getSession(sessionId) {
+    const session = await findSessionWithRelations(sessionId);
+    if (!session) return null;
+    const plans = await prisma.$queryRaw`SELECT "durationMinutes", "participants" FROM "LiveSessionPlan" WHERE "sessionId" = ${sessionId}`;
+    return { ...session, ...(plans[0] || {}) };
 }
 
-function listSessions() {
-    return prisma.liveSession.findMany({
+async function listSessions() {
+    const sessions = await prisma.liveSession.findMany({
         orderBy: [{ scheduledAt: "asc" }, { createdAt: "asc" }],
         include: {
             attendees: { orderBy: { id: "asc" } },
             polls: { orderBy: { id: "asc" }, include: { options: true, votes: true } },
         },
     });
+    const plans = await prisma.$queryRaw`SELECT "sessionId", "durationMinutes", "participants" FROM "LiveSessionPlan"`;
+    const bySession = new Map(plans.map((plan) => [plan.sessionId, plan]));
+    return sessions.map((session) => ({ ...session, ...(bySession.get(session.id) || {}) }));
 }
 
 function createSession(data) {
-    return prisma.liveSession.create({
+    return prisma.$transaction(async (tx) => {
+      const created = await tx.liveSession.create({
         data: {
             id: data.id,
             title: data.title,
@@ -51,6 +58,10 @@ function createSession(data) {
             ...(data.scheduledAt ? { scheduledAt: data.scheduledAt } : {}),
             ...(data.startedAt ? { startedAt: data.startedAt } : {}),
         },
+      });
+      const participants = JSON.stringify(data.participants || []);
+      await tx.$executeRaw`INSERT INTO "LiveSessionPlan" ("sessionId", "durationMinutes", "participants") VALUES (${data.id}, ${data.durationMinutes ?? null}, ${participants}::jsonb)`;
+      return created;
     });
 }
 
@@ -78,6 +89,11 @@ async function updateSessionStatus(sessionId, status, scheduledAt) {
         }
     });
     return findSessionWithRelations(sessionId);
+}
+
+async function updateChatDisabled(sessionId, chatDisabled) {
+    await prisma.liveSession.update({ where: { id: sessionId }, data: { chatDisabled } });
+    return getSession(sessionId);
 }
 
 function getAttendee(sessionId, userId) {
@@ -128,13 +144,18 @@ function markAttendeeOffline(sessionId, userId) {
 }
 
 function createMessage(sessionId, message) {
-    return prisma.liveMessage.create({
-        data: {
-            sessionId,
-            userId: message.userId,
-            userName: message.userName,
-            text: message.text
+    return prisma.$transaction(async (tx) => {
+        // Serialize sends with changes to the session's chat-access setting.
+        const rows = await tx.$queryRaw`SELECT "chatDisabled" FROM "LiveSession" WHERE "id" = ${sessionId} FOR UPDATE`;
+        if (!rows.length) {
+            const error = new Error('Live session not found'); error.code = 'NOT_FOUND'; throw error;
         }
+        if (rows[0].chatDisabled) {
+            const error = new Error('Live Studio chat is disabled for this session'); error.code = 'FORBIDDEN'; throw error;
+        }
+        return tx.liveMessage.create({
+            data: { sessionId, userId: message.userId, userName: message.userName, text: message.text }
+        });
     });
 }
 
@@ -275,6 +296,7 @@ function leaveBreakoutRoom(roomId, userId) {
 }
 
 module.exports = {
+    updateChatDisabled,
     getSession,
     listSessions,
     createSession,

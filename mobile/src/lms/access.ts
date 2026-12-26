@@ -48,6 +48,7 @@ export const routeAudience: Partial<
   Record<keyof RootStackParamList, AccessAudience>
 > = {
   AdminHome: "admin",
+  CopilotConfig: "admin",
   Analytics: "admin",
   Account: "account",
   StaffTools: "staff",
@@ -60,6 +61,7 @@ export const routeAudience: Partial<
   LmsHome: "learner",
   CoursePlayer: "learner",
   AssessmentTaking: "learner",
+  AssessmentLink: "learner",
   AssessmentResults: "learner",
   LmsCertificate: "learner",
   Certificate: "learner",

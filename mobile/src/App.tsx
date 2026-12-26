@@ -12,8 +12,9 @@ import { StatusBar } from 'expo-status-bar';
 
 import { registerSignOutCleanup, restoreSession, signOut } from '@/api/session';
 import { ErrorBoundary } from '@/components/common';
+import { AppIcon } from '@/components/common/AppIcon';
+import { NotificationCenterProvider, useNotificationCenter } from '@/features/notifications/NotificationCenter';
 import {
-  subscribeToNotificationDeepLinks,
   unregisterPushNotifications,
 } from '@/features/notifications/pushRegistration';
 import { isOnboardingCompleted } from '@/features/onboarding/utils/onboardingStorage';
@@ -26,6 +27,7 @@ import { AdminHomeScreen, AccountScreen } from '@/lms/screens/AdminHomeScreen';
 import { LmsHomeScreen } from '@/lms/screens/HomeScreen';
 import { CoursePlayerScreen } from '@/lms/screens/CoursePlayerScreen';
 import { AssessmentTakingScreen } from '@/lms/screens/AssessmentTakingScreen';
+import { AssessmentLinkScreen } from '@/lms/screens/AssessmentLinkScreen';
 import { AssessmentResultsScreen } from '@/lms/screens/ResultsScreen';
 import { CertificateScreen as LmsCertificateScreen } from '@/lms/screens/CertificateScreen';
 import { DownloadsScreen } from '@/lms/screens/DownloadsScreen';
@@ -64,6 +66,7 @@ import { OnboardingFlowScreen } from '@/screens/onboarding/OnboardingFlowScreen'
 import { StaffToolsScreen } from '@/screens/staff/StaffToolsScreen';
 import { AttendanceRegisterScreen } from '@/screens/staff/AttendanceRegisterScreen';
 import { AttendanceReportScreen } from '@/screens/staff/AttendanceReportScreen';
+import { CopilotConfigScreen } from '@/screens/staff/CopilotConfigScreen';
 import { GradingQueueScreen } from '@/screens/staff/GradingQueueScreen';
 import { InstructorControlsScreen } from '@/screens/staff/InstructorControlsScreen';
 import { RbacMatrixScreen } from '@/screens/staff/RbacMatrixScreen';
@@ -107,6 +110,7 @@ function RootNavigator() {
     account?.role ?? session.profile?.role,
   );
   const { palette, isDark } = useTheme();
+  const { unreadCount } = useNotificationCenter();
   const workspaceRoute = roleHome(account?.role ?? session.profile?.role);
   const baseTheme = isDark ? DarkTheme : DefaultTheme;
   const navigationTheme = useMemo(() => ({
@@ -145,6 +149,17 @@ function RootNavigator() {
                 <View style={{ flexDirection: 'row', gap: 4 }}>
                   <Pressable
                     accessibilityRole="button"
+                    accessibilityLabel={unreadCount === null ? 'Open notifications' : `Open notifications, ${unreadCount} unread`}
+                    onPress={() => navigation.navigate('ForumNotifications')}
+                    style={{ minWidth: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' }}
+                    testID="notification-bell">
+                    <AppIcon name="bell" size={19} color={palette.textPrimary} />
+                    {unreadCount !== null && unreadCount > 0 ? <View style={{ position: 'absolute', top: 0, right: 0, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: palette.danger, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}>
+                      <Text style={{ color: palette.textOnBrand, fontSize: 10, fontWeight: '700' }} testID="notification-unread-badge">{unreadCount > 99 ? '99+' : unreadCount}</Text>
+                    </View> : null}
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
                     accessibilityLabel="Open my workspace"
                     onPress={() => navigation.navigate(DEMO_MODE ? 'DemoHome' : workspaceRoute)}
                     style={{ padding: 8, minHeight: 44, justifyContent: 'center' }}>
@@ -167,6 +182,7 @@ function RootNavigator() {
         <Stack.Screen name="Login" component={LoginScreen} options={{ title: 'Sign in', headerShown: false }} />
         <Stack.Screen name="SignIn" component={LoginScreen} options={{ title: 'Sign in', headerShown: false }} />
         <Stack.Screen name="Register" component={RegisterScreen} options={{ title: 'Create account', headerShown: false }} />
+        <Stack.Screen name="CopilotConfig" component={protect(CopilotConfigScreen, 'admin')} options={{ title: 'Copilot settings' }} />
         <Stack.Screen name="AdminHome" component={protect(AdminHomeScreen, 'admin')} options={{ title: 'Admin workspace' }} />
         <Stack.Screen name="Account" component={protect(AccountScreen, 'account')} options={{ title: 'My account' }} />
         <Stack.Screen name="LearnerDashboard" component={protect(LearnerDashboardScreen, 'learner')} options={{ title: 'Dashboard' }} />
@@ -194,6 +210,7 @@ function RootNavigator() {
         <Stack.Screen name="Results" component={protect(ResultsScreen, 'learner')} options={{ title: 'Results' }} />
         <Stack.Screen name="Certificate" component={protect(CertificateScreen, 'learner')} options={{ title: 'Certificate' }} />
         <Stack.Screen name="CoursePlayer" component={protect(CoursePlayerScreen, 'learner')} options={{ title: 'Course player' }} />
+        <Stack.Screen name="AssessmentLink" component={protect(AssessmentLinkScreen, 'learner')} options={{ title: 'Assessment' }} />
         <Stack.Screen name="AssessmentTaking" component={protect(AssessmentTakingScreen, 'learner')} options={{ title: 'Assessment' }} />
         <Stack.Screen name="AssessmentResults" component={protect(AssessmentResultsScreen, 'learner')} options={{ title: 'Results' }} />
         <Stack.Screen name="LmsCertificate" component={protect(LmsCertificateScreen, 'learner')} options={{ title: 'Certificate' }} />
@@ -218,10 +235,6 @@ function RootNavigator() {
 export function App() {
   const [checking, setChecking] = useState(true);
   const [showOnboarding, setShowOnboarding] = useState(false);
-
-  useEffect(() => {
-    return subscribeToNotificationDeepLinks();
-  }, []);
 
   useEffect(
     () => registerSignOutCleanup(() => unregisterPushNotifications().then(() => undefined)),
@@ -260,7 +273,9 @@ export function App() {
             <ThemedStatusBar />
             <LmsProvider>
               <LmsErrorBoundary>
-                <RootNavigator />
+                <NotificationCenterProvider>
+                  <RootNavigator />
+                </NotificationCenterProvider>
               </LmsErrorBoundary>
             </LmsProvider>
           </ErrorBoundary>

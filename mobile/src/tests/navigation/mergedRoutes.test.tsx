@@ -34,7 +34,8 @@ test('the active navigator accepts company aliases and preserves string IDs', ()
     name: 'CourseDetail', params: { courseId: 'course-7', moduleId: 'module-2' },
   });
   expect(destination('forum/thread/thread-7')).toMatchObject({ name: 'ForumThread', params: { threadId: 'thread-7' } });
-  expect(destination('assessment/quiz-7')).toMatchObject({ name: 'Assessment', params: { assessmentId: 'quiz-7' } });
+  expect(destination('assessment/7')).toMatchObject({ name: 'AssessmentLink', params: { assessmentId: 7 } });
+  expect(destination('live/session-7')).toMatchObject({ name: 'LiveStudio', params: { sessionId: 'session-7' } });
 });
 
 test.each([

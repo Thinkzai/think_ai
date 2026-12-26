@@ -5,10 +5,12 @@ import { io, Socket } from 'socket.io-client';
 import { API_BASE_URL } from '@/api/http';
 import { getSession, restoreSession, subscribeToSession } from '@/api/session';
 import { AppButton } from '@/components/common/AppButton';
+import { CopilotFeedback } from '@/screens/staff/CopilotFeedback';
+import { request as apiRequest } from '../api';
 import { useLmsStyles } from '../ui';
 import { storageKey } from '../storage';
 
-type Exchange = { question: string; answer: string; answeredAt?: string; id?: string };
+type Exchange = { question: string; answer: string; answeredAt?: string; id?: string; responseId?: string };
 type Pending = { id: string; question: string; videoTimestamp?: number };
 const savedArray = (raw: string | null): unknown[] => {
   try { const parsed: unknown = raw ? JSON.parse(raw) : []; return Array.isArray(parsed) ? parsed : []; }
@@ -19,6 +21,7 @@ const isExchange = (item: unknown): item is Exchange => {
   const row = item as Partial<Exchange>;
   return typeof row.question === 'string' && typeof row.answer === 'string' &&
     (row.id === undefined || typeof row.id === 'string') &&
+    (row.responseId === undefined || typeof row.responseId === 'string') &&
     (row.answeredAt === undefined || (typeof row.answeredAt === 'string' && Number.isFinite(Date.parse(row.answeredAt))));
 };
 const isPending = (item: unknown): item is Pending => {
@@ -118,7 +121,7 @@ export function LessonCopilot({ lessonId, getPosition, online = true }: { lesson
     });
     socket.current = client;
 
-    function finish(message?: string) {
+    function finish(message?: string, responseId?: string) {
       if (request.current !== requestId) return;
       request.current += 1;
       clearTimeout(timeout);
@@ -131,7 +134,7 @@ export function LessonCopilot({ lessonId, getPosition, online = true }: { lesson
         if (!queued) setQuestion(prompt);
         return;
       }
-      const next = [...history, { id: sessionId, question: prompt, answer, answeredAt: new Date().toISOString() }].slice(-10);
+      const next = [...history, { id: sessionId, question: prompt, answer, responseId, answeredAt: new Date().toISOString() }].slice(-10);
       setHistory(next);
       setPartial(undefined);
       void AsyncStorage.setItem(key, JSON.stringify(next))
@@ -165,10 +168,10 @@ export function LessonCopilot({ lessonId, getPosition, online = true }: { lesson
       if (queued && event.code === 'SESSION_NOT_FOUND') return;
       if (event.sessionId === sessionId || event.sessionId === null) finish(event.message);
     });
-    client.on('copilot:stream', (event: { sessionId: string; isComplete: boolean; token: string }) => {
+    client.on('copilot:stream', (event: { sessionId: string; isComplete: boolean; token: string; responseId?: string | null }) => {
       if (request.current !== requestId || event.sessionId !== sessionId) return;
       if (event.isComplete) {
-        finish();
+        finish(undefined, event.responseId ?? undefined);
       } else {
         answer += event.token;
         setPartial({ question: prompt, answer });
@@ -205,6 +208,7 @@ export function LessonCopilot({ lessonId, getPosition, online = true }: { lesson
                 <View key={index} style={{ paddingVertical: 6 }}>
                   <Text style={{ color: '#1e293b', fontWeight: '600' }}>{item.question}</Text>
                   {item.answer ? <Text testID={partial === item ? undefined : "copilot-answer-" + index} style={{ color: '#1e293b' }}>{item.answer}</Text> : null}
+                  {item.responseId && identity.token ? <CopilotFeedback key={item.responseId} responseId={item.responseId} onSubmit={async feedback => { await apiRequest('/copilot/feedback', { method: 'POST', token: identity.token!, requireCurrentSession: true, body: { responseId: feedback.responseId, rating: feedback.rating === 'up' ? 1 : -1 } }); }} /> : null}
                   {!online && item.answeredAt ? <Text style={{ color: '#475569' }}>Saved {new Date(item.answeredAt).toLocaleString()}</Text> : null}
                 </View>
               ))}

@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { LessonCopilot } from '../../lms/screens/LessonCopilot';
 import { storageKey } from '../../lms/storage';
+import * as lmsApi from '../../lms/api';
 
 const mockHandlers = new Map<string, (payload?: any) => void>();
 const mockEmit = jest.fn();
@@ -175,4 +176,18 @@ test('malformed cached rows and queued requests are ignored without crashing', a
   const view = await offlineChat();
   await view.findByText('Valid answer');
   await view.findByText('1 queued for sync');
+});
+
+
+test('submits a numeric thumbs-up for a completed server response', async () => {
+  const submit = jest.spyOn(lmsApi, 'request').mockResolvedValue({});
+  const { view, sessionId } = await ask();
+  act(() => mockHandlers.get('copilot:stream')?.({ sessionId, token: 'Helpful answer' }));
+  act(() => mockHandlers.get('copilot:stream')?.({ sessionId, isComplete: true, responseId: 'response-123' }));
+  fireEvent.press(view.getByText('Thumbs up'));
+  await waitFor(() => expect(submit).toHaveBeenCalledWith('/copilot/feedback', expect.objectContaining({
+    requireCurrentSession: true, body: { responseId: 'response-123', rating: 1 },
+  })));
+  await view.findByText('Thank you for your feedback.');
+  submit.mockRestore();
 });

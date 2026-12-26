@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -14,6 +14,9 @@ import { useFocusEffect } from '@react-navigation/native';
 import { EmptyState, ScreenHeader } from '@/components/common';
 import { useApiClient } from '@/hooks/useApiClient';
 import { useForumRealtime } from '@/hooks/useForumRealtime';
+import { useNotificationCenter } from '@/features/notifications/NotificationCenter';
+import { apiRequest } from '@/api/http';
+import { useSession } from '@/hooks/useSession';
 import type { ScreenProps } from '@/navigation/types';
 import { spacing, typography } from '@/theme/tokens';
 import type { Palette } from '@/theme/tokens';
@@ -54,33 +57,79 @@ function discussionIdFromLink(link?: string | null): string | null {
 export function ForumNotificationsScreen({ navigation }: ScreenProps<'ForumNotifications'>) {
   const styles = useThemedStyles(createStyles);
   const client = useApiClient();
+  const session = useSession();
+  const isLmsUser = session.isSignedIn && /^\d+$/.test(session.userId);
+  const center = useNotificationCenter();
+  const requestVersion = useRef(0);
+  const seenEvent = useRef(center.eventVersion);
   const [notifications, setNotifications] = useState<CommunityNotification[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [markingAll, setMarkingAll] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const loadingMoreRef = useRef(false);
 
   const load = useCallback(async (refresh = false) => {
+    const version = ++requestVersion.current;
     if (refresh) setRefreshing(true);
     else setLoading(true);
     setError(null);
     try {
-      setNotifications(await client.fetchCommunityNotifications());
+      if (isLmsUser) {
+        const result = await apiRequest<CommunityNotification[]>('/v1/notifications', { query: { page: 1, limit: 20 } });
+        const meta = result.meta as { totalPages?: number } | undefined;
+        if (version === requestVersion.current) {
+          setNotifications(result.data.map((item) => ({ ...item, id: String(item.id), userId: session.userId })));
+          setPage(1); setHasMore((meta?.totalPages ?? 1) > 1);
+        }
+      } else {
+        const items = await client.fetchCommunityNotifications();
+        if (version === requestVersion.current) { setNotifications(items); setHasMore(false); }
+      }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not load notifications.');
+      if (version === requestVersion.current) setError(cause instanceof Error ? cause.message : 'Could not load notifications.');
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (version === requestVersion.current) { setLoading(false); setRefreshing(false); }
     }
-  }, [client]);
+  }, [client, isLmsUser, session.userId]);
+
+  const loadMore = useCallback(async () => {
+    if (!isLmsUser || !hasMore || loadingMoreRef.current || loading || refreshing) return;
+    loadingMoreRef.current = true; setLoadingMore(true);
+    const version = requestVersion.current;
+    try {
+      const nextPage = page + 1;
+      const result = await apiRequest<CommunityNotification[]>('/v1/notifications', { query: { page: nextPage, limit: 20 } });
+      const meta = result.meta as { totalPages?: number } | undefined;
+      if (version !== requestVersion.current) return;
+      setNotifications((current) => {
+        const known = new Set(current.map((item) => item.id));
+        return [...current, ...result.data.map((item) => ({ ...item, id: String(item.id), userId: session.userId })).filter((item) => !known.has(item.id))];
+      });
+      setPage(nextPage); setHasMore(nextPage < (meta?.totalPages ?? nextPage));
+    } catch (cause) {
+      if (version === requestVersion.current) setError(cause instanceof Error ? cause.message : 'Could not load more notifications.');
+    } finally { loadingMoreRef.current = false; setLoadingMore(false); }
+  }, [hasMore, isLmsUser, loading, page, refreshing, session.userId]);
 
   useFocusEffect(useCallback(() => {
     void load();
+    return () => { requestVersion.current += 1; };
   }, [load]));
+
+  useEffect(() => {
+    if (seenEvent.current !== center.eventVersion) {
+      seenEvent.current = center.eventVersion;
+      void load(true);
+    }
+  }, [center.eventVersion, load]);
 
   const onNotification = useCallback((payload: unknown) => {
     if (!payload || typeof payload !== 'object' || !('id' in payload)) return;
-    const notification = payload as CommunityNotification;
+    const notification = { ...(payload as CommunityNotification), id: String((payload as CommunityNotification).id) };
     setNotifications((current) => [
       notification,
       ...current.filter((item) => item.id !== notification.id),
@@ -88,13 +137,14 @@ export function ForumNotificationsScreen({ navigation }: ScreenProps<'ForumNotif
   }, []);
   useForumRealtime({ onNotification });
 
-  const unreadCount = notifications.filter((notification) => !notification.read).length;
+  const unreadCount = center.unreadCount ?? notifications.filter((notification) => !notification.read).length;
 
   const markRead = async (notification: CommunityNotification) => {
     if (notification.read) return;
     try {
       const updated = await client.markCommunityNotificationRead(notification.id);
       setNotifications((current) => current.map((item) => item.id === updated.id ? updated : item));
+      void center.refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not mark notification as read.');
     }
@@ -104,9 +154,12 @@ export function ForumNotificationsScreen({ navigation }: ScreenProps<'ForumNotif
     if (unreadCount === 0) return;
     setMarkingAll(true);
     setError(null);
+    const ids = new Set(notifications.filter((item) => !item.read).map((item) => item.id));
     try {
       await client.markAllCommunityNotificationsRead();
-      setNotifications((current) => current.map((item) => ({ ...item, read: true })));
+      setNotifications((current) => current.map((item) => ids.has(item.id) ? { ...item, read: true } : item));
+      void center.refresh();
+      void load(true);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not mark notifications as read.');
     } finally {
@@ -116,8 +169,24 @@ export function ForumNotificationsScreen({ navigation }: ScreenProps<'ForumNotif
 
   const openNotification = (notification: CommunityNotification) => {
     const threadId = discussionIdFromLink(notification.link);
-    if (threadId) navigation.navigate('ForumThread', { threadId });
-    else navigation.navigate('ForumHome');
+    if (threadId) {
+      void markRead(notification);
+      navigation.navigate('ForumThread', { threadId });
+      return;
+    }
+    const course = notification.link?.match(/^\/(?:course|courses)\/([^/?#]+)\/?(?:[?#].*)?$/i);
+    if (course?.[1]) {
+      void markRead(notification);
+      navigation.navigate('CourseDetail', { courseId: course[1] });
+      return;
+    }
+    const live = notification.link?.match(/^\/live\/([^/?#]+)\/?(?:[?#].*)?$/i);
+    if (live?.[1]) {
+      void markRead(notification);
+      navigation.navigate('LiveStudio', { sessionId: live[1] });
+      return;
+    }
+    setError('This notification destination is not available in the app yet.');
   };
 
   return (
@@ -127,6 +196,7 @@ export function ForumNotificationsScreen({ navigation }: ScreenProps<'ForumNotif
           <Pressable
             accessibilityLabel="Mark all notifications read"
             accessibilityRole="button"
+            accessibilityState={{ disabled: markingAll }}
             disabled={markingAll}
             onPress={() => void markAllRead()}
             style={styles.headerAction}>
@@ -137,6 +207,9 @@ export function ForumNotificationsScreen({ navigation }: ScreenProps<'ForumNotif
         title="Notifications"
       />
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+      <Pressable accessibilityRole="button" accessibilityLabel="Notification preferences" onPress={() => navigation.navigate('NotificationPreferences')} style={styles.openButton} testID="notification-preferences-link">
+        <Text style={styles.openLabel}>Notification preferences</Text>
+      </Pressable>
       {loading ? (
         <View style={styles.loading}>
           <ActivityIndicator accessibilityLabel="Loading notifications" />
@@ -147,6 +220,9 @@ export function ForumNotificationsScreen({ navigation }: ScreenProps<'ForumNotif
           contentContainerStyle={styles.list}
           data={notifications}
           keyExtractor={(item) => item.id}
+          onEndReached={() => void loadMore()}
+          onEndReachedThreshold={0.3}
+          ListFooterComponent={loadingMore ? <ActivityIndicator accessibilityLabel="Loading more notifications" /> : null}
           refreshControl={<RefreshControl onRefresh={() => void load(true)} refreshing={refreshing} />}
           ListEmptyComponent={error ? undefined : (
             <EmptyState

@@ -16,6 +16,12 @@ const copilot = require("../services/copilot/copilotService");
 const { CopilotError } = require("../services/copilot/llmClient");
 const { limiters, tierOf, chatLimiterFor } = require("../services/copilot/rateLimiter");
 const aiAssistLog = require("../services/copilot/aiAssistLog");
+const { createForumSummaryService } = require("../services/copilot/forumSummaryService");
+const { createForumCache } = require("../src/services/forum/perf/forumRedisCache");
+const { streamChat } = require("../services/copilot/llmClient");
+const { trackInteraction } = require("../services/copilot/interactionAnalytics");
+const summaryCache = createForumCache({ ttlMs: 3600000 });
+const summarizeForum = createForumSummaryService({ db: require("../config/database"), cache: summaryCache, streamChat });
 
 const router = express.Router();
 
@@ -105,6 +111,24 @@ function sendError(res, error) {
     console.error("[copilot] unexpected error:", error);
     return res.status(500).json({ success: false, code: "COPILOT_INTERNAL_ERROR", message: "Copilot request failed." });
 }
+
+router.post('/forum/:threadId/summary', ...gate, rateLimit((req) => chatLimiterFor(req.lmsUser), byUser), async (req, res) => {
+    const threadId = String(req.params.threadId || '');
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(threadId)) return res.status(400).json({ success: false, message: 'Invalid thread ID.' });
+    const controller = new AbortController();
+    res.on('close', () => { if (!res.writableEnded) controller.abort(); });
+    try {
+        await require('../services/forumApiService').memberFor(req.lmsUser);
+        const started = Date.now();
+        const result = await summarizeForum(threadId, controller.signal);
+        if (result.status !== 200) return res.status(result.status).json({ success: false, message: result.message });
+        const responseId = await trackInteraction({ userId: req.lmsUser.id, question: 'Forum summary', kind: 'summarize', tokenCount: result.usage?.completionTokens ?? 0, latencyMs: Date.now() - started });
+        return res.json({ success: true, data: { summary: result.summary, cached: result.cached, aiGenerated: true, ...(responseId ? { responseId } : {}) } });
+    } catch (error) {
+        if (error instanceof require('../services/forumApiService').ForumError) return res.status(error.status).json({ success: false, code: error.code, message: error.message });
+        return sendError(res, error);
+    }
+});
 
 const wantsStream = (req) =>
     req.input.stream !== undefined ? req.input.stream : !/application\/json/.test(req.headers.accept || "") || /text\/event-stream/.test(req.headers.accept || "");
@@ -370,9 +394,10 @@ router.post("/hint", ...gate, validate(hintSchema), rateLimit(() => limiters.hin
         res.setHeader("X-Latency-Ms", String(result.latencyMs));
         res.setHeader("X-Hints-Remaining", String(hintsRemaining));
         if (result.tokenCount !== null) res.setHeader("X-Token-Count", String(result.tokenCount));
+        const responseId = await trackInteraction({ userId: req.lmsUser.id, question: req.input.questionContext || 'Playground hint', kind: 'hint', tokenCount: result.tokenCount, latencyMs: result.latencyMs });
         return res.json({
             success: true,
-            data: { ...result, sessionId: hintSession, hintsUsed: limiters.hint.limit - hintsRemaining, hintsRemaining, ai_assisted: true },
+            data: { ...result, sessionId: hintSession, hintsUsed: limiters.hint.limit - hintsRemaining, hintsRemaining, ai_assisted: true, ...(responseId ? { responseId } : {}) },
         });
     } catch (error) {
         return sendError(res, error);

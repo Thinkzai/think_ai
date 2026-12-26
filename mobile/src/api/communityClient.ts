@@ -1,5 +1,6 @@
 import type { CommunityApiClient } from './client';
 import { apiData, apiRequest, ApiError } from './http';
+import { getSession } from './session';
 import type {
   BookmarkPage,
   ContentActionResult,
@@ -172,22 +173,25 @@ export function createCommunityClient(): CommunityApiClient {
       );
     },
 
-    fetchCommunityNotifications(unreadOnly = false): Promise<CommunityNotification[]> {
-      return apiData<CommunityNotification[]>('/notifications', {
+    async fetchCommunityNotifications(unreadOnly = false): Promise<CommunityNotification[]> {
+      const items = await apiData<CommunityNotification[]>('/notifications', {
         query: { unreadOnly: unreadOnly ? 'true' : undefined },
       });
+      return items.map((item) => ({ ...item, id: String(item.id), userId: String(item.userId ?? getSession().userId) }));
     },
 
-    markCommunityNotificationRead(notificationId: string): Promise<CommunityNotification> {
-      return apiData<CommunityNotification>(
+    async markCommunityNotificationRead(notificationId: string): Promise<CommunityNotification> {
+      const item = await apiData<CommunityNotification>(
         `/notifications/${segment(notificationId)}/read`,
         { method: 'PATCH' }
       );
+      return { ...item, id: String(item.id), userId: String(item.userId ?? getSession().userId) };
     },
 
     markAllCommunityNotificationsRead(): Promise<{ userId: string; marked: number }> {
-      return apiData<{ userId: string; marked: number }>('/notifications/read-all', {
-        method: 'POST',
+      const lmsUser = /^\d+$/.test(getSession().userId) && getSession().isSignedIn;
+      return apiData<{ userId: string; marked: number }>(lmsUser ? '/v1/notifications/read-all' : '/notifications/read-all', {
+        method: lmsUser ? 'PATCH' : 'POST',
         body: {},
       });
     },

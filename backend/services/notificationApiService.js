@@ -128,7 +128,13 @@ async function notify(userId, { category = "systemAnnouncements", type = "system
         const row = await prisma.userNotification.create({
             data: { userId: id, category, type, title: String(title).slice(0, 200), message: String(message).slice(0, 1000), link, data },
         });
-        return { notification: view(row) };
+        const notification = view(row);
+        try {
+            require("../sockets/notifications").pushNotification(id, notification);
+        } catch (error) {
+            console.warn("[notifications] realtime delivery failed:", error.message);
+        }
+        return { notification };
     } catch (error) {
         console.warn(`[notifications] could not notify user ${userId}: ${error.message}`);
         return { skipped: "ERROR" };

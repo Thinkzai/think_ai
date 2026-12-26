@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Linking, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import { apiData, apiRequest } from '@/api/http';
@@ -127,27 +127,40 @@ export async function unregisterPushNotifications(): Promise<boolean> {
   }
 }
 
-/** Route notification taps through the existing app deep-link listener. */
-export function subscribeToNotificationDeepLinks(): () => void {
+/** Deliver notification taps to the navigation layer, including cold starts. */
+export function subscribeToNotificationDeepLinks(onUrl: (url: string) => void): () => void {
   if (!canUseRemotePush()) return () => undefined;
-
   let cancelled = false;
   let subscription: { remove(): void } | null = null;
-
+  const seenDuringStartup = new Set<string>();
+  let resolvingInitial = true;
   try {
     const Notifications = loadNotifications();
-    if (Notifications && !cancelled) {
-      subscription = Notifications.addNotificationResponseReceivedListener((response) => {
-        const url = response.notification.request.content.data?.url;
-        if (typeof url === 'string' && url.startsWith('thinkzai://')) void Linking.openURL(url);
-      });
+    if (Notifications) {
+      const deliver = (response: import('expo-notifications').NotificationResponse | null) => {
+        if (cancelled || !response) return;
+        const request = response.notification.request;
+        const id = `${request.identifier}:${response.actionIdentifier}`;
+        if (resolvingInitial && seenDuringStartup.has(id)) return;
+        if (resolvingInitial) seenDuringStartup.add(id);
+        const value = request.content.data?.url ?? request.content.data?.link;
+        if (typeof value !== 'string') return;
+        const url = value.startsWith('/') && !value.startsWith('//') ? `thinkz://${value.slice(1)}` : value;
+        onUrl(url);
+      };
+      subscription = Notifications.addNotificationResponseReceivedListener(deliver);
+      if (typeof Notifications.getLastNotificationResponseAsync === 'function') {
+        void Notifications.getLastNotificationResponseAsync().then(async response => {
+          if (cancelled || !response) return;
+          deliver(response);
+          if (typeof Notifications.clearLastNotificationResponseAsync === 'function') {
+            await Notifications.clearLastNotificationResponseAsync();
+          }
+        }).catch(() => undefined).finally(() => { resolvingInitial = false; seenDuringStartup.clear(); });
+      } else { resolvingInitial = false; }
     }
   } catch {
-    // Notifications are optional; unavailable/native errors must not crash App.
+    // Notification APIs may be unavailable in Expo Go or on web.
   }
-
-  return () => {
-    cancelled = true;
-    subscription?.remove();
-  };
+  return () => { cancelled = true; subscription?.remove(); };
 }

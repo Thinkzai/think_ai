@@ -18,7 +18,10 @@ export type StudioSession = {
   title: string;
   hostId: string;
   status: string;
+  chatDisabled?: boolean;
   scheduledAt: string | null;
+  durationMinutes?: number | null;
+  participantCount?: number;
   startedAt: string | null;
   attendees: StudioAttendee[];
   polls: StudioPoll[];
@@ -36,6 +39,8 @@ export type CreateLiveSessionInput = {
   id?: string;
   title: string;
   scheduledAt?: string;
+  durationMinutes?: number;
+  participants?: string[];
   status?: string;
 };
 
@@ -52,6 +57,7 @@ export const getJitsiCredentials = (id: string) =>
   apiData<JitsiCredentials>(`${sessionPath(id)}/jitsi-token`, { method: 'POST' });
 
 export const getLiveMessages = (id: string) => apiData<StudioMessage[]>(`${sessionPath(id)}/messages`);
+export const setLiveChatDisabled = (id: string, chatDisabled: boolean) => apiData<StudioSession>(`${sessionPath(id)}/chat-access`, { method: 'PATCH', body: { chatDisabled } });
 export const sendLiveMessage = (id: string, text: string) => apiData<StudioMessage>(`${sessionPath(id)}/messages`, { method: 'POST', body: { text } });
 export const getBreakoutRooms = (id: string) => apiData<BreakoutRoom[]>(`${sessionPath(id)}/breakouts`);
 export const createBreakoutRoom = (id: string, name: string) => apiData<BreakoutRoom>(`${sessionPath(id)}/breakouts`, { method: 'POST', body: { name } });

@@ -97,7 +97,7 @@ async function streamAnswer({ user, input, onToken, signal }) {
 
     const tokenCount = usage?.completionTokens ?? streamed;
     const latencyMs = Date.now() - started;
-    const responseId = answer.trim() ? trackInteraction({
+    const responseId = answer.trim() ? await trackInteraction({
         userId: user.id, lessonId: input.lessonId, question: input.question, kind: "chat", tokenCount, latencyMs,
     }) : null;
 

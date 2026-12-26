@@ -32,11 +32,12 @@ export function NotificationDropdown({ visible, onClose, anchorRef }: Notificati
   if (!visible) return null;
 
   return (
-    <View style={styles.overlay} onTouchStart={onClose} pointerEvents="box-none">
+    <View style={styles.overlay} pointerEvents="box-none">
+      <Pressable accessibilityRole="button" accessibilityLabel="Close notification preferences" onPress={onClose} style={StyleSheet.absoluteFill} />
       <View
         ref={anchorRef}
         style={styles.dropdown}
-        pointerEvents="box-only"
+        pointerEvents="auto"
         testID="notification-dropdown">
         {loading ? (
           <View accessibilityLiveRegion="polite" style={styles.loading}>

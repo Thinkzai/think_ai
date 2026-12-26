@@ -13,9 +13,9 @@ jest.mock("@/lms/LmsProvider", () => ({
 jest.mock("@/lms/api", () => ({
   lmsApi: { note: jest.fn(), saveNote: jest.fn() },
 }));
-jest.mock("expo-av", () => ({
-  Video: "Video",
-  ResizeMode: { CONTAIN: "contain" },
+jest.mock("expo-video", () => ({
+  VideoView: "VideoView",
+  useVideoPlayer: jest.fn(),
 }));
 jest.mock("@/lms/downloads", () => ({
   downloadLesson: jest.fn(),

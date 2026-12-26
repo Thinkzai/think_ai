@@ -17,8 +17,13 @@ import { __resetSessionForTests, signIn } from '@/api/session';
 describe('parseDeepLink', () => {
   it('recognises every configured prefix', () => {
     for (const prefix of DEEP_LINK_PREFIXES) {
-      expect(parseDeepLink(`${prefix}learner/dashboard`)).not.toBeNull();
+      expect(parseDeepLink(`${prefix}${prefix.endsWith('://') ? '' : '/'}learner/dashboard`)).not.toBeNull();
     }
+  });
+
+  it('rejects a host that only starts with the trusted hostname', () => {
+    expect(parseDeepLink('https://app.thinkzai.com.evil.example/forum')).toBeNull();
+    expect(parseDeepLink('https://app.thinkzai.com@evil.example/forum')).toBeNull();
   });
 
   it('rejects foreign URLs', () => {
@@ -98,11 +103,20 @@ describe('resolveDeepLink', () => {
       route: { screen: 'ForumThread', params: { threadId: 'thread-7' } },
     });
     expect(
-      resolveDeepLink('thinkz://assessment/assess-7', { isSignedIn: true })
+      resolveDeepLink('thinkz://assessment/7', { isSignedIn: true })
     ).toEqual({
       status: 'navigate',
-      route: { screen: 'Assessment', params: { assessmentId: 'assess-7' } },
+      route: { screen: 'AssessmentLink', params: { assessmentId: 7 } },
     });
+  });
+
+  it('routes the required live session and rejects encoded path separators', () => {
+    expect(resolveDeepLink('thinkz://live/session-7', { isSignedIn: true })).toEqual({
+      status: 'navigate', route: { screen: 'LiveStudio', params: { sessionId: 'session-7' } },
+    });
+    expect(resolveDeepLink('thinkz://live/session-7', { isSignedIn: false })).toMatchObject({ status: 'auth-required', redirectTo: 'Login' });
+    expect(resolveDeepLink('thinkz://forum/thread/a%2Fb', { isSignedIn: true }).status).toBe('not-found');
+    expect(resolveDeepLink('thinkz://learner/courses/not-a-number/play', { isSignedIn: true }).status).toBe('not-found');
   });
 
   it('reports not-found for an unmapped path', () => {

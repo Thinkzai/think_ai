@@ -1,7 +1,7 @@
 const { randomUUID, createHmac } = require("node:crypto");
 const db = require("../../config/database");
 
-function trackInteraction({ userId, lessonId, question, kind, tokenCount, latencyMs }) {
+async function trackInteraction({ userId, lessonId, question, kind, tokenCount, latencyMs }) {
     const id = randomUUID();
     const secret = process.env.COPILOT_ANALYTICS_HASH_KEY || process.env.ACCESS_TOKEN_SECRET || process.env.JWT_SECRET;
     if (!secret) return null;
@@ -11,14 +11,13 @@ function trackInteraction({ userId, lessonId, question, kind, tokenCount, latenc
         createdAt: new Date(),
         questionHash: createHmac("sha256", secret).update(question.trim()).digest("hex"),
     };
-    setImmediate(async () => {
-        try {
-            await db.copilotInteraction.create({ data });
-        } catch (error) {
-            console.warn("[copilot] Could not save interaction analytics:", error.code || error.name);
-        }
-    });
-    return id;
+    try {
+        await db.copilotInteraction.create({ data });
+        return id;
+    } catch (error) {
+        console.warn("[copilot] Could not save interaction analytics:", error.code || error.name);
+        return null;
+    }
 }
 
 async function copilotUsage(now = new Date()) {

@@ -23,6 +23,7 @@ const ROUTE_QUERY_PARAMS: Readonly<Partial<Record<ScreenName, readonly string[]>
   PaymentFailed: ['reason', 'errorCode', 'message'],
   VideoPlayer: ['courseId', 'lessonId'],
   Assessment: ['assessmentId'],
+  AssessmentLink: ['assessmentId'],
   Results: ['assessmentId', 'score', 'passed'],
   Certificate: ['courseId'],
   CoursePlayer: ['courseId', 'lessonId'],
@@ -64,6 +65,7 @@ const AUTH_GATED_ROUTES: ReadonlySet<ScreenName> = new Set<ScreenName>([
   'Certificate',
   'CoursePlayer',
   'AssessmentTaking',
+  'AssessmentLink',
   'AssessmentResults',
   'Downloads',
   'Analytics',
@@ -189,6 +191,13 @@ interface AliasPattern extends RoutePattern {
 
 const ALIAS_PATTERNS: AliasPattern[] = [
   {
+    screen: 'LiveStudio',
+    regex: /^live\/([^/]+)$/,
+    paramNames: ['sessionId'],
+    segmentCount: 2,
+    staticCount: 1,
+  },
+  {
     screen: 'CourseDetail',
     regex: /^course\/([^/]+)$/,
     paramNames: ['courseId'],
@@ -231,7 +240,7 @@ const ALIAS_PATTERNS: AliasPattern[] = [
     staticCount: 1,
   },
   {
-    screen: 'Assessment',
+    screen: 'AssessmentLink',
     regex: /^assessment\/([^/]+)$/,
     paramNames: ['assessmentId'],
     segmentCount: 2,
@@ -275,9 +284,10 @@ function parseQuery(raw: string | undefined): Record<string, string> {
  * use one of the app's prefixes.
  */
 export function parseDeepLink(url: string): ParsedDeepLink | null {
-  const prefix = DEEP_LINK_PREFIXES.find((candidate) =>
-    url.startsWith(candidate)
-  );
+  const prefix = DEEP_LINK_PREFIXES.find((candidate) => {
+    if (!url.startsWith(candidate)) return false;
+    return candidate.endsWith('://') || /^(?:[/?#]|$)/.test(url.slice(candidate.length));
+  });
   if (!prefix) {
     return null;
   }
@@ -331,7 +341,7 @@ function buildParams(match: PathMatch, query: Record<string, string>): Record<st
   }
 
   const numericParams: Partial<Record<ScreenName, readonly string[]>> = {
-    CoursePlayer: ['courseId', 'lessonId'], AssessmentTaking: ['assessmentId', 'enrollmentId'],
+    AssessmentLink: ['assessmentId'], CoursePlayer: ['courseId', 'lessonId'], AssessmentTaking: ['assessmentId', 'enrollmentId'],
     AssessmentResults: ['assessmentId', 'attemptId'], LmsCertificate: ['certificateId'],
   };
   for (const key of numericParams[match.screen] ?? []) {
@@ -357,10 +367,22 @@ export function resolveDeepLink(
     return { status: 'not-found', url };
   }
 
-  const route: DeepLinkRoute = {
-    screen: match.screen,
-    params: buildParams(match, parsed.query),
+  const params = buildParams(match, parsed.query);
+  const identifierKeys: Partial<Record<ScreenName, readonly string[]>> = {
+    CourseDetail: ['courseId'], ForumThread: ['threadId'], Assessment: ['assessmentId'], AssessmentLink: ['assessmentId'],
+    LiveStudio: ['sessionId'], CoursePlayer: ['courseId', 'lessonId'],
+    AssessmentTaking: ['assessmentId', 'enrollmentId'], AssessmentResults: ['assessmentId', 'attemptId'],
+    LmsCertificate: ['certificateId'],
   };
+  if ((identifierKeys[match.screen] ?? []).some(key => {
+    const value = params[key];
+    if (value === undefined) return false;
+    return typeof value === 'number' ? !Number.isSafeInteger(value) || value <= 0 :
+      typeof value !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(value);
+  })) return { status: 'not-found', url };
+  if ((match.screen === 'AssessmentTaking' && params.enrollmentId === undefined) ||
+      (match.screen === 'AssessmentResults' && params.attemptId === undefined)) return { status: 'not-found', url };
+  const route: DeepLinkRoute = { screen: match.screen, params };
 
   const isSignedIn = options.isSignedIn ?? getSession().isSignedIn;
   if (isAuthGatedRoute(match.screen) && !isSignedIn) {

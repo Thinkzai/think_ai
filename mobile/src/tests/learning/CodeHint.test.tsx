@@ -85,3 +85,16 @@ test('uses the server session counter when a hint response provides it', async (
   await view.findByText('Check your variable.');
   expect(view.getByText('4/5 hints used in this session')).toBeTruthy();
 });
+
+
+test('rates a hint using the numeric API contract', async () => {
+  mockRequest.mockResolvedValueOnce({ hint: 'Check the variable.', responseId: 'response-123' }).mockResolvedValueOnce({});
+  const view = render(<CodeHint {...props} />);
+  fireEvent.press(view.getByText('Get Hint'));
+  await view.findByText('Check the variable.');
+  fireEvent.press(view.getByText('Thumbs down'));
+  await view.findByText('Thank you for your feedback.');
+  expect(mockRequest).toHaveBeenCalledWith('/copilot/feedback', expect.objectContaining({
+    requireCurrentSession: true, body: { responseId: 'response-123', rating: -1 },
+  }));
+});

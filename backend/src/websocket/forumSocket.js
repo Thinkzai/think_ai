@@ -119,7 +119,7 @@ function initForumSocket(io) {
 
         // Non-production identity switch used by isolated fixtures.
         socket.on("user:join", (nextUserId) => {
-            if (process.env.NODE_ENV === "production") return;
+            if (process.env.NODE_ENV === "production" || socket.data.user) return;
             const targetId = String(nextUserId || "u1");
             for (const room of socket.rooms) {
                 if (room.startsWith("user:")) socket.leave(room);

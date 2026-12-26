@@ -21,6 +21,7 @@ export const DEEP_LINK_ALIASES = [
   'forum/studio',
   'forum/moderation',
   'assessment/:id',
+  'live/:sessionId',
 ] as const;
 
 /** Canonical route paths shared by React Navigation and the URL parser. */
@@ -33,9 +34,9 @@ export const DEEP_LINK_ROUTES: Readonly<Partial<Record<ScreenName, string>>> = {
   LmsHome: 'learner/workspace',
   LearnerDashboard: 'learner/dashboard',
   MyLearning: 'learner/my-learning',
-  
-  
-  
+  MyCourses: 'learner/courses',
+  CourseDetail: 'learner/courses/:courseId',
+  GlobalSearch: 'search',
   Wishlist: 'learner/wishlist',
   Profile: 'learner/profile',
   ForumHome: 'forum',
@@ -50,6 +51,7 @@ export const DEEP_LINK_ROUTES: Readonly<Partial<Record<ScreenName, string>>> = {
   PaymentFailed: 'checkout/failed',
   NotificationPreferences: 'settings/notifications',
   CoursePlayer: 'learner/courses/:courseId/play',
+  AssessmentLink: 'assessment/:assessmentId',
   AssessmentTaking: 'learner/assessments/:assessmentId/take',
   AssessmentResults: 'learner/assessments/:assessmentId/results',
   LmsCertificate: 'learner/certificates/:certificateId',
@@ -74,13 +76,13 @@ export const DEEP_LINK_ROUTES: Readonly<Partial<Record<ScreenName, string>>> = {
 
 function canonicalPath(path: string) {
   return path
+    .replace(/^\/?live\/([^/?#]+)\/?$/, 'staff/live-studio?sessionId=$1')
     .replace(/^\/?course\//, 'learner/courses/')
     .replace(/^\/?forum\/thread\//, 'forum/threads/')
     .replace(/^\/?forum\/preferences\/?$/, 'settings/notifications')
     .replace(/^\/?forum\/studio\/?$/, 'staff/live-studio')
     .replace(/^\/?forum\/moderation\/?$/, 'forum/moderate')
-    .replace(/^\/?forum\/(?!categories(?:\/|$)|bookmarks(?:\/|$)|notifications(?:\/|$)|new(?:\/|$)|moderate(?:\/|$)|threads(?:\/|$)|preferences(?:\/|$)|studio(?:\/|$))([^/?#]+)$/, 'forum/threads/$1')
-    .replace(/^\/?assessment\//, 'learning/assessments/');
+    .replace(/^\/?forum\/(?!categories(?:\/|$)|bookmarks(?:\/|$)|notifications(?:\/|$)|new(?:\/|$)|moderate(?:\/|$)|threads(?:\/|$)|preferences(?:\/|$)|studio(?:\/|$))([^/?#]+)$/, 'forum/threads/$1');
 }
 
 export const linking: LinkingOptions<RootStackParamList> = {
@@ -93,6 +95,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
         path: DEEP_LINK_ROUTES.CoursePlayer!,
         parse: { courseId: Number, lessonId: Number },
       },
+      AssessmentLink: { path: DEEP_LINK_ROUTES.AssessmentLink!, parse: { assessmentId: Number } },
       AssessmentTaking: {
         path: DEEP_LINK_ROUTES.AssessmentTaking!,
         parse: { assessmentId: Number, enrollmentId: Number },

@@ -19,11 +19,9 @@ test.beforeEach(() => {
     rows = [];
     process.env.COPILOT_ANALYTICS_HASH_KEY = "test-only";
 });
-test("response id is returned before the write", async () => {
-    const id = trackInteraction(event);
+test("response id identifies an interaction that has been saved", async () => {
+    const id = await trackInteraction(event);
     assert.match(id, /^[a-f0-9-]{36}$/);
-    assert.equal(writes.length, 0);
-    await tick();
     assert.equal(writes[0].id, id);
 });
 for (const [key, value] of Object.entries({ userId: 1, lessonId: 10, kind: "chat", tokenCount: 9, latencyMs: 12 })) {
