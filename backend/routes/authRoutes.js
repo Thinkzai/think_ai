@@ -118,7 +118,7 @@ router.post('/register', authLimiter, register);
  *                 example: Abc@12345
  *     responses:
  *       200:
- *         description: Authentication successful, returns JWT token
+ *         description: "Signed in (token, refreshToken, user). With two-factor (J5) it returns mfaRequired or mfaSetupRequired plus an mfaToken instead of tokens; see /api/auth/mfa/verify and /api/auth/mfa/setup."
  *       401:
  *         description: Invalid credentials
  */
@@ -303,7 +303,7 @@ router.get('/verify-email', authLimiter, verifyEmail);
  *     security:
  *       - bearerAuth: []
  *     responses:
- *       200: { description: Sent, or already verified }
+ *       200: { description: "Sent, or already verified" }
  *       401: { description: Not signed in }
  *       429: { description: Too many requests }
  */

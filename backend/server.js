@@ -111,6 +111,16 @@ async function loadApplication() {
     const app = require("./app");
     const appMs = Date.now() - t0;
     if (appMs > SLOW_STEP_MS) step(`app.js blocked ${appMs}ms`);
+    // J15: the role permission matrix is stored in the database. Load it
+    // before serving (at most 3 s; it keeps retrying in the background).
+    step("loading the role permission matrix");
+    const rbac = require("./services/permissionService");
+    const rbacLoaded = await Promise.race([
+        rbac.enablePersistence().catch(() => false),
+        new Promise((resolve) => setTimeout(() => resolve("timeout"), 3000).unref()),
+    ]);
+    step(`role permission matrix ${rbacLoaded === true ? "loaded" : `not loaded yet (${rbacLoaded}); using defaults until it is`}`);
+
     requestHandler = app;
     bootState.set("app", "ready");
     step("app ready: all /api routes are now served");
