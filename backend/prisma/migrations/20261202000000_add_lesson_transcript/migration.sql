@@ -1,1 +1,0 @@
-ALTER TABLE "Lesson" ADD COLUMN IF NOT EXISTS "transcript" TEXT;
