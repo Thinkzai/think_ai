@@ -5,6 +5,16 @@ const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const prisma = require("../config/database");
 
+/** J18: attendance follows the live class. Never blocks or breaks the class itself. */
+async function attendanceHook(name, sessionId) {
+    try {
+        return await require("./attendanceService")[name](sessionId);
+    } catch (error) {
+        console.error(`[attendance] ${name} failed:`, error.message);
+        return null;
+    }
+}
+
 const STATUS = Object.freeze({ SCHEDULED: "scheduled", LIVE: "live", ENDED: "ended" });
 const STAFF_ROLES = new Set(["admin", "superadmin", "instructor", "ta"]);
 const JOIN_TOKEN_TTL_SECONDS = Number(process.env.JITSI_TOKEN_TTL_SECONDS) || 2 * 60 * 60;
@@ -36,6 +46,7 @@ function serialize(session) {
         status: session.status,
         scheduledAt: session.scheduledAt ?? null,
         durationMinutes: session.durationMinutes ?? null,
+        batchId: session.batchId ?? null,
         startedAt: session.status === STATUS.SCHEDULED ? null : session.startedAt ?? null,
         endedAt: session.endedAt ?? null,
         room: roomName(session.id),
@@ -66,11 +77,20 @@ function assertCanManage(session, user) {
  * Creates a scheduled session hosted by the caller (or by hostId when an
  * admin creates it for an instructor).
  */
-async function createSession(user, { title, description, scheduledAt, durationMinutes, hostId }) {
+async function requireBatch(batchId) {
+    if (batchId === undefined || batchId === null) return null;
+    const batch = await prisma.batch.findUnique({ where: { id: Number(batchId) }, select: { id: true } });
+    if (!batch) throw new SessionError(404, "BATCH_NOT_FOUND", "Batch not found.", "batchId");
+    return batch.id;
+}
+
+async function createSession(user, { title, description, scheduledAt, durationMinutes, hostId, batchId }) {
     const host = hostId !== undefined && hostId !== null && isAdmin(user) ? String(hostId) : String(user?.id ?? hostId ?? "system");
+    const linkedBatch = await requireBatch(batchId);
     const session = await prisma.liveSession.create({
         data: {
             id: crypto.randomUUID(),
+            ...(linkedBatch ? { batchId: linkedBatch } : {}),
             title,
             description: description || null,
             hostId: host,
@@ -108,6 +128,13 @@ async function updateSession(id, changes) {
     if (session.status === STATUS.ENDED) throw new SessionError(409, "SESSION_ENDED", "This session has already ended.");
     const data = {};
     for (const key of ["title", "description", "durationMinutes"]) if (changes[key] !== undefined) data[key] = changes[key];
+    if (changes.batchId !== undefined) {
+        data.batchId = await requireBatch(changes.batchId);
+        if (session.batchId && data.batchId !== session.batchId
+            && await prisma.attendanceRecord.count({ where: { sessionId: session.id } })) {
+            throw new SessionError(409, "ATTENDANCE_EXISTS", "This class already has attendance for another batch.", "batchId");
+        }
+    }
     if (changes.scheduledAt !== undefined) data.scheduledAt = changes.scheduledAt ? new Date(changes.scheduledAt) : null;
     const updated = await prisma.liveSession.update({
         where: { id: session.id },
@@ -135,6 +162,7 @@ async function startSession(id, user) {
         data: { status: STATUS.LIVE, startedAt: new Date() },
         include: { _count: { select: { attendees: true } } },
     });
+    await attendanceHook("onSessionStarted", session.id);
     return { session: serialize(updated), changed: true };
 }
 
@@ -157,6 +185,7 @@ async function endSession(id, user) {
         include: { _count: { select: { attendees: true } } },
     });
     await prisma.liveAttendee.updateMany({ where: { sessionId: session.id, online: true }, data: { online: false } });
+    await attendanceHook("onSessionEnded", session.id);
     return { session: serialize(updated), changed: true };
 }
 
@@ -185,6 +214,7 @@ async function markAttendance(id, user, { userId, userName } = {}) {
         update: { online: true },
         create: { sessionId: session.id, userId: String(target.id), userName: target.name, online: true },
     });
+    await attendanceHook("recordJoin", session.id);
     const attendeeCount = await prisma.liveAttendee.count({ where: { sessionId: session.id } });
     return {
         sessionId: session.id,

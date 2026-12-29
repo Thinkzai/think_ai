@@ -463,7 +463,9 @@ function canonicalAliases(router) {
   for (const route of [
     "/progress/sync",
     "/code/execute",
-    "/certificates/generate",
+    // /certificates/generate is served by the J19 certificate API
+    // (routes/certificateRoutes.js); the LMS version stays at
+    // /api/lms/certificates/generate.
     "/assessments/:id/start",
     "/assessments/:id/submit",
   ]) {

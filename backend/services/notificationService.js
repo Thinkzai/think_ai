@@ -33,15 +33,21 @@ function enrollmentConfirmationEmail({ name, courseName }) {
   };
 }
 
-function certificateEmail({ name, courseName, certificateId, certificateUrl }) {
+function certificateEmail({ name, courseName, certificateId, certificateUrl, downloadUrl }) {
   const learnerName = String(name || 'Learner');
   const title = String(courseName || 'your course');
   const identifier = String(certificateId || '');
   const verificationUrl = String(certificateUrl || '');
+  const download = String(downloadUrl || '');
+  // J19: the download link is signed and expires (CERTIFICATE_LINK_DAYS).
+  const downloadText = download ? ` Download your PDF: ${download} (link valid for a limited time).` : '';
+  const downloadHtml = download
+    ? `<p><a href="${escapeHtml(download)}">Download your certificate (PDF)</a><br><small>This link expires; you can always download it again from your Certificates page.</small></p>`
+    : '';
   return {
     subject: `Certificate awarded: ${title}`,
-    text: `Hello ${learnerName}, your certificate for ${title} is ready. Certificate ID: ${identifier}. Verify it at ${verificationUrl}`,
-    html: `<p>Hello ${learnerName},</p><p>Your certificate for <strong>${escapeHtml(title)}</strong> is ready.</p><p>Certificate ID: <strong>${escapeHtml(identifier)}</strong></p><p><a href="${escapeHtml(verificationUrl)}">Verify certificate</a></p>`,
+    text: `Hello ${learnerName}, your certificate for ${title} is ready. Certificate ID: ${identifier}.${downloadText} Verify it at ${verificationUrl}`,
+    html: `<p>Hello ${escapeHtml(learnerName)},</p><p>Your certificate for <strong>${escapeHtml(title)}</strong> is ready.</p><p>Certificate ID: <strong>${escapeHtml(identifier)}</strong></p>${downloadHtml}<p><a href="${escapeHtml(verificationUrl)}">Verify certificate</a></p>`,
   };
 }
 

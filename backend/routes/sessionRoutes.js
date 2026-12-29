@@ -28,6 +28,7 @@ const sessionStaff = [authenticateToken, authorizeRoles("Admin", "Instructor")];
  *         status: { type: string, enum: [scheduled, live, ended] }
  *         scheduledAt: { type: string, format: date-time, nullable: true }
  *         durationMinutes: { type: integer, nullable: true }
+ *         batchId: { type: integer, nullable: true, description: "J18: batch whose learners attendance is tracked" }
  *         startedAt: { type: string, format: date-time, nullable: true }
  *         endedAt: { type: string, format: date-time, nullable: true }
  *         room: { type: string, example: "thinkz-3f2c..." }
@@ -63,6 +64,7 @@ const sessionStaff = [authenticateToken, authorizeRoles("Admin", "Instructor")];
  *               scheduledAt: { type: string, format: date-time, example: "2026-12-24T10:00:00Z" }
  *               durationMinutes: { type: integer, minimum: 5, maximum: 600, example: 60 }
  *               hostId: { type: string, description: "Admin only" }
+ *               batchId: { type: integer, example: 10, description: "J18: link the class to a batch so attendance is taken automatically" }
  *     responses:
  *       201: { description: Created, content: { application/json: { schema: { type: object, properties: { success: { type: boolean }, data: { $ref: '#/components/schemas/LiveSession' } } } } } }
  *       400: { description: Validation error, content: { application/json: { schema: { $ref: '#/components/schemas/SessionError' } } } }

@@ -18,6 +18,8 @@ const createSchema = z.object({
     durationMinutes: z.coerce.number().int().min(5).max(600).optional(),
     hostId: z.union([z.string().trim().min(1), z.number().int().positive()]).optional(),
     instructorId: z.union([z.string().trim().min(1), z.number().int().positive()]).optional(),
+    // J18: the batch this class is for; its learners' attendance is tracked.
+    batchId: z.coerce.number().int().positive().optional(),
 });
 
 const updateSchema = z
@@ -26,6 +28,7 @@ const updateSchema = z
         description: z.string().trim().max(2000).nullable().optional(),
         scheduledAt: isoDate.nullable().optional(),
         durationMinutes: z.coerce.number().int().min(5).max(600).nullable().optional(),
+        batchId: z.coerce.number().int().positive().nullable().optional(),
     })
     .refine((v) => Object.keys(v).length > 0, "Send at least one field to update.");
 
@@ -98,6 +101,7 @@ const createSession = handle("create the session", async (req, res) => {
         scheduledAt: body.scheduledAt ?? body.startTime,
         durationMinutes: body.durationMinutes,
         hostId: body.hostId ?? body.instructorId,
+        batchId: body.batchId,
     });
     emit(req, "session_created", session);
     return res.status(201).json({ success: true, message: "Session created.", data: session });

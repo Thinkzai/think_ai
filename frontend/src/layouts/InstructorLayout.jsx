@@ -12,6 +12,7 @@ const INSTRUCTOR_NAV_LINKS = [
   { to: '/instructor/assignments', label: 'Assignments', icon: '✎' },
   { to: '/instructor/student-submissions', label: 'Student submissions', icon: '▤' },
   { to: '/instructor/certificates', label: 'Certificates', icon: '◇' },
+  { to: '/instructor/attendance', label: 'Attendance', icon: '✓' },
   { to: '/forum/studio', label: 'Live Studio', icon: '◉' },
 ];
 

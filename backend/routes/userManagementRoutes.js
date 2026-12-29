@@ -8,6 +8,7 @@
 const express = require("express");
 const { authenticateToken, authorizeRoles } = require("../middleware/lmsLegacyAccess");
 const c = require("../controllers/userManagementController");
+const mfa = require("../controllers/mfaController");
 
 const hasBearer = (req) => /^Bearer\s+\S+/i.test(String(req.headers.authorization || ""));
 const isAdmin = (req) => ["ADMIN", "SUPERADMIN"].includes(String(req.lmsUser?.role || "").toUpperCase());
@@ -144,7 +145,7 @@ function buildRouter({ shared }) {
      *     parameters: [{ in: path, name: id, required: true, schema: { type: integer } }]
      *     responses:
      *       200: { description: Deleted }
-     *       409: { description: Has history, or last admin }
+     *       409: { description: "Has history, or last admin" }
      */
     router.get("/:id", numericId, ...adminOnly, c.get);
     router.patch("/:id", numericId, ...adminOnly, c.update);
@@ -203,6 +204,24 @@ function buildRouter({ shared }) {
      *       200: { description: "summary, items and any unavailable sources" }
      */
     router.get("/:id/activity", numericId, ...adminOnly, c.activity);
+
+    /**
+     * @swagger
+     * /api/v1/users/{id}/mfa:
+     *   delete:
+     *     summary: Reset a user's two-factor sign-in - Admin (J5)
+     *     description: For a user who lost their phone and backup codes. Removes their authenticator secret and backup codes and signs them out everywhere. If their role requires two-factor, they set it up again at the next sign-in. You cannot reset your own. Written to the audit log.
+     *     tags: [Users]
+     *     security: [{ bearerAuth: [] }]
+     *     parameters: [{ in: path, name: id, required: true, schema: { type: integer } }]
+     *     requestBody:
+     *       content: { application/json: { schema: { type: object, properties: { reason: { type: string, example: "Lost phone, identity checked by call" } } } } }
+     *     responses:
+     *       200: { description: "Reset (data.removed false when the user had none)" }
+     *       400: { description: Your own account }
+     *       404: { description: User not found }
+     */
+    router.delete("/:id/mfa", numericId, ...adminOnly, mfa.adminReset);
 
     return router;
 }

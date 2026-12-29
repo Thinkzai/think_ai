@@ -1,0 +1,193 @@
+# J24: TA grading, attendance, instructor session controls, and the admin
+# session aliases under /api/enrollments/sessions.
+paths:
+  /api/ta/grading-queue:
+    get:
+      summary: Submissions waiting for grading (and recently graded), oldest first - TA, Instructor, Admin
+      tags: [TA]
+      security: [{ bearerAuth: [] }]
+      responses:
+        200:
+          description: Queue
+          content:
+            application/json:
+              example: { success: true, data: [{ id: 31, assessmentTitle: "React basics quiz", studentName: "Demo Learner", studentEmail: "learner@example.com", score: null, totalMarks: 20, feedback: null, submittedAt: "2026-12-21T09:30:00.000Z", status: SUBMITTED }] }
+        401: { $ref: "#/components/responses/Unauthorized" }
+        403: { $ref: "#/components/responses/Forbidden" }
+  /api/ta/submissions/{id}/grade:
+    patch:
+      summary: Grade one submission - TA, Instructor, Admin
+      tags: [TA]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/IdPath" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [score]
+              properties:
+                score: { type: number, minimum: 0, description: "Cannot exceed the assessment's total marks", example: 17 }
+                feedback: { type: string, example: "Good use of hooks; watch the dependency array." }
+      responses:
+        200: { description: Graded, content: { application/json: { example: { success: true, data: { id: 31, score: 17, totalMarks: 20, status: GRADED } } } } }
+        400: { $ref: "#/components/responses/BadRequest" }
+        403: { $ref: "#/components/responses/Forbidden" }
+        404: { $ref: "#/components/responses/NotFound" }
+  /api/ta/submissions/bulk-grade:
+    post:
+      summary: Grade up to 100 submissions at once (all or nothing) - TA, Instructor, Admin
+      tags: [TA]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [submissions]
+              properties:
+                submissions:
+                  type: array
+                  minItems: 1
+                  maxItems: 100
+                  items: { type: object, required: [id, score], properties: { id: { type: integer }, score: { type: number }, feedback: { type: string } } }
+            example: { submissions: [{ id: 31, score: 17, feedback: "Good" }, { id: 32, score: 12 }] }
+      responses:
+        200: { description: All saved }
+        400: { $ref: "#/components/responses/BadRequest" }
+        404: { $ref: "#/components/responses/NotFound" }
+  /api/attendance/ta/register:
+    get:
+      summary: Attendance register for one session date - TA, Instructor, Admin
+      description: Lists every learner with course access and their saved status for that date and session title (PRESENT if nothing is saved yet).
+      tags: [Attendance]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: query, name: sessionDate, schema: { type: string, format: date, example: "2026-12-22" }, description: Defaults to today }
+        - { in: query, name: sessionTitle, schema: { type: string, default: "TA session" } }
+      responses:
+        200:
+          description: Register rows
+          content:
+            application/json:
+              example: { success: true, data: [{ enrollmentId: 3, studentName: "Demo Learner", studentEmail: "learner@example.com", courseTitle: "Razorpay Test Course", status: PRESENT, notes: "" }] }
+        400: { $ref: "#/components/responses/BadRequest" }
+        403: { $ref: "#/components/responses/Forbidden" }
+  /api/attendance/ta/record:
+    put:
+      summary: Save one learner's attendance for a session (creates or updates) - TA, Instructor, Admin
+      tags: [Attendance]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enrollmentId, sessionTitle, status, sessionDate]
+              properties:
+                enrollmentId: { type: integer, example: 3 }
+                sessionTitle: { type: string, example: "TA session" }
+                sessionDate: { type: string, format: date, example: "2026-12-22" }
+                status: { type: string, enum: [PRESENT, TARDY, ABSENT, EXCUSED], example: TARDY }
+                notes: { type: string, example: "Joined 10 minutes late" }
+      responses:
+        200: { description: Saved }
+        400: { $ref: "#/components/responses/BadRequest" }
+        403: { $ref: "#/components/responses/Forbidden" }
+  /api/attendance/ta/report:
+    get:
+      summary: TA overview - attendance totals, grading backlog and active coursework - TA, Instructor, Admin
+      tags: [Attendance]
+      security: [{ bearerAuth: [] }]
+      responses:
+        200:
+          description: Report
+          content:
+            application/json:
+              example: { success: true, data: { attendance: { PRESENT: 40, TARDY: 3, ABSENT: 2, EXCUSED: 1, total: 46 }, grading: { pending: 4, graded: 22, averagePercentage: 71.5 }, coursework: { activeModules: 6, activeAssessments: 3 } } }
+        403: { $ref: "#/components/responses/Forbidden" }
+  /api/attendance/ta/attendance-report:
+    get:
+      summary: Attendance records with filters - TA, Instructor, Admin
+      tags: [Attendance]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: query, name: status, schema: { type: string, enum: [PRESENT, TARDY, ABSENT, EXCUSED] } }
+        - { in: query, name: from, schema: { type: string, format: date } }
+        - { in: query, name: to, schema: { type: string, format: date } }
+      responses:
+        200: { description: Records }
+        400: { $ref: "#/components/responses/BadRequest" }
+  /api/instructor-controls/{sessionId}:
+    get:
+      summary: My saved checklist and room controls for a live session - Instructor, TA, Admin
+      tags: [Sessions]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ in: path, name: sessionId, required: true, schema: { type: string } }]
+      responses:
+        200:
+          description: Controls (defaults if nothing saved)
+          content:
+            application/json:
+              example: { success: true, data: { checklist: ["Share slides", "Start recording"], controls: { muted: false, chatDisabled: false, spotlight: false, recording: true }, updatedAt: "2026-12-22T06:00:00.000Z" } }
+        403: { $ref: "#/components/responses/Forbidden" }
+    put:
+      summary: Save my checklist (max 30 items) and room controls - Instructor, TA, Admin
+      tags: [Sessions]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ in: path, name: sessionId, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                checklist: { type: array, items: { type: string }, maxItems: 30 }
+                controls:
+                  type: object
+                  properties: { muted: { type: boolean }, chatDisabled: { type: boolean }, spotlight: { type: boolean }, recording: { type: boolean } }
+            example: { checklist: ["Share slides", "Start recording"], controls: { recording: true, chatDisabled: false } }
+      responses:
+        200: { description: Saved }
+        403: { $ref: "#/components/responses/Forbidden" }
+  /api/enrollments/sessions:
+    post:
+      summary: Create a live session (older path of POST /api/v1/sessions) - Admin
+      tags: [Sessions]
+      security: [{ bearerAuth: [] }]
+      requestBody: { $ref: "#/components/requestBodies/SessionInput" }
+      responses:
+        201: { description: Created }
+        400: { $ref: "#/components/responses/BadRequest" }
+        403: { $ref: "#/components/responses/Forbidden" }
+  /api/enrollments/sessions/{id}:
+    get:
+      summary: Get a live session (older path of GET /api/v1/sessions/{id}) - Admin
+      tags: [Sessions]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/StringIdPath" }]
+      responses:
+        200: { description: Session }
+        404: { $ref: "#/components/responses/NotFound" }
+    put:
+      summary: Update a live session - Admin
+      tags: [Sessions]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/StringIdPath" }]
+      requestBody: { $ref: "#/components/requestBodies/SessionInput" }
+      responses:
+        200: { description: Updated }
+        400: { $ref: "#/components/responses/BadRequest" }
+        404: { $ref: "#/components/responses/NotFound" }
+    delete:
+      summary: Delete a live session - Admin
+      tags: [Sessions]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/StringIdPath" }]
+      responses:
+        200: { $ref: "#/components/responses/Ok" }
+        404: { $ref: "#/components/responses/NotFound" }

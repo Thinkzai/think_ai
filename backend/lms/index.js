@@ -49,7 +49,9 @@ function installLms(app) {
       // course catalog router hides drafts and lesson content itself.
       (req.method === "GET" &&
         /^\/courses\/(?:search|\d+\/modules(?:\/\d+(?:\/lessons(?:\/\d+)?)?)?)\/?$/.test(req.path)) ||
-      (req.method === "GET" && req.path.startsWith("/certificates/verify/")) ||
+      // J19: every /certificates route checks sign-in and ownership itself
+      // (routes/certificateRoutes.js); public ones are verify and share links.
+      /^\/certificates(\/|$)/.test(req.path) ||
       // J10: learners read their own enrollments and sync their own payments;
       // the enrollment API checks ownership. Writes stay Admin-only there.
       (req.method === "GET" && /^\/enrollments(?:\/\d+|\/user\/\d+)?\/?$/.test(req.path)) ||
@@ -72,7 +74,7 @@ function installLms(app) {
     if (
       req.method === "POST" &&
       (/^\/assessments\/[^/]+\/submit$/.test(req.path) ||
-        ["/code/execute", "/certificates/generate"].includes(req.path))
+        req.path === "/code/execute")
     )
       return next();
     legacyAuth(req, res, (error) =>
