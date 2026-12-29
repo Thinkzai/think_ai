@@ -78,6 +78,8 @@ stub("revokedAccessToken", "upsert", async ({ where, create }) => {
 });
 stub("revokedAccessToken", "findMany", async () => [...db.revoked.values()]);
 stub("revokedAccessToken", "deleteMany", async () => ({ count: 0 }));
+// J5: nobody in these tests has two-factor on (see mfaJ5.test.js).
+stub("userMfa", "findUnique", async () => null);
 
 const authRoutes = require("./routes/authRoutes");
 const authTokens = require("./services/authTokenService");

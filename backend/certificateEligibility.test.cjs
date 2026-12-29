@@ -15,7 +15,10 @@ async function generate(progress,assessmentStatus,enrollment=true){let writes=0;
  '../repositories/lessonProgressRepository':{getProgressSummary:async()=>progress},
  './assessmentService':{getEnrollmentAssessmentStatus:async()=>assessmentStatus},
  '../config/database':{enrollment:{findUnique:async()=>enrollment?{studentName:'Learner',studentEmail:'learner@example.invalid',batch:{course:{title:'Course'}}}:null},certificate:{update:async()=>({certificateNo:'test'})}},
- '../utils/certificatePdf':{generateCertificatePdf:async()=>{writes++;return 'test.pdf'}},
+ '../utils/certificatePdf':{renderCertificatePdf:async()=>Buffer.from('%PDF-test')},
+ './certificateStorage':{save:async()=>{writes++;return 'test.pdf'}},
+ './certificateLinks':{verifyUrl:()=>'https://example.invalid/verify',downloadUrl:()=>'https://example.invalid/download',emailLinkSeconds:()=>60},
+ 'crypto':require('node:crypto'),
  './notificationQueueService':{enqueue:()=>{writes++}},'./notificationService':{certificateEmail:()=>({})}
  });try{await service.generateCertificate(1);return {ok:true,writes}}catch(error){return {ok:false,writes}}}
 const passed={allPassed:true,totalAssessments:1,passedAssessments:1};

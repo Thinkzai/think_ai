@@ -55,9 +55,10 @@ const safeText = (
 
 
 /*
- * Generate certificate PDF
+ * Render the certificate PDF in memory (J19: the caller decides where it is
+ * stored - S3 or the local folder).
  */
-const generateCertificatePdf = (
+const renderCertificatePdf = (
     certificate,
     template = {}
 ) => {
@@ -66,48 +67,10 @@ const generateCertificatePdf = (
 
         try {
 
-            /*
-             * -----------------------------------------
-             * Certificate directory
-             * -----------------------------------------
-             */
-
-            const certificatesDir =
-                path.resolve(
-                    __dirname,
-                    "../generated/certificates"
-                );
-
-
-            fs.mkdirSync(
-                certificatesDir,
-                {
-                    recursive: true
-                }
-            );
-
-
-            /*
-             * -----------------------------------------
-             * Certificate file
-             * -----------------------------------------
-             */
-
             const certificateNo =
                 safeText(
                     certificate.certificateNo,
                     `CERT-${Date.now()}`
-                );
-
-
-            const fileName =
-                `${certificateNo}.pdf`;
-
-
-            const filePath =
-                path.join(
-                    certificatesDir,
-                    fileName
                 );
 
 
@@ -121,17 +84,19 @@ const generateCertificatePdf = (
                 new PDFDocument({
                     size: "A4",
                     margin: 50,
-                    bufferPages: true
+                    bufferPages: true,
+                    info: {
+                        Title: `Certificate ${certificateNo}`,
+                        Author: "Thinkz AI"
+                    }
                 });
 
 
-            const stream =
-                fs.createWriteStream(
-                    filePath
-                );
+            const chunks = [];
 
-
-            doc.pipe(stream);
+            doc.on("data", (chunk) => chunks.push(chunk));
+            doc.on("end", () => resolve(Buffer.concat(chunks)));
+            doc.on("error", reject);
 
 
             /*
@@ -751,38 +716,6 @@ const generateCertificatePdf = (
 
             doc.end();
 
-
-            /*
-             * -----------------------------------------
-             * File successfully created
-             * -----------------------------------------
-             */
-
-            stream.on(
-                "finish",
-                () => {
-
-                    resolve(filePath);
-
-                }
-            );
-
-
-            /*
-             * -----------------------------------------
-             * File creation error
-             * -----------------------------------------
-             */
-
-            stream.on(
-                "error",
-                (error) => {
-
-                    reject(error);
-
-                }
-            );
-
         } catch (error) {
 
             reject(error);
@@ -791,6 +724,39 @@ const generateCertificatePdf = (
 };
 
 
+/*
+ * Generate the certificate PDF into generated/certificates and return the
+ * file path (kept for existing callers).
+ */
+const generateCertificatePdf = async (
+    certificate,
+    template = {}
+) => {
+
+    const certificatesDir =
+        path.resolve(
+            __dirname,
+            "../generated/certificates"
+        );
+
+    fs.mkdirSync(certificatesDir, { recursive: true });
+
+    const certificateNo =
+        safeText(
+            certificate.certificateNo,
+            `CERT-${Date.now()}`
+        );
+
+    const filePath =
+        path.join(certificatesDir, `${certificateNo}.pdf`);
+
+    fs.writeFileSync(filePath, await renderCertificatePdf(certificate, template));
+
+    return filePath;
+};
+
+
 module.exports = {
+    renderCertificatePdf,
     generateCertificatePdf
 };

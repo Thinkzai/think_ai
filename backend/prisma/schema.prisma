@@ -154,6 +154,8 @@ model User {
   authTokens       AuthToken[]
   notifications           UserNotification[]
   notificationPreference  UserNotificationPreference?
+  mfa                     UserMfa?
+  mfaBackupCodes          MfaBackupCode[]
 }
 
 // Community accounts are keyed by the existing LMS account id. Seeded legacy
@@ -482,6 +484,12 @@ model Certificate {
 
   pdfUrl          String?
   verificationUrl String?
+
+  // J19: public share link (/api/certificates/shared/:token). Null = not shared.
+  shareToken     String?   @unique
+  sharedAt       DateTime?
+  shareExpiresAt DateTime?
+  shareViews     Int       @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1234,4 +1242,45 @@ model AdminAuditLog {
   @@index([targetUserId, createdAt])
   @@index([actorId, createdAt])
   @@index([action, createdAt])
+}
+
+// J5: authenticator-app (TOTP) second factor. The secret is AES-256-GCM
+// encrypted; enabledAt is null while setup is waiting for the first code.
+model UserMfa {
+  userId         Int       @id
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  secretEnc      String
+  enabledAt      DateTime?
+  lastUsedStep   Int?      // 30-second step of the last accepted code (no replays)
+  failedAttempts Int       @default(0)
+  lockedUntil    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+// J5: one-time backup codes, stored only as keyed hashes.
+model MfaBackupCode {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash  String    @unique
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, usedAt])
+}
+
+// J15: admin changes to the role permission matrix. Only differences from the
+// code defaults are stored: granted null = use the default direct grant,
+// effect null = no override. A row with both null is deleted.
+model RbacSetting {
+  role        String
+  permission  String
+  granted     Boolean?
+  effect      String?   // "allow" | "deny"
+  updatedById Int?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@id([role, permission])
 }
