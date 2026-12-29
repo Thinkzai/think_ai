@@ -9,6 +9,7 @@ import CodePlayground from "../pages/learner/CodePlayground/Codeplayground";
 import LiveClassJoinPage from "../pages/learner/live-class/LiveClassJoinPage";
 import LiveClassesListPage from "../pages/learner/live-class/LiveClassesListPage";
 import CertificatesPage from "../pages/learner/CertificatesPage";
+import MyAttendancePage from "../pages/learner/MyAttendancePage";
 import CheckoutPage from "../pages/checkout/CheckoutPage";
 import NotificationPreferencesPage from "../pages/settings/NotificationsPreferencesPage";
 
@@ -37,6 +38,7 @@ function LearnerRoutes() {
         <Route path="live" element={<LiveClassesListPage />} />
         <Route path="live/:classId" element={<LiveClassJoinPage />} />
         <Route path="certificates" element={<CertificatesPage />} />
+        <Route path="attendance" element={<MyAttendancePage />} />
         <Route path="settings/notifications" element={<NotificationPreferencesPage />} />
 
         <Route path="assessments" element={<AssignmentsPage />} />

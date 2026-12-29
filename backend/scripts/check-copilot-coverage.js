@@ -36,6 +36,8 @@ const TARGETS = [
 ].map(([file, min]) => [file, OVERRIDE || min]);
 
 const files = fs.readdirSync(testDir).filter((f) => f.endsWith(".test.js")).map((f) => path.join("test", "copilot", f));
+// J15: the RBAC files above are also covered by the RBAC API tests.
+files.push("rbacJ15.test.js");
 const run = spawnSync(process.execPath, ["--test", "--experimental-test-coverage", "--test-concurrency=1", ...files], {
     cwd: root,
     encoding: "utf8",

@@ -453,7 +453,7 @@ export default function ModuleLessonManager({ initialCourseId = null }) {
     (async () => {
       try {
         setCoursesLoading(true);
-        const response = await getCourses();
+        const response = await getCourses("", 1, 100); // every course, not just the first page of 6
         const d = response?.data;
 
         const list =

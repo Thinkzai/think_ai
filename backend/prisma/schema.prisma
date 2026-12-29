@@ -63,6 +63,7 @@ model Batch {
   status         String   @default("ACTIVE")
 
   enrollments Enrollment[]
+  liveSessions LiveSession[] // J18: classes for this batch (who should attend)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -119,10 +120,19 @@ model AttendanceRecord {
   notes        String?
   recordedBy   String?
 
+  // J18: automatic tracking from live classes.
+  sessionId   String?
+  session     LiveSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  joinedAt    DateTime?    // first join (rejoins do not change it)
+  lateMinutes Int?         // minutes after the class started (Late only)
+  source      String       @default("MANUAL") // AUTO | MANUAL | CORRECTED
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@unique([enrollmentId, sessionDate, sessionTitle])
+  @@unique([sessionId, enrollmentId])
+  @@index([sessionId])
   @@index([sessionDate])
   @@index([status])
 }
@@ -154,6 +164,8 @@ model User {
   authTokens       AuthToken[]
   notifications           UserNotification[]
   notificationPreference  UserNotificationPreference?
+  mfa                     UserMfa?
+  mfaBackupCodes          MfaBackupCode[]
 }
 
 // Community accounts are keyed by the existing LMS account id. Seeded legacy
@@ -483,6 +495,12 @@ model Certificate {
   pdfUrl          String?
   verificationUrl String?
 
+  // J19: public share link (/api/certificates/shared/:token). Null = not shared.
+  shareToken     String?   @unique
+  sharedAt       DateTime?
+  shareExpiresAt DateTime?
+  shareViews     Int       @default(0)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -787,6 +805,13 @@ model LiveSession {
   recordingUrl     String?
   recordingReadyAt DateTime?
 
+  // J18: which batch this class is for. Enrolled learners of the batch are
+  // expected; joins are marked Present/Late, and missing learners Absent when
+  // the class ends.
+  batchId           Int?
+  batch             Batch?             @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  attendanceRecords AttendanceRecord[]
+
   attendees LiveAttendee[]
   messages  LiveMessage[]
   polls     LivePoll[]
@@ -797,6 +822,7 @@ model LiveSession {
 
   @@index([status])
   @@index([hostId])
+  @@index([batchId])
 }
 
 model LiveAttendee {
@@ -1230,8 +1256,59 @@ model AdminAuditLog {
   targetUserId Int?
   details      Json?
   createdAt    DateTime @default(now())
+  // J16: who did it and the request it came from. Filled for requests captured
+  // by middleware/adminAuditCapture.js; null on older domain rows.
+  actorEmail   String?
+  actorRole    String?
+  method       String?
+  path         String?
+  target       String?  // e.g. "courses/12"
+  statusCode   Int?
+  ip           String?
 
+  @@index([createdAt])
   @@index([targetUserId, createdAt])
   @@index([actorId, createdAt])
   @@index([action, createdAt])
+}
+
+// J5: authenticator-app (TOTP) second factor. The secret is AES-256-GCM
+// encrypted; enabledAt is null while setup is waiting for the first code.
+model UserMfa {
+  userId         Int       @id
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  secretEnc      String
+  enabledAt      DateTime?
+  lastUsedStep   Int?      // 30-second step of the last accepted code (no replays)
+  failedAttempts Int       @default(0)
+  lockedUntil    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+// J5: one-time backup codes, stored only as keyed hashes.
+model MfaBackupCode {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash  String    @unique
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, usedAt])
+}
+
+// J15: admin changes to the role permission matrix. Only differences from the
+// code defaults are stored: granted null = use the default direct grant,
+// effect null = no override. A row with both null is deleted.
+model RbacSetting {
+  role        String
+  permission  String
+  granted     Boolean?
+  effect      String?   // "allow" | "deny"
+  updatedById Int?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@id([role, permission])
 }

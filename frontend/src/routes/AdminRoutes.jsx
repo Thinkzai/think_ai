@@ -12,6 +12,7 @@ import RBACMatrix from "../pages/admin/RBACMatrix";
 import AnalyticsPage from "../pages/admin/AnalyticsPage";
 import AuditLogPage from "../pages/admin/AuditLogPage";
 import CertificateTemplatesPage from "../pages/admin/CertificateTemplatesPage";
+import AdminAttendance from "../pages/admin/AdminAttendance";
 
 // Certificates
 import InstructorCertificates from "../pages/instructor_portal/InstructorCertificates";
@@ -89,6 +90,11 @@ export default function AdminRoutes() {
         <Route
           path="audit-logs"
           element={<AuditLogPage />}
+        />
+
+        <Route
+          path="attendance"
+          element={<AdminAttendance />}
         />
 
         {/* ==================== CERTIFICATES ==================== */}

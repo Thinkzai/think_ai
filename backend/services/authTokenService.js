@@ -9,6 +9,9 @@ const TYPES = Object.freeze({
     REFRESH: "REFRESH",
     PASSWORD_RESET: "PASSWORD_RESET",
     EMAIL_VERIFY: "EMAIL_VERIFY",
+    // J5: password was right; the second step (code, or first-time setup) is next.
+    MFA_CHALLENGE: "MFA_CHALLENGE",
+    MFA_SETUP: "MFA_SETUP",
 });
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -17,6 +20,8 @@ const TTL_MS = {
     [TYPES.REFRESH]: (Number(process.env.REFRESH_TOKEN_TTL_DAYS) || 30) * DAY_MS,
     [TYPES.PASSWORD_RESET]: (Number(process.env.PASSWORD_RESET_TTL_MINUTES) || 30) * 60 * 1000,
     [TYPES.EMAIL_VERIFY]: (Number(process.env.EMAIL_VERIFY_TTL_HOURS) || 24) * 60 * 60 * 1000,
+    [TYPES.MFA_CHALLENGE]: 5 * 60 * 1000,
+    [TYPES.MFA_SETUP]: 15 * 60 * 1000,
 };
 
 /** SHA-256 hex of a raw token. */
@@ -132,6 +137,17 @@ async function consumeOneTimeToken(raw, type) {
     return row ? row.userId : null;
 }
 
+/**
+ * Looks up a valid single-use token without using it (J5: a wrong MFA code
+ * must not burn the sign-in step). Returns { userId, expiresAt } or null.
+ */
+async function findOneTimeToken(raw, type) {
+    if (!isTokenShape(raw)) return null;
+    const row = await prisma.authToken.findUnique({ where: { tokenHash: hashToken(raw) } });
+    if (!row || row.type !== type || row.usedAt || row.revokedAt || row.expiresAt <= new Date()) return null;
+    return { userId: row.userId, expiresAt: row.expiresAt };
+}
+
 module.exports = {
     TYPES,
     TTL_MS,
@@ -142,4 +158,5 @@ module.exports = {
     revokeAllForUser,
     createOneTimeToken,
     consumeOneTimeToken,
+    findOneTimeToken,
 };

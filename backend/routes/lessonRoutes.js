@@ -1,7 +1,12 @@
 const express = require("express");
 
 const router = express.Router();
-const { authenticateToken, authorizeRoles } = require("../middleware/lmsLegacyAccess");
+const { authenticateToken } = require("../middleware/lmsLegacyAccess");
+const requirePermission = require("../middleware/requirePermission");
+
+// Creating, editing and deleting modules/lessons needs the "edit_courses"
+// permission (Admin and Instructor by default; set per role in J15 RBAC).
+const canEditCourses = requirePermission("edit_courses");
 
 
 const {
@@ -138,7 +143,7 @@ router.get(
 router.post(
     "/",
     authenticateToken,
-    authorizeRoles('ADMIN'),
+    canEditCourses,
     validateLessonCreate,
     createLesson
 );
@@ -236,7 +241,7 @@ router.get(
 router.put(
     "/:id",
     authenticateToken,
-    authorizeRoles('ADMIN'),
+    canEditCourses,
     validateLessonId,
     validateLessonUpdate,
     updateLesson
@@ -272,7 +277,7 @@ router.put(
 router.delete(
     "/:id",
     authenticateToken,
-    authorizeRoles('ADMIN'),
+    canEditCourses,
     validateLessonId,
     deleteLesson
 );

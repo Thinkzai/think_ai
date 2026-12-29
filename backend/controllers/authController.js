@@ -7,6 +7,7 @@ const { TOKEN_ALGORITHM, getTokenSecret, verifyAccessToken } = require('../confi
 const authTokens = require('../services/authTokenService');
 const accessTokenRevocation = require('../services/accessTokenRevocation');
 const { sendEmail } = require('../services/notificationService');
+const mfa = require('../services/mfaService');
 
 const TOKEN_TTL = process.env.JWT_EXPIRES_IN || '12h';
 
@@ -168,6 +169,10 @@ exports.login = async (req, res) => {
                 .catch((error) => console.warn(`[auth] rehash failed for user ${user.id}: ${error.message}`));
         }
 
+        // J5: second step. No access or refresh token until it is done.
+        const second = await mfa.loginRequirement(user);
+        if (second) return res.status(200).json(await mfaStepResponse(user, second));
+
         return res.status(200).json({
             success: true,
             message: 'Login successful!',
@@ -175,10 +180,35 @@ exports.login = async (req, res) => {
             user: publicUser(user)
         });
     } catch (error) {
+        if (error instanceof mfa.MfaError) return fail(res, error.status, error.message, error.code);
         console.error('Login error:', error.message);
         return fail(res, 500, 'Internal server error occurred.');
     }
 };
+
+/** J5: what login returns when a code (or first-time setup) is still needed. */
+async function mfaStepResponse(user, step) {
+    const type = step === 'verify' ? authTokens.TYPES.MFA_CHALLENGE : authTokens.TYPES.MFA_SETUP;
+    const { token, expiresAt } = await authTokens.createOneTimeToken(user.id, type);
+    return step === 'verify'
+        ? {
+            success: true,
+            mfaRequired: true,
+            message: 'Enter the 6-digit code from your authenticator app.',
+            mfaToken: token,
+            mfaTokenExpiresAt: expiresAt.toISOString(),
+            methods: ['totp', 'backup_code'],
+            next: 'POST /api/auth/mfa/verify'
+        }
+        : {
+            success: true,
+            mfaSetupRequired: true,
+            message: 'Your role needs two-factor sign-in. Set it up to continue.',
+            mfaToken: token,
+            mfaTokenExpiresAt: expiresAt.toISOString(),
+            next: 'POST /api/auth/mfa/setup, then POST /api/auth/mfa/enable'
+        };
+}
 
 // POST /api/auth/refresh-token  { refreshToken }
 exports.refreshToken = async (req, res) => {
@@ -198,6 +228,13 @@ exports.refreshToken = async (req, res) => {
         if (!user || user.status === 'INACTIVE') {
             await authTokens.revokeRefreshToken(rotated.refreshToken);
             return fail(res, 403, 'This account is not active. Contact your administrator.', 'ACCOUNT_INACTIVE');
+        }
+
+        // J5: a session from before two-factor became required cannot be
+        // extended; the user signs in again and sets it up.
+        if ((await mfa.loginRequirement(user)) === 'setup') {
+            await authTokens.revokeRefreshToken(rotated.refreshToken);
+            return fail(res, 401, 'Two-factor sign-in is now required for your account. Please sign in again.', 'MFA_SETUP_REQUIRED');
         }
 
         return res.status(200).json({
@@ -368,3 +405,8 @@ exports.getCurrentUser = async (req, res) => {
 };
 
 exports._internal = { BCRYPT_COST, issueToken };
+
+// Shared with the J5 two-factor controller.
+exports.issueSession = issueSession;
+exports.publicUser = publicUser;
+exports.fail = fail;

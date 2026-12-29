@@ -9,6 +9,7 @@ import InstructorVideoPreview from "../pages/instructor_portal/InstructorVideoPr
 import StudentSubmissionsHub from "../pages/instructor_portal/StudentSubmissionsHub";
 import StudentSubmissions from "../pages/instructor_portal/StudentSubmissions";
 import InstructorCertificates from "../pages/instructor_portal/InstructorCertificates";
+import InstructorAttendance from "../pages/instructor_portal/InstructorAttendance";
 
 function InstructorRoutes() {
   return (
@@ -26,6 +27,7 @@ function InstructorRoutes() {
         <Route path="student-submissions" element={<StudentSubmissionsHub />} />
         <Route path="courses/:courseId/students/:enrollmentId/submissions" element={<StudentSubmissions />} />
         <Route path="certificates" element={<InstructorCertificates />} />
+        <Route path="attendance" element={<InstructorAttendance />} />
         
         <Route path="courses/:courseId/videos/:lessonId" element={<InstructorVideoPreview />} />
       </Route>

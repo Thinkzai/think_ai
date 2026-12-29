@@ -1,5 +1,15 @@
 const repository = require("./liveRepository");
 
+/** J18: attendance follows the live class. Never blocks or breaks the class itself. */
+async function attendanceHook(name, sessionId) {
+    try {
+        return await require("../../services/attendanceService")[name](sessionId);
+    } catch (error) {
+        console.error(`[attendance] ${name} failed:`, error.message);
+        return null;
+    }
+}
+
 /**
  * Business logic for the Live Class Studio (self-contained Forum module).
  * Serializes Prisma records into the exact shape the existing Live Class UI
@@ -186,6 +196,7 @@ async function joinSession(sessionId, user) {
     const userId = String((user && user.id) || "guest");
     const userName = (user && user.name) || "Guest";
     await repository.upsertAttendee(id, { userId, userName, online: true });
+    await attendanceHook("recordJoin", id);
     return serializeSession(await repository.getSession(id));
 }
 
@@ -218,7 +229,10 @@ async function updateSessionStatus(sessionId, status, scheduledAt) {
     }
 
     await requireSession(id);
-    return serializeSession(await repository.updateSessionStatus(id, nextStatus, parsedSchedule));
+    const updated = await repository.updateSessionStatus(id, nextStatus, parsedSchedule);
+    if (nextStatus === "live") await attendanceHook("onSessionStarted", id);
+    if (nextStatus === "ended") await attendanceHook("onSessionEnded", id);
+    return serializeSession(updated);
 }
 
 function getMessages(sessionId) {

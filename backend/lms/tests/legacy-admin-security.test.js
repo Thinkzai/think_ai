@@ -144,10 +144,17 @@ test("legacy admin routers enforce signed-in database Admin access before valida
     { name: "forged demo headers", databaseRole: "Admin", headers: { "x-demo-role": "Admin", "x-user-id": "7", "x-role": "ADMIN" }, status: 401, reads: 0 },
     { name: "stale Admin token after database downgrade", databaseRole: "Learner", headers: { Authorization: `Bearer ${token("Admin")}`, "x-demo-role": "Admin" }, status: 403, reads: 1 },
   ];
+  // Instructors build courses: module and lesson writes need the edit_courses
+  // permission (granted to Instructor), not the Admin role.
+  const courseBuilderRoutes = new Set(protectedRoutes
+    .filter(([, path]) => /^\/api\/(modules|lessons)(\/|$)/.test(path))
+    .map(([method, path]) => `${method} ${path}`));
   for (const scenario of cases) {
-    await t.test(`${scenario.name} cannot reach any of the ${protectedRoutes.length} protected routes`, async () => {
+    const instructor = scenario.databaseRole === "Instructor";
+    const blocked = protectedRoutes.filter(([method, path]) => !instructor || !courseBuilderRoutes.has(`${method} ${path}`));
+    await t.test(`${scenario.name} cannot reach any of the ${blocked.length} protected routes`, async () => {
       role = scenario.databaseRole;
-      for (const [method, path] of protectedRoutes) {
+      for (const [method, path] of blocked) {
         resetCalls();
         // Bad IDs and bodies prove authorization precedes legacy validators.
         const invalidPath = path.replace(/\/1(?=\/|$)/g, "/invalid");
@@ -158,6 +165,19 @@ test("legacy admin routers enforce signed-in database Admin access before valida
       }
     });
   }
+  await t.test("Instructor reaches the module and lesson validators (course builder), never other admin routes", async () => {
+    role = "Instructor";
+    assert.equal(courseBuilderRoutes.size, 6);
+    for (const key of courseBuilderRoutes) {
+      const [method, path] = key.split(" ");
+      resetCalls();
+      const res = await request(app)[method](path.replace(/\/1(?=\/|$)/g, "/invalid"))
+        .set("Authorization", `Bearer ${token("Instructor")}`)
+        .send({});
+      assert.equal(res.status, 400, `${key}: validation runs after authorization`);
+      assert.equal(controllerCalls.length, 0, `${key}: invalid input never reaches the controller`);
+    }
+  });
   await t.test("current database Admin reaches real validators/controllers, even with a stale Learner claim", async () => {
     role = "Admin";
     for (const [method, path, controller, body] of protectedRoutes) {

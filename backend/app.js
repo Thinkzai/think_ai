@@ -1,7 +1,6 @@
 const express = require("express");
 const cors = require("cors");
 const morgan = require("morgan");
-const path = require("path");
 
 const swaggerUi = require("swagger-ui-express");
 const bootState = require("./config/bootState");
@@ -101,6 +100,9 @@ app.use(
     })
 );
 
+// J16: record every change an Admin makes (written when the response finishes).
+app.use("/api", require("./middleware/adminAuditCapture"));
+
 app.use(morgan("dev", {
     // Local signed PDF capabilities must not be recorded in URL logs.
     // J23: load balancer health polls (/health/live, /health/ready) would flood the log.
@@ -132,62 +134,16 @@ if (googleOAuthEnabled) {
 // SWAGGER
 // ============================================================
 
-const swaggerOptions = {
-    definition: {
-        openapi: "3.0.0",
-
-        info: {
-            title: "Thinkz LMS API",
-            version: "1.0.0",
-            description:
-                "Course, Batch, Enrollment, Assessment, Code Execution, Certificate and Live Studio APIs"
-        },
-
-        // Relative URL so Swagger "Try it out" calls the server that served
-        // /api-docs, on any host or port (J-09).
-        servers: [
-            {
-                url: "/",
-                description: "This server"
-            }
-        ],
-
-        // ====================================================
-        // JWT AUTHENTICATION
-        // ====================================================
-
-        components: {
-            securitySchemes: {
-                bearerAuth: {
-                    type: "http",
-                    scheme: "bearer",
-                    bearerFormat: "JWT"
-                }
-            }
-        }
-    },
-
-    apis: [
-        "./routes/*.js",
-        // Payment routes live under src/ (Razorpay checkout + webhooks).
-        "./src/routes/paymentRoutes.js",
-        "./src/routes/paymentApiRoutes.js"
-    ]
-};
-
+// J24: the spec is built by docs/openapi (route JSDoc + docs/openapi/paths/*.yaml +
+// the LMS spec), with the guides and error code registry as its introduction.
+// Built once, on the first docs request, after every route is registered, so
+// `x-also-served-at` can be checked against the real router.
+const apiDocs = require("./docs/openapi");
 let swaggerSpecCache = null;
 
-/** Builds (once) the merged OpenAPI spec: JSDoc from routes/*.js + LMS spec. */
 function buildSwaggerSpec() {
-    if (swaggerSpecCache) return swaggerSpecCache;
-    const swaggerJsdoc = require("swagger-jsdoc");
-    const spec = swaggerJsdoc(swaggerOptions);
-    const patanSpec = require('./lms/openapi.json');
-    Object.assign(spec.paths, patanSpec.paths);
-    spec.components.schemas = {...spec.components.schemas, ...patanSpec.components.schemas};
-    spec.servers = [{url:'/'}];
-    swaggerSpecCache = spec;
-    return spec;
+    if (!swaggerSpecCache) swaggerSpecCache = apiDocs.buildSpec({ app });
+    return swaggerSpecCache;
 }
 
 let swaggerUiHandler = null;
@@ -195,13 +151,20 @@ app.use(
     "/api-docs",
     swaggerUi.serve,
     (req, res, next) => {
-        if (!swaggerUiHandler) swaggerUiHandler = swaggerUi.setup(buildSwaggerSpec());
+        if (!swaggerUiHandler) swaggerUiHandler = swaggerUi.setup(buildSwaggerSpec(), apiDocs.UI_OPTIONS);
         return swaggerUiHandler(req, res, next);
     }
 );
 
 // Raw OpenAPI JSON (used by tooling and the TC-018 documentation check).
 app.get("/api/openapi.json", (req, res) => res.json(buildSwaggerSpec()));
+
+// J24: error code registry as JSON, for client apps and tooling.
+app.get("/api/docs/error-codes", (req, res) => {
+    const { ERROR_CODES } = require("./docs/openapi/errorCodes");
+    res.set("Cache-Control", "public, max-age=3600");
+    res.json({ success: true, data: ERROR_CODES, meta: { total: ERROR_CODES.length } });
+});
 
 // ============================================================
 // HEALTH CHECK
@@ -236,6 +199,8 @@ app.get("/api/health", (req, res) => {
 // Patan LMS routes must be mounted before legacy resource routes.
 require("./lms").installLms(app);
 
+// J5: two-factor sign-in (authenticator app + backup codes).
+app.use("/api/auth/mfa", require("./routes/mfaRoutes"));
 app.use("/api/auth", authRoutes);
 // J8: session routes declare "/sessions/..." paths, so mount at /api/v1 and /api
 // (served as /api/v1/sessions/... and /api/sessions/...). Previously this was
@@ -244,6 +209,8 @@ app.use("/api/v1", sessionRoutes);
 app.use("/api", sessionRoutes);
 // RBAC matrix admin API (J-04). Mounted before the other /api/admin routers.
 app.use("/api/admin/rbac", require("./routes/adminRbacRoutes"));
+// J16: audit log list, search and export.
+app.use("/api/admin/audit-logs", require("./routes/adminAuditLogRoutes"));
 app.use("/api/admin", adminUsersRoutes);
 
 app.use("/api/admin", adminCodingQuestionRoutes);
@@ -339,19 +306,10 @@ app.use("/api/voice", require("./routes/voiceRoutes"));
 // Thinkz Copilot (TC-003): chat (SSE), hint, generate. RBAC: copilot:access.
 app.use("/api/copilot", require("./routes/copilotRoutes"));
 
-// ============================================================
-// STATIC CERTIFICATE FILES
-// ============================================================
-
-app.use(
-    "/certificates",
-    express.static(
-        path.join(
-            __dirname,
-            "generated/certificates"
-        )
-    )
-);
+// Certificate PDFs are NOT served as public static files (J19): anyone who
+// guessed a certificate number could download it. They are downloaded through
+// GET /api/certificates/:certificateNo/download (signed link or sign-in) and
+// /api/certificates/shared/:token/pdf (holder chose to share).
 
 // ============================================================
 // ADDITIONAL PROJECT ROUTES

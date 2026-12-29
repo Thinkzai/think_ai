@@ -15,6 +15,7 @@ const NAV_LINKS = [
   { to: '/learner/playground', label: 'Playground' },
   { to: '/learner/certificates', label: 'Certificates' },
   { to: '/learner/live', label: 'Live Classes' },
+  { to: '/learner/attendance', label: 'My Attendance' },
   { to: '/forum', label: 'Community' },
   { to: '/live-studio', label: 'Live Studio' },
 ];
